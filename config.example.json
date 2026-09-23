@@ -1,0 +1,21 @@
+{
+  "azure": {
+    "organization_url": "https://dev.azure.com/YOUR_ORG",
+    "project": "YOUR_PROJECT",
+    "auth_type": "pat",
+    "token_env": "AZURE_DEVOPS_PAT",
+    "timeout_seconds": 60
+  },
+  "execution": {
+    "engine": "playwright",
+    "base_url_env": "FTE_BASE_URL",
+    "headless": true,
+    "screenshot": "only-on-failure",
+    "trace": "retain-on-failure",
+    "video": "off"
+  },
+  "publish": {
+    "run_title": "Functional Test Executor",
+    "complete_run": true
+  }
+}
