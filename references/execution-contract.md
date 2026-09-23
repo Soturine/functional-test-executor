@@ -1,0 +1,62 @@
+# Execution contract
+
+The Azure DevOps Test Case is the execution source of truth. The executor does not consult PRDs, requirements, ADRs, user stories, source code, or unrelated documentation to reinterpret a case.
+
+## Input
+
+`fte.py fetch` writes a normalized `cases.json` document. Each Test Case keeps the Azure ID, title, ordered steps, expected results, tags, automation status, suite metadata, and test-point assignments.
+
+The minimum useful case is:
+
+```json
+{
+  "id": 123,
+  "title": "Login with valid credentials",
+  "steps": [
+    {"index": 1, "action": "Open the login page", "expected": "The login form is displayed"},
+    {"index": 2, "action": "Submit valid credentials", "expected": "The dashboard is displayed"}
+  ],
+  "point_assignments": [
+    {"id": 456, "configuration_id": 1, "configuration_name": "Chrome"}
+  ]
+}
+```
+
+## Result
+
+The agent or execution adapter writes `.fte/results.json`:
+
+```json
+{
+  "schema_version": "0.1",
+  "results": [
+    {
+      "test_case_id": 123,
+      "status": "FAIL",
+      "failed_step": 2,
+      "observed": "Dashboard did not load; the page stayed on /login.",
+      "summary": "The expected navigation after login did not occur.",
+      "technical_error": "Timed out waiting for URL **/dashboard",
+      "duration_ms": 30214,
+      "artifacts": [
+        ".fte/artifacts/TC-123/failure.png",
+        ".fte/artifacts/TC-123/trace.zip"
+      ]
+    }
+  ]
+}
+```
+
+Allowed statuses are `PASS`, `FAIL`, `BLOCKED`, `ERROR`, and `MANUAL_REQUIRED`.
+
+- `PASS`: all written steps and expected results were satisfied.
+- `FAIL`: a written expected result was not satisfied. `failed_step` is required.
+- `BLOCKED`: the TC could not be executed because a required environment, dependency, credential, or test datum was unavailable.
+- `ERROR`: the execution mechanism itself failed and no valid product verdict can be made.
+- `MANUAL_REQUIRED`: the TC depends on a physical or otherwise non-automatable action that the configured engine cannot perform.
+
+## Evidence
+
+On failure, prefer a screenshot plus a Playwright trace. Logs and video are useful additions, not mandatory gates. Missing evidence is a warning unless the execution engine itself cannot prove a verdict.
+
+The LLM may summarize observed evidence. It must not override the execution engine's factual verdict or invent behavior that was not observed.
