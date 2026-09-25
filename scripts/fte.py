@@ -8,7 +8,13 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
-from ado import AzureDevOpsClient, AzureDevOpsError, azure_result_rows
+from ado import (
+    AUTH_TYPES,
+    AzureDevOpsError,
+    AzureReadClient,
+    AzureWriteClient,
+    azure_result_rows,
+)
 
 VALID_STATUSES = {"PASS", "FAIL", "BLOCKED", "ERROR", "MANUAL_REQUIRED"}
 
@@ -108,7 +114,7 @@ def validate_results(
 
 def cmd_fetch(args: argparse.Namespace) -> int:
     config = load_config(args.config)
-    client = AzureDevOpsClient.from_config(config)
+    client = AzureReadClient.from_config(config, args.auth)
     document = client.fetch_cases(args.plan_id, args.suite_id)
     document["fetched_at"] = datetime.now(timezone.utc).isoformat()
     save_json(args.out, document)
@@ -186,7 +192,7 @@ def cmd_publish(args: argparse.Namespace) -> int:
     title = args.title or str(
         publish_cfg.get("run_title") or "Functional Test Executor"
     )
-    client = AzureDevOpsClient.from_config(config)
+    client = AzureWriteClient.from_config(config, args.auth)
 
     if args.dry_run:
         count = len(results_doc.get("results", []))
@@ -272,6 +278,7 @@ def build_parser() -> argparse.ArgumentParser:
     )
     fetch.add_argument("--config", type=Path, required=True)
     fetch.add_argument("--plan-id", type=int, required=True)
+    fetch.add_argument("--auth", choices=AUTH_TYPES, help="Override azure.auth_type")
     fetch.add_argument(
         "--suite-id",
         type=int,
@@ -316,6 +323,7 @@ def build_parser() -> argparse.ArgumentParser:
         default=Path(".fte/results.json"),
     )
     publish.add_argument("--plan-id", type=int)
+    publish.add_argument("--auth", choices=AUTH_TYPES, help="Override azure.auth_type")
     publish.add_argument("--title")
     publish.add_argument(
         "--summary-out",

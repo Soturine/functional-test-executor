@@ -1,9 +1,13 @@
 from __future__ import annotations
 
+import io
+import json
 import sys
 import tempfile
 import unittest
+import urllib.parse
 from pathlib import Path
+from unittest import mock
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
@@ -41,19 +45,48 @@ PLAN = {
 }
 
 
-class FakeResponses:
-    """Serves GET paths from a dict and records every method used."""
+class FakeOpener:
+    """Stands in for urlopen: serves paths from a dict, records every method."""
 
-    def __init__(self, routes: dict[str, list[dict]]):
+    PREFIX = "/o/Demo/_apis/"
+
+    def __init__(self, routes: dict[str, list[dict] | dict]):
         self.routes = routes
         self.methods: list[str] = []
 
-    def __call__(self, method, path, *, query=None, body=None):
-        self.methods.append(method)
+    def __call__(self, request, timeout=None):
+        self.methods.append(request.get_method())
+        path = urllib.parse.urlparse(request.full_url).path[len(self.PREFIX):]
         value = self.routes[path]
-        if isinstance(value, dict):
-            return value, {}
-        return {"value": value}, {}
+        body = value if isinstance(value, dict) else {"value": value}
+        return FakeResponse(json.dumps(body).encode("utf-8"))
+
+
+class FakeResponse(io.BytesIO):
+    headers: dict[str, str] = {}
+
+
+class StaticCredential:
+    def authorization_header(self) -> str:
+        return "Bearer test"
+
+
+def plan_client(client_class=None):
+    opener = FakeOpener(
+        {
+            "testplan/plans/7": PLAN["plan"],
+            "testplan/Plans/7/suites": PLAN["suites"],
+            **{
+                f"testplan/Plans/7/Suites/{sid}/TestCase": entries
+                for sid, entries in PLAN["suite_test_cases"].items()
+            },
+        }
+    )
+    client_class = client_class or ado.AzureReadClient
+    client = client_class(
+        "https://dev.azure.com/o", "Demo", StaticCredential(), opener=opener
+    )
+    return client, opener
 
 
 class PlanReadTests(unittest.TestCase):
@@ -73,18 +106,7 @@ class PlanReadTests(unittest.TestCase):
         self.assertEqual(["Checkout"], [m["suite_name"] for m in cases[101]["suites"]])
 
     def test_read_plan_visits_every_suite_or_one_explicit_suite(self) -> None:
-        client = ado.AzureDevOpsClient("https://dev.azure.com/o", "Demo", "t")
-        fake = FakeResponses(
-            {
-                "testplan/plans/7": PLAN["plan"],
-                "testplan/Plans/7/suites": PLAN["suites"],
-                **{
-                    f"testplan/Plans/7/Suites/{sid}/TestCase": entries
-                    for sid, entries in PLAN["suite_test_cases"].items()
-                },
-            }
-        )
-        client.request = fake
+        client, fake = plan_client()
 
         whole = client.fetch_cases(7)
         self.assertEqual(2, len(whole["test_cases"]))
@@ -96,6 +118,99 @@ class PlanReadTests(unittest.TestCase):
         with self.assertRaises(ado.AzureDevOpsError):
             client.fetch_cases(7, suite_id=999)
         self.assertEqual({"GET"}, set(fake.methods))
+
+
+class ReadOnlyPathTests(unittest.TestCase):
+    def test_read_client_has_no_write_surface(self) -> None:
+        client, _ = plan_client()
+        for name in ("_send", "request", "create_run", "add_results",
+                     "attach_result_file", "complete_run"):
+            self.assertFalse(hasattr(client, name), name)
+
+    def test_fetch_issues_only_gets_even_on_the_write_client(self) -> None:
+        client, opener = plan_client(ado.AzureWriteClient)
+        client.fetch_cases(7)
+        self.assertEqual({"GET"}, set(opener.methods))
+
+    def test_write_client_rejects_non_publishing_methods(self) -> None:
+        client, opener = plan_client(ado.AzureWriteClient)
+        for method in ("DELETE", "PUT", "GET"):
+            with self.assertRaises(ado.AzureDevOpsError):
+                client._send(method, "test/runs", query={}, body={})
+        self.assertEqual([], opener.methods)
+
+
+class FakeCompleted:
+    def __init__(self, stdout: str, returncode: int = 0) -> None:
+        self.stdout = stdout
+        self.stderr = ""
+        self.returncode = returncode
+
+
+class AuthenticationTests(unittest.TestCase):
+    def test_azure_cli_resolves_windows_shim_and_uses_argv(self) -> None:
+        calls = []
+
+        def runner(argv, **kwargs):
+            calls.append((argv, kwargs))
+            return FakeCompleted("secret-token\n")
+
+        shim = r"C:\Program Files\Microsoft SDKs\Azure\CLI2\wbin\az.cmd"
+        with mock.patch.object(ado.shutil, "which", return_value=shim) as which:
+            credential = ado.AzureCliCredential(runner=runner)
+            self.assertEqual("Bearer secret-token", credential.authorization_header())
+            self.assertEqual("Bearer secret-token", credential.authorization_header())
+
+        which.assert_called_with("az")
+        self.assertEqual(1, len(calls), "token is cached in memory")
+        argv, kwargs = calls[0]
+        self.assertIsInstance(argv, list)
+        self.assertEqual(shim, argv[0])
+        self.assertIn(ado.AZURE_DEVOPS_RESOURCE, argv)
+        self.assertNotIn("shell", kwargs)
+        self.assertNotIn("secret-token", repr(credential.__dict__.keys()))
+
+    def test_azure_cli_missing_or_logged_out(self) -> None:
+        with mock.patch.object(ado.shutil, "which", return_value=None):
+            with self.assertRaises(ado.AzureDevOpsError):
+                ado.AzureCliCredential(runner=None).authorization_header()
+        with mock.patch.object(ado.shutil, "which", return_value="/usr/bin/az"):
+            credential = ado.AzureCliCredential(runner=lambda *a, **k: FakeCompleted("", 1))
+            with self.assertRaises(ado.AzureDevOpsError):
+                credential.authorization_header()
+
+    def test_interactive_credential_is_created_once_and_reused(self) -> None:
+        created = []
+
+        class Browser:
+            def __init__(self) -> None:
+                created.append(self)
+                self.scopes = []
+
+            def get_token(self, scope):
+                self.scopes.append(scope)
+                return mock.Mock(token="t")
+
+        credential = ado.InteractiveCredential(factory=Browser)
+        for _ in range(3):
+            self.assertEqual("Bearer t", credential.authorization_header())
+        self.assertEqual(1, len(created))
+        self.assertEqual([f"{ado.AZURE_DEVOPS_RESOURCE}/.default"] * 3, created[0].scopes)
+
+    def test_config_selects_credential(self) -> None:
+        azure = {"auth_type": "pat", "token_env": "FTE_TEST_PAT"}
+        self.assertIsInstance(ado.credential_from_config(azure), ado.EnvironmentTokenCredential)
+        self.assertIsInstance(
+            ado.credential_from_config(azure, "azure-cli"), ado.AzureCliCredential
+        )
+        self.assertIsInstance(
+            ado.credential_from_config(azure, "interactive"), ado.InteractiveCredential
+        )
+        with self.assertRaises(ado.AzureDevOpsError):
+            ado.credential_from_config({"auth_type": "password"})
+        with mock.patch.dict(ado.os.environ, {"FTE_TEST_PAT": "x"}):
+            header = ado.credential_from_config(azure).authorization_header()
+        self.assertTrue(header.startswith("Basic "))
 
 
 STEPS_XML = (

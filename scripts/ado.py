@@ -5,6 +5,9 @@ import base64
 import json
 import os
 import re
+import shutil
+import subprocess
+import time
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -39,56 +42,161 @@ class AzureDevOpsError(RuntimeError):
     pass
 
 
-class AzureDevOpsClient:
+AZURE_DEVOPS_RESOURCE = "499b84ac-1321-427f-aa17-267ca6975798"
+AUTH_TYPES = ("pat", "bearer", "azure-cli", "interactive")
+
+
+class EnvironmentTokenCredential:
+    """A PAT (Basic) or access token (Bearer) read from a named env variable."""
+
+    def __init__(self, variable: str, scheme: str = "pat") -> None:
+        self.variable = variable
+        self.scheme = scheme
+
+    def authorization_header(self) -> str:
+        value = os.environ.get(self.variable, "")
+        if not value:
+            raise AzureDevOpsError(f"Environment variable {self.variable} is not set")
+        if self.scheme == "pat":
+            return "Basic " + base64.b64encode(f":{value}".encode("utf-8")).decode("ascii")
+        return f"Bearer {value}"
+
+
+def find_azure_cli() -> str:
+    """Resolve `az` without a shell. On Windows this finds the az.cmd shim."""
+    executable = shutil.which("az")
+    if not executable:
+        raise AzureDevOpsError(
+            "Azure CLI ('az') was not found on PATH; install it or use another auth_type"
+        )
+    return executable
+
+
+class AzureCliCredential:
+    """Token from the user's `az login` session, kept in memory only."""
+
+    CACHE_SECONDS = 300
+
+    def __init__(self, runner: Any = subprocess.run) -> None:
+        self._runner = runner
+        self._token: str | None = None
+        self._until = 0.0
+
+    def authorization_header(self) -> str:
+        now = time.monotonic()
+        if self._token is None or now >= self._until:
+            self._token = self._fetch_token()
+            self._until = now + self.CACHE_SECONDS
+        return f"Bearer {self._token}"
+
+    def _fetch_token(self) -> str:
+        argv = [
+            find_azure_cli(),
+            "account",
+            "get-access-token",
+            "--resource",
+            AZURE_DEVOPS_RESOURCE,
+            "--query",
+            "accessToken",
+            "-o",
+            "tsv",
+        ]
+        try:
+            result = self._runner(argv, capture_output=True, text=True, check=False)
+        except OSError as exc:
+            raise AzureDevOpsError(f"Could not run the Azure CLI: {exc}") from exc
+        token = (result.stdout or "").strip()
+        if result.returncode != 0 or not token:
+            raise AzureDevOpsError(
+                "Azure CLI has no usable Azure DevOps session; run `az login` "
+                "(or `az login --allow-no-subscriptions`)"
+            )
+        return token
+
+
+class InteractiveCredential:
+    """One lazily created InteractiveBrowserCredential reused for the process.
+
+    azure-identity caches and refreshes the token, so the browser opens at
+    most once per session instead of on every GET.
+    """
+
+    def __init__(self, factory: Any = None) -> None:
+        self._factory = factory
+        self._credential: Any = None
+
+    def _browser_credential(self) -> Any:
+        if self._credential is None:
+            factory = self._factory
+            if factory is None:
+                try:
+                    from azure.identity import InteractiveBrowserCredential
+                except ImportError as exc:
+                    raise AzureDevOpsError(
+                        "Install azure-identity for interactive sign-in"
+                    ) from exc
+                factory = InteractiveBrowserCredential
+            self._credential = factory()
+        return self._credential
+
+    def authorization_header(self) -> str:
+        credential = self._browser_credential()
+        try:
+            token = credential.get_token(f"{AZURE_DEVOPS_RESOURCE}/.default")
+        except Exception as exc:
+            raise AzureDevOpsError(f"Interactive sign-in failed: {exc}") from exc
+        return f"Bearer {token.token}"
+
+
+def credential_from_config(azure: dict[str, Any], auth_type: str | None = None) -> Any:
+    kind = str(auth_type or azure.get("auth_type") or "pat").lower()
+    if kind == "access_token":
+        kind = "bearer"
+    if kind in {"pat", "bearer"}:
+        return EnvironmentTokenCredential(
+            str(azure.get("token_env", "AZURE_DEVOPS_PAT")), kind
+        )
+    if kind == "azure-cli":
+        return AzureCliCredential()
+    if kind == "interactive":
+        return InteractiveCredential()
+    raise AzureDevOpsError(f"Unsupported auth_type {kind!r}; use one of {AUTH_TYPES}")
+
+
+class AzureReadClient:
+    """GET-only access to Test Plans, used by fetch and inspect.
+
+    There is no method parameter and no write operation on this class; the
+    publishing operations live on AzureWriteClient.
+    """
+
     def __init__(
         self,
         organization_url: str,
         project: str,
-        token: str,
-        auth_type: str = "pat",
+        credential: Any,
         timeout: int = 60,
+        opener: Any = None,
     ) -> None:
         self.organization_url = organization_url.rstrip("/")
         self.project = project
-        self.token = token
-        self.auth_type = auth_type
+        self.credential = credential
         self.timeout = timeout
+        self._opener = opener or urllib.request.urlopen
 
     @classmethod
-    def from_config(cls, config: dict[str, Any]) -> "AzureDevOpsClient":
+    def from_config(cls, config: dict[str, Any], auth_type: str | None = None) -> Any:
         azure = config.get("azure", {})
         org_url = str(azure.get("organization_url", "")).strip()
         project = str(azure.get("project", "")).strip()
         if not org_url or not project:
             raise AzureDevOpsError("azure.organization_url and azure.project are required")
-
-        env_name = str(azure.get("token_env", "AZURE_DEVOPS_PAT"))
-        token = os.environ.get(env_name, "")
-        if not token:
-            raise AzureDevOpsError(f"Environment variable {env_name} is not set")
-
         return cls(
             organization_url=org_url,
             project=project,
-            token=token,
-            auth_type=str(azure.get("auth_type", "pat")),
+            credential=credential_from_config(azure, auth_type),
             timeout=int(azure.get("timeout_seconds", 60)),
         )
-
-    def _headers(self) -> dict[str, str]:
-        if self.auth_type == "pat":
-            encoded = base64.b64encode(f":{self.token}".encode("utf-8")).decode("ascii")
-            auth = f"Basic {encoded}"
-        elif self.auth_type in {"bearer", "access_token"}:
-            auth = f"Bearer {self.token}"
-        else:
-            raise AzureDevOpsError(f"Unsupported auth_type: {self.auth_type}")
-        return {
-            "Authorization": auth,
-            "Accept": "application/json",
-            "Content-Type": "application/json; charset=utf-8",
-            "User-Agent": "functional-test-executor/0.1",
-        }
 
     def _url(self, path: str, query: dict[str, Any] | None = None) -> str:
         project = urllib.parse.quote(self.project, safe="")
@@ -98,23 +206,23 @@ class AzureDevOpsClient:
             url += "?" + urllib.parse.urlencode(values)
         return url
 
-    def request(
-        self,
-        method: str,
-        path: str,
-        *,
-        query: dict[str, Any] | None = None,
-        body: Any | None = None,
+    def _http(
+        self, method: str, path: str, query: dict[str, Any] | None, body: Any = None
     ) -> tuple[Any, Any]:
         data = None if body is None else json.dumps(body).encode("utf-8")
         req = urllib.request.Request(
             self._url(path, query),
             data=data,
-            headers=self._headers(),
+            headers={
+                "Authorization": self.credential.authorization_header(),
+                "Accept": "application/json",
+                "Content-Type": "application/json; charset=utf-8",
+                "User-Agent": "functional-test-executor/0.2",
+            },
             method=method,
         )
         try:
-            with urllib.request.urlopen(req, timeout=self.timeout) as response:
+            with self._opener(req, timeout=self.timeout) as response:
                 raw = response.read()
                 parsed = json.loads(raw.decode("utf-8")) if raw else None
                 return parsed, response.headers
@@ -126,12 +234,15 @@ class AzureDevOpsClient:
         except urllib.error.URLError as exc:
             raise AzureDevOpsError(f"Azure DevOps request failed: {exc.reason}") from exc
 
+    def _get(self, path: str, query: dict[str, Any] | None = None) -> tuple[Any, Any]:
+        return self._http("GET", path, query)
+
     def _get_all(self, path: str, query: dict[str, Any]) -> list[dict[str, Any]]:
         items: list[dict[str, Any]] = []
         continuation: str | None = None
         while True:
-            payload, headers = self.request(
-                "GET", path, query={**query, "continuationToken": continuation}
+            payload, headers = self._get(
+                path, {**query, "continuationToken": continuation}
             )
             items.extend((payload or {}).get("value", []))
             continuation = headers.get("x-ms-continuationtoken")
@@ -139,8 +250,8 @@ class AzureDevOpsClient:
                 return items
 
     def get_plan(self, plan_id: int) -> dict[str, Any]:
-        payload, _ = self.request(
-            "GET", f"testplan/plans/{plan_id}", query={"api-version": API_VERSION}
+        payload, _ = self._get(
+            f"testplan/plans/{plan_id}", {"api-version": API_VERSION}
         )
         return payload or {}
 
@@ -185,13 +296,26 @@ class AzureDevOpsClient:
     def fetch_cases(self, plan_id: int, suite_id: int | None = None) -> dict[str, Any]:
         return build_cases_document(self.read_plan(plan_id, suite_id))
 
+
+class AzureWriteClient(AzureReadClient):
+    """Adds the publishing writes. Never used by fetch or inspect."""
+
+    WRITE_METHODS = ("POST", "PATCH")
+
+    def _send(
+        self, method: str, path: str, *, query: dict[str, Any], body: Any
+    ) -> tuple[Any, Any]:
+        if method not in self.WRITE_METHODS:
+            raise AzureDevOpsError(f"{method} is not a publishing operation")
+        return self._http(method, path, query, body)
+
     def create_run(self, plan_id: int, title: str) -> int:
         body = {
             "name": title,
             "automated": True,
             "plan": {"id": str(plan_id)},
         }
-        payload, _ = self.request(
+        payload, _ = self._send(
             "POST",
             "test/runs",
             query={"api-version": API_VERSION},
@@ -207,7 +331,7 @@ class AzureDevOpsClient:
     ) -> list[dict[str, Any]]:
         if not rows:
             return []
-        payload, _ = self.request(
+        payload, _ = self._send(
             "POST",
             f"test/Runs/{run_id}/results",
             query={"api-version": API_VERSION},
@@ -231,7 +355,7 @@ class AzureDevOpsClient:
             "comment": comment or "Functional Test Executor evidence",
             "attachmentType": "GeneralAttachment",
         }
-        payload, _ = self.request(
+        payload, _ = self._send(
             "POST",
             f"test/Runs/{run_id}/Results/{result_id}/attachments",
             query={"api-version": API_VERSION},
@@ -240,7 +364,7 @@ class AzureDevOpsClient:
         return payload or {}
 
     def complete_run(self, run_id: int) -> dict[str, Any]:
-        payload, _ = self.request(
+        payload, _ = self._send(
             "PATCH",
             f"test/runs/{run_id}",
             query={"api-version": API_VERSION},
