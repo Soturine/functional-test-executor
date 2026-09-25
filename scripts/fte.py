@@ -109,10 +109,14 @@ def validate_results(
 def cmd_fetch(args: argparse.Namespace) -> int:
     config = load_config(args.config)
     client = AzureDevOpsClient.from_config(config)
-    document = client.fetch_suite_cases(args.plan_id, args.suite_id)
+    document = client.fetch_cases(args.plan_id, args.suite_id)
     document["fetched_at"] = datetime.now(timezone.utc).isoformat()
     save_json(args.out, document)
-    print(f"Fetched {len(document['test_cases'])} test case(s) -> {args.out}")
+    suites = len(document["source"]["suites"])
+    print(
+        f"Fetched {len(document['test_cases'])} test case(s) "
+        f"from {suites} suite(s) -> {args.out}"
+    )
     return 0
 
 
@@ -268,7 +272,11 @@ def build_parser() -> argparse.ArgumentParser:
     )
     fetch.add_argument("--config", type=Path, required=True)
     fetch.add_argument("--plan-id", type=int, required=True)
-    fetch.add_argument("--suite-id", type=int, required=True)
+    fetch.add_argument(
+        "--suite-id",
+        type=int,
+        help="Read one suite only; omit to read every suite in the plan",
+    )
     fetch.add_argument(
         "--out",
         type=Path,

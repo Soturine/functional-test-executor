@@ -12,6 +12,92 @@ import ado  # noqa: E402
 import fte  # noqa: E402
 
 
+def suite_entry(case_id: int, title: str, suite_id: int, point_id: int, **fields):
+    work_item_fields = [{"System.Title": title}]
+    work_item_fields += [{name: value} for name, value in fields.items()]
+    return {
+        "workItem": {"id": case_id, "name": title, "workItemFields": work_item_fields},
+        "pointAssignments": [
+            {"id": point_id, "configurationId": 1, "configurationName": "Chrome"}
+        ],
+        "order": 1,
+    }
+
+
+PLAN = {
+    "project": "Demo",
+    "plan": {"id": 7, "name": "Plan"},
+    "suite_id": None,
+    "suites": [
+        {"id": 8, "name": "Root"},
+        {"id": 9, "name": "Checkout", "parentSuite": {"id": 8}},
+        {"id": 10, "name": "Security", "parentSuite": {"id": 8}},
+    ],
+    "suite_test_cases": {
+        "8": [],
+        "9": [suite_entry(100, "Pay", 9, 900), suite_entry(101, "Refund", 9, 901)],
+        "10": [suite_entry(100, "Pay", 10, 1000)],
+    },
+}
+
+
+class FakeResponses:
+    """Serves GET paths from a dict and records every method used."""
+
+    def __init__(self, routes: dict[str, list[dict]]):
+        self.routes = routes
+        self.methods: list[str] = []
+
+    def __call__(self, method, path, *, query=None, body=None):
+        self.methods.append(method)
+        value = self.routes[path]
+        if isinstance(value, dict):
+            return value, {}
+        return {"value": value}, {}
+
+
+class PlanReadTests(unittest.TestCase):
+    def test_plan_wide_read_dedupes_and_keeps_memberships(self) -> None:
+        document = ado.build_cases_document(PLAN)
+        cases = {case["id"]: case for case in document["test_cases"]}
+
+        self.assertEqual([100, 101], sorted(cases))
+        self.assertEqual(3, len(document["source"]["suites"]))
+        self.assertEqual(
+            ["Checkout", "Security"],
+            [m["suite_name"] for m in cases[100]["suites"]],
+        )
+        self.assertEqual(
+            [900, 1000], [p["id"] for p in cases[100]["point_assignments"]]
+        )
+        self.assertEqual(["Checkout"], [m["suite_name"] for m in cases[101]["suites"]])
+
+    def test_read_plan_visits_every_suite_or_one_explicit_suite(self) -> None:
+        client = ado.AzureDevOpsClient("https://dev.azure.com/o", "Demo", "t")
+        fake = FakeResponses(
+            {
+                "testplan/plans/7": PLAN["plan"],
+                "testplan/Plans/7/suites": PLAN["suites"],
+                **{
+                    f"testplan/Plans/7/Suites/{sid}/TestCase": entries
+                    for sid, entries in PLAN["suite_test_cases"].items()
+                },
+            }
+        )
+        client.request = fake
+
+        whole = client.fetch_cases(7)
+        self.assertEqual(2, len(whole["test_cases"]))
+
+        one = client.fetch_cases(7, suite_id=10)
+        self.assertEqual([100], [c["id"] for c in one["test_cases"]])
+        self.assertEqual(10, one["source"]["suite_id"])
+
+        with self.assertRaises(ado.AzureDevOpsError):
+            client.fetch_cases(7, suite_id=999)
+        self.assertEqual({"GET"}, set(fake.methods))
+
+
 class AzureNormalizationTests(unittest.TestCase):
     def test_parse_steps(self) -> None:
         raw = (

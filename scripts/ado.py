@@ -124,40 +124,64 @@ class AzureDevOpsClient:
         except urllib.error.URLError as exc:
             raise AzureDevOpsError(f"Azure DevOps request failed: {exc.reason}") from exc
 
-    def fetch_suite_cases(self, plan_id: int, suite_id: int) -> dict[str, Any]:
-        all_cases: list[dict[str, Any]] = []
+    def _get_all(self, path: str, query: dict[str, Any]) -> list[dict[str, Any]]:
+        items: list[dict[str, Any]] = []
         continuation: str | None = None
-
         while True:
-            query = {
+            payload, headers = self.request(
+                "GET", path, query={**query, "continuationToken": continuation}
+            )
+            items.extend((payload or {}).get("value", []))
+            continuation = headers.get("x-ms-continuationtoken")
+            if not continuation:
+                return items
+
+    def get_plan(self, plan_id: int) -> dict[str, Any]:
+        payload, _ = self.request(
+            "GET", f"testplan/plans/{plan_id}", query={"api-version": API_VERSION}
+        )
+        return payload or {}
+
+    def list_suites(self, plan_id: int) -> list[dict[str, Any]]:
+        return self._get_all(
+            f"testplan/Plans/{plan_id}/suites", {"api-version": API_VERSION}
+        )
+
+    def list_suite_test_cases(
+        self, plan_id: int, suite_id: int
+    ) -> list[dict[str, Any]]:
+        return self._get_all(
+            f"testplan/Plans/{plan_id}/Suites/{suite_id}/TestCase",
+            {
                 "api-version": API_VERSION,
                 "witFields": ",".join(TEST_CASE_FIELDS),
                 "expand": "true",
-                "continuationToken": continuation,
-            }
-            payload, headers = self.request(
-                "GET",
-                f"testplan/Plans/{plan_id}/Suites/{suite_id}/TestCase",
-                query=query,
-            )
-            for raw_case in (payload or {}).get("value", []):
-                all_cases.append(
-                    normalize_case(raw_case, plan_id=plan_id, suite_id=suite_id)
-                )
-            continuation = headers.get("x-ms-continuationtoken")
-            if not continuation:
-                break
-
-        return {
-            "schema_version": "0.1",
-            "source": {
-                "kind": "azure-devops-test-plans",
-                "project": self.project,
-                "plan_id": plan_id,
-                "suite_id": suite_id,
             },
-            "test_cases": all_cases,
+        )
+
+    def read_plan(self, plan_id: int, suite_id: int | None = None) -> dict[str, Any]:
+        """Raw GET responses for a whole plan, or for one explicit suite."""
+        plan = self.get_plan(plan_id)
+        suites = self.list_suites(plan_id)
+        if suite_id is not None:
+            suites = [s for s in suites if _as_int(s.get("id")) == suite_id]
+            if not suites:
+                raise AzureDevOpsError(
+                    f"Suite {suite_id} was not found in Test Plan {plan_id}"
+                )
+        return {
+            "project": self.project,
+            "plan": plan,
+            "suite_id": suite_id,
+            "suites": suites,
+            "suite_test_cases": {
+                str(s["id"]): self.list_suite_test_cases(plan_id, int(s["id"]))
+                for s in suites
+            },
         }
+
+    def fetch_cases(self, plan_id: int, suite_id: int | None = None) -> dict[str, Any]:
+        return build_cases_document(self.read_plan(plan_id, suite_id))
 
     def create_run(self, plan_id: int, title: str) -> int:
         body = {
@@ -223,8 +247,48 @@ class AzureDevOpsClient:
         return payload or {}
 
 
+def build_cases_document(raw_plan: dict[str, Any]) -> dict[str, Any]:
+    """Normalize raw plan responses: one case per Work Item, every suite kept."""
+    plan = raw_plan.get("plan") or {}
+    plan_id = _as_int(plan.get("id"))
+    suites = raw_plan.get("suites") or []
+    cases: dict[int, dict[str, Any]] = {}
+
+    for suite in suites:
+        suite_id = _as_int(suite.get("id"))
+        entries = (raw_plan.get("suite_test_cases") or {}).get(str(suite_id), [])
+        for entry in entries:
+            case = normalize_case(entry, plan_id=plan_id, suite=suite)
+            existing = cases.get(case["id"])
+            if existing is None:
+                cases[case["id"]] = case
+                continue
+            existing["suites"].extend(case["suites"])
+            existing["point_assignments"].extend(case["point_assignments"])
+
+    return {
+        "schema_version": "0.2",
+        "source": {
+            "kind": "azure-devops-test-plans",
+            "project": raw_plan.get("project"),
+            "plan_id": plan_id,
+            "plan_name": plan.get("name"),
+            "suite_id": raw_plan.get("suite_id"),
+            "suites": [
+                {
+                    "id": _as_int(s.get("id")),
+                    "name": s.get("name"),
+                    "parent_id": _as_int((s.get("parentSuite") or {}).get("id")),
+                }
+                for s in suites
+            ],
+        },
+        "test_cases": list(cases.values()),
+    }
+
+
 def normalize_case(
-    raw: dict[str, Any], *, plan_id: int, suite_id: int
+    raw: dict[str, Any], *, plan_id: int | None, suite: dict[str, Any]
 ) -> dict[str, Any]:
     work_item = raw.get("workItem") or {}
     fields = normalize_work_item_fields(work_item.get("workItemFields"))
@@ -234,6 +298,7 @@ def normalize_case(
         or f"Test Case {work_item.get('id', '')}".strip()
     )
 
+    suite_id = _as_int(suite.get("id"))
     point_assignments = []
     for point in raw.get("pointAssignments") or []:
         try:
@@ -245,6 +310,7 @@ def normalize_case(
                 "id": point_id,
                 "configuration_id": _as_int(point.get("configurationId")),
                 "configuration_name": point.get("configurationName"),
+                "suite_id": suite_id,
             }
         )
 
@@ -258,9 +324,6 @@ def normalize_case(
         "id": int(work_item.get("id")),
         "title": clean_text(title),
         "plan_id": plan_id,
-        "suite_id": suite_id,
-        "suite_name": (raw.get("testSuite") or {}).get("name"),
-        "order": raw.get("order"),
         "description": clean_text(fields.get("System.Description")),
         "automation_status": fields.get("Microsoft.VSTS.TCM.AutomationStatus"),
         "tags": tags,
@@ -269,6 +332,14 @@ def normalize_case(
             fields.get("Microsoft.VSTS.TCM.LocalDataSource")
         ),
         "steps": parse_steps(fields.get("Microsoft.VSTS.TCM.Steps")),
+        "suites": [
+            {
+                "suite_id": suite_id,
+                "suite_name": suite.get("name"),
+                "order": raw.get("order"),
+                "point_ids": [p["id"] for p in point_assignments],
+            }
+        ],
         "point_assignments": point_assignments,
     }
 
