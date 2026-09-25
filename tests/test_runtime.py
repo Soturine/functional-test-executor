@@ -156,6 +156,111 @@ class RawPreservationTests(unittest.TestCase):
         self.assertEqual(("shared_steps", 555), (shared["kind"], shared["shared_steps_id"]))
 
 
+FTD_DESCRIPTION = (
+    "<h3>Preconditions</h3><ul><li>ADMIN_A is signed in.</li></ul>"
+    "<h3>Test data</h3><ul><li>ADMIN_A: admin of ACCOUNT_A</li>"
+    "<li>BOX_A: box with tag &lt;EPC_A&gt;</li></ul>"
+    "<h3>Cleanup</h3><ul><li>Delete BOX_A.</li></ul>"
+    "<h3>State contract</h3><ul><li>SELF_CLEANING</li></ul>"
+    "<h3>Request contract</h3><ul><li>method: POST</li>"
+    "<li>endpoint: /api/v1/scan/</li>"
+    "<li>parameters: [&#x27;reader=PORTAL_A&#x27;]</li></ul>"
+    "<h3>Execution variants</h3><ul>"
+    "<li>PHYSICAL_DEVICE: pass BOX_A through PORTAL_A: exit side</li></ul>"
+    "<h3>Required resources</h3><ul><li>PORTAL_A installed</li></ul>"
+    "<h3>Environment</h3><ul><li>portals integrated with the API</li></ul>"
+    "<h3>Notes</h3><p>free text</p>"
+)
+
+
+class FtdDescriptionTests(unittest.TestCase):
+    def setUp(self) -> None:
+        entry = suite_entry(
+            100,
+            "Scan",
+            9,
+            900,
+            **{
+                "System.Description": FTD_DESCRIPTION,
+                "System.Tags": "ftd-managed; ftd-key:canonical:TC-042; RN001",
+            },
+        )
+        self.case = ado.normalize_case(entry, plan_id=7, suite={"id": 9, "name": "S"})
+
+    def test_sections_are_parsed_and_raw_is_kept(self) -> None:
+        self.assertEqual(["ADMIN_A is signed in."], self.case["preconditions"])
+        self.assertEqual(["Delete BOX_A."], self.case["cleanup"])
+        self.assertEqual(FTD_DESCRIPTION, self.case["raw"]["fields"]["System.Description"])
+        self.assertEqual({"Notes": ["free text"]}, self.case["other_description_sections"])
+
+    def test_absent_section_is_none(self) -> None:
+        self.assertIsNone(self.case["postconditions"])
+        empty = ado.parse_description_sections("<h3>Cleanup</h3><ul></ul>")
+        self.assertEqual([], empty["cleanup"])
+
+    def test_test_data_keeps_names_and_escaped_text(self) -> None:
+        self.assertEqual(
+            [
+                {"name": "ADMIN_A", "description": "admin of ACCOUNT_A"},
+                {"name": "BOX_A", "description": "box with tag <EPC_A>"},
+            ],
+            self.case["test_data"],
+        )
+
+    def test_execution_contract_sections(self) -> None:
+        execution = self.case["execution"]
+        self.assertEqual("SELF_CLEANING", execution["state_contract"])
+        self.assertEqual(
+            {"method": "POST", "endpoint": "/api/v1/scan/", "parameters": "['reader=PORTAL_A']"},
+            execution["request_contract"],
+        )
+        self.assertEqual(
+            [{"kind": "PHYSICAL_DEVICE", "description": "pass BOX_A through PORTAL_A: exit side"}],
+            execution["variants"],
+        )
+        self.assertEqual(["PORTAL_A installed"], execution["required_resources"])
+        self.assertEqual(
+            ["portals integrated with the API"], execution["environment_requirements"]
+        )
+
+    def test_plain_description_has_no_sections(self) -> None:
+        entry = suite_entry(1, "Plain", 9, 1, **{"System.Description": "<div>Just text</div>"})
+        case = ado.normalize_case(entry, plan_id=7, suite={"id": 9})
+        self.assertEqual("Just text", case["description"])
+        self.assertIsNone(case["preconditions"])
+        self.assertIsNone(case["execution"]["request_contract"])
+
+
+class FtdIdentityTests(unittest.TestCase):
+    def test_canonical_key(self) -> None:
+        identity = ado.parse_ftd_identity(["ftd-managed", "ftd-key:canonical:TC-042"])
+        self.assertEqual(
+            ("canonical:TC-042", "TC-042", "CANONICAL", True, []),
+            (identity["ftd_key"], identity["ftd_id"], identity["source_kind"],
+             identity["managed"], identity["diagnostics"]),
+        )
+
+    def test_chaos_scoped_key(self) -> None:
+        identity = ado.parse_ftd_identity(["ftd-key:chaos:chaos-001:CH-003"])
+        self.assertEqual(("CH-003", "CHAOS", "chaos-001"),
+                         (identity["ftd_id"], identity["source_kind"], identity["chaos_run_id"]))
+
+    def test_missing_malformed_and_ambiguous_keys_are_diagnostics(self) -> None:
+        self.assertEqual(["FTD_KEY_MISSING"], ado.parse_ftd_identity(["smoke"])["diagnostics"])
+        malformed = ado.parse_ftd_identity(["ftd-key:TC 42"])
+        self.assertEqual(["FTD_KEY_MALFORMED"], malformed["diagnostics"])
+        self.assertEqual("TC 42", malformed["ftd_key"])
+        self.assertIsNone(malformed["ftd_id"])
+        ambiguous = ado.parse_ftd_identity(["ftd-key:canonical:TC-1", "ftd-key:canonical:TC-2"])
+        self.assertEqual(["FTD_KEY_AMBIGUOUS"], ambiguous["diagnostics"])
+
+    def test_title_is_never_used_as_identity(self) -> None:
+        entry = suite_entry(5, "TC-042 Scan", 9, 1)
+        case = ado.normalize_case(entry, plan_id=7, suite={"id": 9})
+        self.assertIsNone(case["ftd"]["ftd_key"])
+        self.assertIsNone(case["ftd"]["ftd_id"])
+
+
 class AzureNormalizationTests(unittest.TestCase):
     def test_parse_steps(self) -> None:
         raw = (

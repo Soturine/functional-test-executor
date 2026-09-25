@@ -327,6 +327,7 @@ def normalize_case(
         for item in str(fields.get("System.Tags") or "").split(";")
         if item.strip()
     ]
+    sections = parse_description_sections(fields.get("System.Description"))
 
     return {
         "id": case_id,
@@ -337,6 +338,19 @@ def normalize_case(
         "description": clean_text(fields.get("System.Description")),
         "automation_status": fields.get("Microsoft.VSTS.TCM.AutomationStatus"),
         "tags": tags,
+        "ftd": parse_ftd_identity(tags),
+        "preconditions": sections.get("preconditions"),
+        "test_data": _test_data(sections.get("test_data")),
+        "postconditions": sections.get("postconditions"),
+        "cleanup": sections.get("cleanup"),
+        "execution": {
+            "state_contract": _single(sections.get("state_contract")),
+            "request_contract": _key_values(sections.get("request_contract")),
+            "variants": _variants(sections.get("variants")),
+            "required_resources": sections.get("required_resources"),
+            "environment_requirements": sections.get("environment_requirements"),
+        },
+        "other_description_sections": sections.get("other") or {},
         "parameters": parse_parameters(fields.get("Microsoft.VSTS.TCM.Parameters")),
         "parameter_values": parse_local_data_source(
             fields.get("Microsoft.VSTS.TCM.LocalDataSource")
@@ -452,6 +466,115 @@ def parse_local_data_source(value: Any) -> list[dict[str, str]]:
     return rows
 
 
+# Headings FTD v2.4 writes into System.Description, matched case-insensitively.
+DESCRIPTION_SECTIONS = {
+    "preconditions": "preconditions",
+    "test data": "test_data",
+    "postconditions": "postconditions",
+    "cleanup": "cleanup",
+    "state contract": "state_contract",
+    "request contract": "request_contract",
+    "execution variants": "variants",
+    "required resources": "required_resources",
+    "environment": "environment_requirements",
+}
+_HEADING = re.compile(r"<h([1-6])[^>]*>(.*?)</h\1\s*>", re.I | re.S)
+_ITEM = re.compile(r"<li[^>]*>(.*?)</li\s*>", re.I | re.S)
+
+
+def parse_description_sections(value: Any) -> dict[str, Any]:
+    """Split an HTML Description into {section: [items]} by its headings.
+
+    A section that is absent stays absent (None when read with .get); a
+    heading with no items maps to []. Unknown headings land in "other".
+    """
+    html = str(value or "")
+    headings = list(_HEADING.finditer(html))
+    result: dict[str, Any] = {}
+    for position, match in enumerate(headings):
+        end = headings[position + 1].start() if position + 1 < len(headings) else len(html)
+        body = html[match.end():end]
+        items = [clean_text(item) for item in _ITEM.findall(body)]
+        if not items:
+            items = [line for line in clean_text(body).splitlines() if line.strip()]
+        name = clean_text(match.group(2))
+        key = DESCRIPTION_SECTIONS.get(name.casefold())
+        if key:
+            result[key] = items
+        else:
+            result.setdefault("other", {})[name] = items
+    return result
+
+
+def _split_pair(item: str) -> tuple[str, str]:
+    name, sep, rest = item.partition(": ")
+    return (name.strip(), rest.strip()) if sep else ("", item.strip())
+
+
+def _test_data(items: list[str] | None) -> list[dict[str, str]] | None:
+    if items is None:
+        return None
+    return [dict(zip(("name", "description"), _split_pair(i))) for i in items]
+
+
+def _variants(items: list[str] | None) -> list[dict[str, str]] | None:
+    if items is None:
+        return None
+    return [dict(zip(("kind", "description"), _split_pair(i))) for i in items]
+
+
+def _key_values(items: list[str] | None) -> dict[str, str] | None:
+    if items is None:
+        return None
+    return {k or f"item_{n}": v for n, (k, v) in enumerate(map(_split_pair, items), 1)}
+
+
+def _single(items: list[str] | None) -> str | None:
+    if items is None:
+        return None
+    return "\n".join(items)
+
+
+_FTD_KEY = re.compile(
+    r"^(?:(?P<canonical>canonical):(?P<tc>[A-Za-z]+-\d+)"
+    r"|(?P<chaos>chaos):(?P<run>[^:\s]+):(?P<ch>[A-Za-z]+-\d+))$"
+)
+
+
+def parse_ftd_identity(tags: list[str]) -> dict[str, Any]:
+    """FTD identity from the `ftd-key:<export-key>` tag; never from the title."""
+    values = [t.split(":", 1)[1].strip() for t in tags if t.casefold().startswith("ftd-key:")]
+    identity: dict[str, Any] = {
+        "managed": any(t.casefold() == "ftd-managed" for t in tags),
+        "ftd_key": None,
+        "ftd_id": None,
+        "source_kind": None,
+        "chaos_run_id": None,
+        "diagnostics": [],
+    }
+    if not values:
+        identity["diagnostics"].append("FTD_KEY_MISSING")
+        return identity
+    if len(set(values)) > 1:
+        identity["diagnostics"].append("FTD_KEY_AMBIGUOUS")
+        return identity
+    key = values[0]
+    identity["ftd_key"] = key or None
+    match = _FTD_KEY.match(key)
+    if not match:
+        identity["diagnostics"].append("FTD_KEY_MALFORMED")
+        return identity
+    if match.group("canonical"):
+        identity.update(ftd_id=match.group("tc"), source_kind="CANONICAL")
+    else:
+        identity.update(
+            ftd_id=match.group("ch"),
+            source_kind="CHAOS",
+            chaos_run_id=match.group("run"),
+        )
+    return identity
+
+
 def element_text(element: ET.Element | None) -> str:
     if element is None:
         return ""
@@ -461,7 +584,8 @@ def element_text(element: ET.Element | None) -> str:
 def clean_text(value: Any) -> str:
     if value is None:
         return ""
-    text = unescape(str(value))
+    # Strip markup first, then unescape once: an escaped "&lt;x&gt;" is text.
+    text = str(value)
     text = re.sub(r"<br\s*/?>", "\n", text, flags=re.I)
     text = re.sub(r"</(?:div|p|li|tr|h[1-6])\s*>", "\n", text, flags=re.I)
     text = re.sub(r"<[^>]+>", "", text)

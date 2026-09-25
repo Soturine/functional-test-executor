@@ -11,6 +11,10 @@ Each Test Case carries two views of the same Azure revision:
 - normalized fields (`title`, `priority`, `description`, `tags`, `steps`, `parameters`, `parameter_values`, `suites`, `point_assignments`) — what execution consumes;
 - `raw.fields` — the Azure field values verbatim (Description HTML, Steps XML, Tags, Parameters, LocalDataSource, AutomationStatus, Priority, Rev) — evidence for debugging, never a second source of truth.
 
+Execution sections published in the Description (for example by Functional Test Designer v2.4 as `<h3>` headings with `<li>` items) are parsed generically into `preconditions`, `test_data` (`name`/`description`), `postconditions`, `cleanup`, and `execution` (`state_contract`, `request_contract`, `variants`, `required_resources`, `environment_requirements`). An absent section is `null`; a present but empty one is `[]`. Values are kept as written — nothing is inferred to fill a missing section. Unknown headings are kept in `other_description_sections`.
+
+`ftd` holds the provenance identity from the `ftd-key:<export-key>` tag (`ftd_key`, `ftd_id`, `source_kind`, `chaos_run_id`). A missing, malformed, or ambiguous key leaves the case usable and is reported in `ftd.diagnostics`. The title is never used as identity.
+
 A step's `index` is its 1-based position in the TC and is what `failed_step` refers to. `step_id` is the Azure step id. A `kind: "shared_steps"` entry references a Shared Steps Work Item whose text is not part of this TC.
 
 The minimum useful case is:
