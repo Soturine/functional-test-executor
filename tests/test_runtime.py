@@ -13,6 +13,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 
 import ado  # noqa: E402
+import fidelity  # noqa: E402
 import fte  # noqa: E402
 
 
@@ -538,6 +539,139 @@ class ResultValidationTests(unittest.TestCase):
 
             self.assertEqual([], errors)
             self.assertEqual([], warnings)
+
+
+def ftd_package_case(**overrides):
+    case = {
+        "export_key": "canonical:TC-042",
+        "local_id": "TC-042",
+        "source_kind": "CANONICAL",
+        "chaos_run_id": None,
+        "title": "Scan",
+        "priority": "HIGH",
+        "status": "READY",
+        "preconditions": ["ADMIN_A is signed in."],
+        "test_data": [
+            {"name": "ADMIN_A", "description": "admin of ACCOUNT_A"},
+            {"name": "BOX_A", "description": "box with tag <EPC_A>"},
+        ],
+        "steps": [{"action": "Open cart", "expected_result": "Cart is shown"}],
+        "postconditions": [],
+        "cleanup": ["Delete BOX_A."],
+        "state_contract": "SELF_CLEANING",
+        "request_contract": {
+            "method": "POST",
+            "endpoint": "/api/v1/scan/",
+            "parameters": ["reader=PORTAL_A"],
+            "fixture_pool": None,
+        },
+        "execution_variants": [
+            {"kind": "PHYSICAL_DEVICE", "description": "pass BOX_A through PORTAL_A: exit side"}
+        ],
+        "required_resources": ["PORTAL_A installed"],
+        "environment_requirements": ["portals integrated with the API"],
+        "automation_suitability": "HIGH",
+        "automation_readiness": "READY",
+        "readiness_blockers": [],
+        "automation_layer": "UI",
+        "automation_tool_hint": "NONE",
+        "requirement_refs": ["RN001"],
+        "related_test_cases": [],
+        "execution_tags": ["RN001"],
+    }
+    case.update(overrides)
+    return case
+
+
+def azure_readback(**fields):
+    base = {
+        "System.Description": FTD_DESCRIPTION,
+        "System.Tags": "ftd-managed; ftd-key:canonical:TC-042; RN001",
+        "Microsoft.VSTS.TCM.Steps": STEPS_XML,
+        "Microsoft.VSTS.Common.Priority": 2,
+    }
+    base.update(fields)
+    return {
+        "project": "Demo",
+        "plan": {"id": 7, "name": "Plan"},
+        "suite_id": None,
+        "suites": [{"id": 9, "name": "RF001"}],
+        "suite_test_cases": {"9": [suite_entry(100, "Scan", 9, 900, **base)]},
+    }
+
+
+PACKAGE = {"suites": [{"suite_name": "RF001", "test_case_refs": ["canonical:TC-042"]}]}
+
+
+class FidelityTests(unittest.TestCase):
+    def compare(self, ftd_case=None, **azure_fields):
+        cases = ado.build_cases_document(azure_readback(**azure_fields))
+        report = fidelity.compare(
+            cases, {**PACKAGE, "test_cases": [ftd_case or ftd_package_case()]}
+        )
+        self.assertEqual(1, report["summary"]["compared"])
+        return {k: v["label"] for k, v in report["cases"][0]["fields"].items()}, report
+
+    def test_labels_for_a_faithful_readback(self) -> None:
+        labels, _ = self.compare()
+        for field in ("identity", "title", "preconditions", "test_data", "cleanup",
+                      "state_contract", "execution_variants", "required_resources",
+                      "environment", "expected_results", "suite_memberships",
+                      "execution_tags", "postconditions"):
+            self.assertEqual("EXACT", labels[field], field)
+        self.assertEqual("TRANSFORMED", labels["priority"])
+        self.assertEqual("TRANSFORMED", labels["request_contract"])
+        self.assertEqual("TRANSFORMED", labels["traceability.requirements"])
+
+    def test_steps_markup_is_transformed(self) -> None:
+        labels, _ = self.compare(ftd_package_case(
+            steps=[{"action": "Open  cart", "expected_result": "Cart is shown"}]))
+        self.assertEqual("TRANSFORMED", labels["steps"])
+
+    def test_unpublished_automation_metadata_is_missing(self) -> None:
+        labels, report = self.compare()
+        for field in ("automation.suitability", "automation.readiness",
+                      "automation.layer", "automation.tool_hint"):
+            self.assertEqual("MISSING", labels[field], field)
+        self.assertEqual("EXACT", labels["automation.readiness_blockers"])
+        self.assertEqual(1, report["summary"]["by_field"]["automation.layer"]["MISSING"])
+
+    def test_automation_metadata_is_recovered_when_azure_carries_it(self) -> None:
+        tags = "ftd-key:canonical:TC-042; RN001; automation.layer:UI"
+        labels, _ = self.compare(**{"System.Tags": tags})
+        self.assertEqual("EXACT", labels["automation.layer"])
+
+    def test_partial_and_missing(self) -> None:
+        description = FTD_DESCRIPTION.replace("<li>Delete BOX_A.</li>", "")
+        description = description.replace(
+            "<h3>Preconditions</h3><ul><li>ADMIN_A is signed in.</li></ul>", "")
+        labels, _ = self.compare(**{"System.Description": description,
+                                    "Microsoft.VSTS.Common.Priority": 4})
+        self.assertEqual("MISSING", labels["preconditions"])
+        self.assertEqual("MISSING", labels["cleanup"])
+        self.assertEqual("PARTIAL", labels["priority"])
+
+    def test_unmatched_cases_are_listed_not_matched_by_title(self) -> None:
+        cases = ado.build_cases_document(azure_readback(**{"System.Tags": "smoke"}))
+        report = fidelity.compare(cases, {**PACKAGE, "test_cases": [ftd_package_case()]})
+        self.assertEqual(0, report["summary"]["compared"])
+        self.assertEqual(["canonical:TC-042"], [c["ftd_key"] for c in report["unmatched_ftd"]])
+        self.assertEqual([100], [c["work_item_id"] for c in report["unmatched_azure"]])
+
+    def test_inspect_from_saved_raw_writes_reports(self) -> None:
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            fte.save_json(root / "azure-raw.json", azure_readback())
+            fte.save_json(root / "package.json", {**PACKAGE, "test_cases": [ftd_package_case()]})
+            args = fte.build_parser().parse_args([
+                "inspect", "--raw", str(root / "azure-raw.json"),
+                "--ftd-package", str(root / "package.json"), "--out", str(root / "out"),
+            ])
+            with mock.patch("sys.stdout", new=io.StringIO()):
+                self.assertEqual(0, args.func(args))
+            written = sorted(p.name for p in (root / "out").iterdir())
+            self.assertEqual(["cases.json", "fidelity.json", "fidelity.md"], written)
+            self.assertIn("automation.layer", (root / "out" / "fidelity.md").read_text("utf-8"))
 
 
 if __name__ == "__main__":

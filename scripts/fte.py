@@ -14,7 +14,9 @@ from ado import (
     AzureReadClient,
     AzureWriteClient,
     azure_result_rows,
+    build_cases_document,
 )
+import fidelity
 
 VALID_STATUSES = {"PASS", "FAIL", "BLOCKED", "ERROR", "MANUAL_REQUIRED"}
 
@@ -123,6 +125,39 @@ def cmd_fetch(args: argparse.Namespace) -> int:
         f"Fetched {len(document['test_cases'])} test case(s) "
         f"from {suites} suite(s) -> {args.out}"
     )
+    return 0
+
+
+def cmd_inspect(args: argparse.Namespace) -> int:
+    """GET-only plan inspection, optionally compared with an FTD package."""
+    if args.raw:
+        raw_plan = load_json(args.raw)
+    else:
+        if args.config is None or args.plan_id is None:
+            raise ValueError("--config and --plan-id are required unless --raw is given")
+        client = AzureReadClient.from_config(load_config(args.config), args.auth)
+        raw_plan = client.read_plan(args.plan_id, args.suite_id)
+        raw_plan["fetched_at"] = datetime.now(timezone.utc).isoformat()
+        save_json(args.out / "azure-raw.json", raw_plan)
+
+    document = build_cases_document(raw_plan)
+    document["fetched_at"] = raw_plan.get("fetched_at")
+    save_json(args.out / "cases.json", document)
+    placements = sum(len(c["suites"]) for c in document["test_cases"])
+    print(
+        f"Inspected {len(document['source']['suites'])} suite(s), "
+        f"{len(document['test_cases'])} unique test case(s), "
+        f"{placements} suite placement(s) -> {args.out}"
+    )
+
+    if args.ftd_package:
+        report = fidelity.compare(document, load_json(args.ftd_package))
+        save_json(args.out / "fidelity.json", report)
+        (args.out / "fidelity.md").write_text(
+            fidelity.render_markdown(report), encoding="utf-8"
+        )
+        labels = report["summary"]["labels"]
+        print("Fidelity: " + " / ".join(f"{k} {v}" for k, v in labels.items()))
     return 0
 
 
@@ -290,6 +325,27 @@ def build_parser() -> argparse.ArgumentParser:
         default=Path(".fte/cases.json"),
     )
     fetch.set_defaults(func=cmd_fetch)
+
+    inspect = sub.add_parser(
+        "inspect",
+        help="Read a Test Plan (GET only) and optionally compare it with an FTD package",
+    )
+    inspect.add_argument("--config", type=Path)
+    inspect.add_argument("--plan-id", type=int)
+    inspect.add_argument("--suite-id", type=int)
+    inspect.add_argument("--auth", choices=AUTH_TYPES, help="Override azure.auth_type")
+    inspect.add_argument(
+        "--raw",
+        type=Path,
+        help="Re-inspect a saved azure-raw.json instead of reading Azure",
+    )
+    inspect.add_argument(
+        "--ftd-package",
+        type=Path,
+        help="Optional FTD azure-export-package.json used only as an audit oracle",
+    )
+    inspect.add_argument("--out", type=Path, default=Path(".fte/inspection"))
+    inspect.set_defaults(func=cmd_inspect)
 
     validate = sub.add_parser(
         "validate",
