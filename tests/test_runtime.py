@@ -98,6 +98,64 @@ class PlanReadTests(unittest.TestCase):
         self.assertEqual({"GET"}, set(fake.methods))
 
 
+STEPS_XML = (
+    '<steps id="0" last="3">'
+    '<step id="2" type="ValidateStep">'
+    '<parameterizedString isformatted="true">Open &lt;b&gt;cart&lt;/b&gt;</parameterizedString>'
+    '<parameterizedString isformatted="true">Cart is shown</parameterizedString>'
+    '<description/></step>'
+    '<compref id="3" ref="555" />'
+    '</steps>'
+)
+
+
+class RawPreservationTests(unittest.TestCase):
+    def setUp(self) -> None:
+        self.description = "<h3>Preconditions</h3><ul><li>A &amp; B</li></ul>"
+        entry = suite_entry(
+            100,
+            "Pay",
+            9,
+            900,
+            **{
+                "System.Description": self.description,
+                "System.Tags": "ftd-managed; smoke",
+                "Microsoft.VSTS.TCM.Steps": STEPS_XML,
+                "Microsoft.VSTS.Common.Priority": 2,
+                "Microsoft.VSTS.TCM.Parameters": (
+                    '<parameters><param name="user" bind="default"/></parameters>'
+                ),
+                "Microsoft.VSTS.TCM.LocalDataSource": (
+                    "<NewDataSet><Table1><user>ana</user></Table1></NewDataSet>"
+                ),
+                "System.Rev": 4,
+            },
+        )
+        self.case = ado.normalize_case(entry, plan_id=7, suite={"id": 9, "name": "S"})
+
+    def test_raw_fields_are_kept_verbatim(self) -> None:
+        raw = self.case["raw"]
+        self.assertEqual(100, raw["work_item_id"])
+        self.assertEqual(4, raw["revision"])
+        self.assertEqual(self.description, raw["fields"]["System.Description"])
+        self.assertEqual(STEPS_XML, raw["fields"]["Microsoft.VSTS.TCM.Steps"])
+        self.assertIn("Microsoft.VSTS.TCM.AutomationStatus", raw["fields"])
+
+    def test_normalized_view_of_the_same_fields(self) -> None:
+        self.assertEqual("Preconditions\nA & B", self.case["description"])
+        self.assertEqual(2, self.case["priority"])
+        self.assertEqual(4, self.case["revision"])
+        self.assertEqual(["ftd-managed", "smoke"], self.case["tags"])
+        self.assertEqual(["user"], self.case["parameters"])
+        self.assertEqual([{"user": "ana"}], self.case["parameter_values"])
+
+    def test_steps_keep_position_azure_id_and_shared_steps(self) -> None:
+        first, shared = self.case["steps"]
+        self.assertEqual((1, 2, "Open cart"), (first["index"], first["step_id"], first["action"]))
+        self.assertEqual("Cart is shown", first["expected"])
+        self.assertEqual(("shared_steps", 555), (shared["kind"], shared["shared_steps_id"]))
+
+
 class AzureNormalizationTests(unittest.TestCase):
     def test_parse_steps(self) -> None:
         raw = (

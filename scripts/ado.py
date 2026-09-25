@@ -22,6 +22,8 @@ TEST_CASE_FIELDS = [
     "Microsoft.VSTS.TCM.Parameters",
     "Microsoft.VSTS.TCM.LocalDataSource",
     "Microsoft.VSTS.TCM.AutomationStatus",
+    "Microsoft.VSTS.Common.Priority",
+    "System.Rev",
 ]
 
 STATUS_TO_AZURE = {
@@ -290,12 +292,18 @@ def build_cases_document(raw_plan: dict[str, Any]) -> dict[str, Any]:
 def normalize_case(
     raw: dict[str, Any], *, plan_id: int | None, suite: dict[str, Any]
 ) -> dict[str, Any]:
+    """One suite entry -> {normalized fields..., "raw": Azure field values}.
+
+    Raw values are kept verbatim as evidence; the normalized fields are what
+    execution consumes. Both describe the same Work Item revision.
+    """
     work_item = raw.get("workItem") or {}
     fields = normalize_work_item_fields(work_item.get("workItemFields"))
+    case_id = int(work_item.get("id"))
     title = (
         fields.get("System.Title")
         or work_item.get("name")
-        or f"Test Case {work_item.get('id', '')}".strip()
+        or f"Test Case {case_id}"
     )
 
     suite_id = _as_int(suite.get("id"))
@@ -321,14 +329,16 @@ def normalize_case(
     ]
 
     return {
-        "id": int(work_item.get("id")),
+        "id": case_id,
+        "revision": _as_int(fields.get("System.Rev") or work_item.get("rev")),
         "title": clean_text(title),
         "plan_id": plan_id,
+        "priority": _as_int(fields.get("Microsoft.VSTS.Common.Priority")),
         "description": clean_text(fields.get("System.Description")),
         "automation_status": fields.get("Microsoft.VSTS.TCM.AutomationStatus"),
         "tags": tags,
-        "parameters": clean_text(fields.get("Microsoft.VSTS.TCM.Parameters")),
-        "local_data_source": clean_text(
+        "parameters": parse_parameters(fields.get("Microsoft.VSTS.TCM.Parameters")),
+        "parameter_values": parse_local_data_source(
             fields.get("Microsoft.VSTS.TCM.LocalDataSource")
         ),
         "steps": parse_steps(fields.get("Microsoft.VSTS.TCM.Steps")),
@@ -341,6 +351,11 @@ def normalize_case(
             }
         ],
         "point_assignments": point_assignments,
+        "raw": {
+            "work_item_id": case_id,
+            "revision": fields.get("System.Rev", work_item.get("rev")),
+            "fields": {name: fields.get(name) for name in TEST_CASE_FIELDS},
+        },
     }
 
 
@@ -365,10 +380,14 @@ def normalize_work_item_fields(value: Any) -> dict[str, Any]:
             name = ref.get("referenceName") or ref.get("name") or name
         if name:
             result[str(name)] = item.get("value")
+        elif len(item) == 1:
+            # The testplan API returns witFields as [{"System.Title": "..."}, ...].
+            result.update(item)
     return result
 
 
 def parse_steps(value: Any) -> list[dict[str, Any]]:
+    """Ordered steps; `index` is the 1-based position, `step_id` the Azure id."""
     if not value:
         return []
     try:
@@ -377,18 +396,60 @@ def parse_steps(value: Any) -> list[dict[str, Any]]:
         return []
 
     result = []
-    for index, step in enumerate(root.findall(".//step"), start=1):
-        strings = step.findall("./parameterizedString")
-        action = element_text(strings[0]) if len(strings) > 0 else ""
-        expected = element_text(strings[1]) if len(strings) > 1 else ""
-        result.append(
-            {
-                "index": _as_int(step.get("id")) or index,
-                "action": clean_text(action),
-                "expected": clean_text(expected),
-            }
-        )
+    for element in root.iter():
+        if element.tag == "compref":
+            # Shared Steps are a separate Work Item; their text is not in this TC.
+            result.append(
+                {
+                    "index": len(result) + 1,
+                    "step_id": _as_int(element.get("id")),
+                    "kind": "shared_steps",
+                    "shared_steps_id": _as_int(element.get("ref")),
+                    "action": "",
+                    "expected": "",
+                }
+            )
+        elif element.tag == "step":
+            strings = element.findall("./parameterizedString")
+            action = element_text(strings[0]) if len(strings) > 0 else ""
+            expected = element_text(strings[1]) if len(strings) > 1 else ""
+            result.append(
+                {
+                    "index": len(result) + 1,
+                    "step_id": _as_int(element.get("id")),
+                    "kind": "step",
+                    "action": clean_text(action),
+                    "expected": clean_text(expected),
+                }
+            )
     return result
+
+
+def parse_parameters(value: Any) -> list[str]:
+    """Parameter names from <parameters><param name="x"/></parameters>."""
+    if not value:
+        return []
+    try:
+        root = ET.fromstring(str(value).strip())
+    except ET.ParseError:
+        return []
+    return [p.get("name", "") for p in root.iter("param") if p.get("name")]
+
+
+def parse_local_data_source(value: Any) -> list[dict[str, str]]:
+    """Parameter value rows from the <NewDataSet><Table1>...</Table1> XML."""
+    if not value:
+        return []
+    try:
+        root = ET.fromstring(str(value).strip())
+    except ET.ParseError:
+        return []
+    rows = []
+    for table in root:
+        if table.tag.startswith("{") or len(table) == 0:
+            continue
+        rows.append({cell.tag: cell.text or "" for cell in table})
+    return rows
 
 
 def element_text(element: ET.Element | None) -> str:

@@ -4,7 +4,14 @@ The Azure DevOps Test Case is the execution source of truth. The executor does n
 
 ## Input
 
-`fte.py fetch` writes a normalized `cases.json` document. Each Test Case keeps the Azure ID, title, ordered steps, expected results, tags, automation status, suite metadata, and test-point assignments.
+`fte.py fetch` writes a normalized `cases.json` document. Without `--suite-id` it reads every suite of the explicit Test Plan; a Work Item placed in several suites appears once, with every membership in `suites` and every test point in `point_assignments`.
+
+Each Test Case carries two views of the same Azure revision:
+
+- normalized fields (`title`, `priority`, `description`, `tags`, `steps`, `parameters`, `parameter_values`, `suites`, `point_assignments`) — what execution consumes;
+- `raw.fields` — the Azure field values verbatim (Description HTML, Steps XML, Tags, Parameters, LocalDataSource, AutomationStatus, Priority, Rev) — evidence for debugging, never a second source of truth.
+
+A step's `index` is its 1-based position in the TC and is what `failed_step` refers to. `step_id` is the Azure step id. A `kind: "shared_steps"` entry references a Shared Steps Work Item whose text is not part of this TC.
 
 The minimum useful case is:
 
