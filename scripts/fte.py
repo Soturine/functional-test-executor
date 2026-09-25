@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 import sys
 from datetime import datetime, timezone
 from pathlib import Path
@@ -150,8 +151,17 @@ def cmd_inspect(args: argparse.Namespace) -> int:
         f"{placements} suite placement(s) -> {args.out}"
     )
 
+    readiness = readiness_report(document)
+    save_json(args.out / "readiness.json", readiness)
+    print(
+        "Readiness (diagnostic): "
+        + ", ".join(f"{k} {v}" for k, v in readiness["summary"]["classification"].items() if v)
+    )
+
     if args.ftd_package:
-        report = fidelity.compare(document, load_json(args.ftd_package))
+        package = load_json(args.ftd_package)
+        report = fidelity.compare(document, package)
+        report["readiness_vs_ftd"] = fidelity.readiness_crosstab(readiness, package)
         save_json(args.out / "fidelity.json", report)
         (args.out / "fidelity.md").write_text(
             fidelity.render_markdown(report), encoding="utf-8"
@@ -179,6 +189,132 @@ def cmd_validate(args: argparse.Namespace) -> int:
         f"{len(warnings)} warning(s)"
     )
     return 0
+
+
+# Readiness is a diagnostic about future automation, never a gate. It reads
+# only the Azure case. TC contract gaps (the test itself lacks information)
+# are kept apart from automation harness needs (base URL, credentials,
+# selectors, fixtures), which a TC is not expected to contain.
+READINESS = (
+    "PLAYWRIGHT_CANDIDATE", "NEEDS_HARNESS", "BLOCKED_BY_TC_CONTRACT",
+    "MANUAL_REQUIRED", "PHYSICAL", "LOAD", "API_CANDIDATE", "UNKNOWN",
+)
+# Physical/manual/load/api are judged from what a step asks someone to do;
+# device or quantity nouns in data ("RFID portal", "physical stock") are not
+# physical actions.
+_ACTION_SIGNALS = {
+    "physical": r"fisicamente|physically|zona de leitura|diante do leitor|in front of the reader|reading zone",
+    "manual": r"visualmente|visually|inspe[çc][ãa]o visual|manualmente|manually|anotar\b|write down",
+    "load": r"\bcarga\b|load test|stress test|throughput|requisi[çc][õo]es por segundo|requests per second|usu[áa]rios simult[âa]neos|concurrent users",
+    "api": r"\b(GET|POST|PUT|PATCH|DELETE)\b\s+(?:para\s+|to\s+)?/|cliente HTTP|HTTP client|\bendpoint\b",
+}
+_CONTEXT_SIGNALS = {
+    "backend_access": r"persist[êe]ncia|persistence|banco de dados|database|\bSQL\b|logs? do servidor|server logs?|inspecionar as requisi",
+    "parallel_sessions": r"simult[âa]ne|mesmo instante|same instant|at the same time|concurrent|em paralelo|in parallel",
+    "clock_control": r"\bexpir|timeout|tempo limite",
+    "device_surface": r"\bcoletor\b|handheld|dispositivo m[óo]vel|mobile device|app m[óo]vel|mobile app",
+}
+_DATA_TOKEN = re.compile(r"\b[A-Z][A-Z0-9]*_[A-Z0-9_]*[A-Z0-9]\b")
+
+
+def diagnose_readiness(case: dict[str, Any]) -> dict[str, Any]:
+    execution = case.get("execution") or {}
+    steps = case.get("steps") or []
+    actions = " ".join(s.get("action", "") for s in steps)
+    step_text = " ".join(s.get("action", "") + " " + s.get("expected", "") for s in steps)
+    context = " ".join(
+        [step_text]
+        + list(case.get("preconditions") or [])
+        + list(execution.get("required_resources") or [])
+        + list(execution.get("environment_requirements") or [])
+    )
+    signals = sorted(
+        [n for n, rx in _ACTION_SIGNALS.items()
+         if re.search(rx, actions, re.I)]
+        + [n for n, rx in _CONTEXT_SIGNALS.items() if re.search(rx, context, re.I)]
+    )
+
+    gaps: list[str] = []
+    if not steps:
+        gaps.append("NO_STEPS")
+    for step in steps:
+        if step.get("kind") == "shared_steps":
+            gaps.append(f"SHARED_STEPS_NOT_RESOLVED:{step.get('shared_steps_id')}")
+            continue
+        if not step.get("action"):
+            gaps.append(f"STEP_{step['index']}_WITHOUT_ACTION")
+        if not step.get("expected"):
+            gaps.append(f"STEP_{step['index']}_WITHOUT_EXPECTED_RESULT")
+
+    data_names = {row.get("name") for row in case.get("test_data") or []}
+    defined = " ".join(
+        [str(row.get("description")) for row in case.get("test_data") or []]
+        + list(case.get("preconditions") or [])
+    )
+    undefined = sorted(
+        {t for t in _DATA_TOKEN.findall(step_text)}
+        - data_names
+        - {t for t in _DATA_TOKEN.findall(defined)}
+    )
+    gaps += [f"UNDEFINED_TEST_DATA:{name}" for name in undefined]
+
+    harness = ["base_url", "selectors"]
+    actors = sorted(set(re.findall(r"\b(?:Como|As)\s+([A-Z][A-Z0-9_]+)", step_text)))
+    harness += [f"credentials:{a}" for a in actors] or ["credentials"]
+    harness += [f"fixture:{n}" for n in sorted(n for n in data_names if n)]
+    if execution.get("state_contract") == "REQUIRES_FIXTURE_RESET":
+        harness.append("fixture_reset")
+    special = [s for s in signals if s in {"backend_access", "parallel_sessions",
+                                           "clock_control", "device_surface"}]
+    special += [f"resource:{r}" for r in execution.get("required_resources") or []]
+    special += [f"environment:{e}" for e in execution.get("environment_requirements") or []]
+    harness += special
+    harness += [f"variant:{v.get('kind')}" for v in execution.get("variants") or []]
+
+    structural = [g for g in gaps if not g.startswith("UNDEFINED_TEST_DATA")]
+    if any(g.startswith("SHARED_STEPS") for g in structural):
+        classification = "UNKNOWN"
+    elif structural:
+        classification = "BLOCKED_BY_TC_CONTRACT"
+    elif "physical" in signals:
+        classification = "PHYSICAL"
+    elif "manual" in signals:
+        classification = "MANUAL_REQUIRED"
+    elif "load" in signals:
+        classification = "LOAD"
+    elif "api" in signals or execution.get("request_contract"):
+        classification = "API_CANDIDATE"
+    elif special:
+        classification = "NEEDS_HARNESS"
+    else:
+        classification = "PLAYWRIGHT_CANDIDATE"
+
+    return {
+        "test_case_id": case.get("id"),
+        "ftd_key": (case.get("ftd") or {}).get("ftd_key"),
+        "title": case.get("title"),
+        "classification": classification,
+        "tc_contract_gaps": gaps,
+        "automation_harness_gaps": harness,
+        "signals": signals,
+    }
+
+
+def readiness_report(cases_doc: dict[str, Any]) -> dict[str, Any]:
+    cases = [diagnose_readiness(c) for c in cases_doc.get("test_cases", [])]
+    counts = {name: 0 for name in READINESS}
+    for item in cases:
+        counts[item["classification"]] += 1
+    return {
+        "schema_version": "0.1",
+        "purpose": "diagnostic for future automation; not a gate",
+        "summary": {
+            "cases": len(cases),
+            "classification": counts,
+            "cases_with_tc_contract_gaps": sum(1 for c in cases if c["tc_contract_gaps"]),
+        },
+        "cases": cases,
+    }
 
 
 def enrich_result(

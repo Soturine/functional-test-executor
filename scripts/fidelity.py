@@ -345,7 +345,39 @@ def render_markdown(report: dict[str, Any], examples: int = 2) -> str:
         lines += ["## Azure cases without a matching ftd-key", ""]
         lines += [f"- WI {c['work_item_id']} {c['diagnostics']}: {c['title']}" for c in report["unmatched_azure"]]
         lines.append("")
+    if report.get("readiness_vs_ftd"):
+        lines += _render_crosstab(report["readiness_vs_ftd"])
     return "\n".join(lines) + "\n"
+
+
+def readiness_crosstab(readiness: dict[str, Any], package: dict[str, Any]) -> dict[str, Any]:
+    """FTE's Azure-only readiness diagnostic next to FTD's own automation labels."""
+    ftd = {c["export_key"]: c for c in package.get("test_cases", [])}
+    table: dict[str, dict[str, Counter]] = {}
+    for item in readiness.get("cases", []):
+        ftd_case = ftd.get(item.get("ftd_key") or "")
+        if not ftd_case:
+            continue
+        row = table.setdefault(item["classification"], {"layer": Counter(), "suitability": Counter()})
+        row["layer"][str(ftd_case.get("automation_layer"))] += 1
+        row["suitability"][str(ftd_case.get("automation_suitability"))] += 1
+    return {k: {axis: dict(c) for axis, c in v.items()} for k, v in table.items()}
+
+
+def _render_crosstab(table: dict[str, Any]) -> list[str]:
+    lines = [
+        "## FTE readiness diagnostic vs FTD automation labels",
+        "",
+        "FTE classifies from the Azure case only; FTD labels are shown for audit.",
+        "",
+        "| FTE diagnostic | FTD automation_layer | FTD automation_suitability |",
+        "|---|---|---|",
+    ]
+    for name, axes in sorted(table.items()):
+        layer = ", ".join(f"{k} {v}" for k, v in sorted(axes["layer"].items()))
+        suit = ", ".join(f"{k} {v}" for k, v in sorted(axes["suitability"].items()))
+        lines.append(f"| {name} | {layer} | {suit} |")
+    return lines + [""]
 
 
 def _short(value: Any, limit: int = 160) -> str:
