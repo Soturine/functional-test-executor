@@ -541,6 +541,47 @@ class ResultValidationTests(unittest.TestCase):
             self.assertEqual([], warnings)
 
 
+class ResultContractTests(unittest.TestCase):
+    CASES = {"test_cases": [{"id": 72, "steps": [
+        {"index": 1, "action": "Open", "expected": "Page"},
+        {"index": 2, "action": "Click", "expected": "Tree"},
+    ], "point_assignments": [{"id": 10, "configuration_id": 1}]}]}
+
+    def test_typed_and_plain_artifacts(self) -> None:
+        with tempfile.TemporaryDirectory() as temp:
+            shot = Path(temp) / "step-2.png"
+            trace = Path(temp) / "trace.zip"
+            shot.write_bytes(b"png")
+            trace.write_bytes(b"zip")
+            result = {
+                "test_case_id": 72, "status": "FAIL", "failed_step": 2,
+                "observed": "Tree did not load", "duration_ms": 900,
+                "artifacts": [str(shot), {"path": str(trace), "kind": "trace"}],
+            }
+            errors, warnings = fte.validate_results(self.CASES, {"results": [result]})
+            self.assertEqual(([], []), (errors, warnings))
+            kinds = [a["kind"] for a in fte.result_artifacts(result)]
+            self.assertEqual(["screenshot", "trace"], kinds)
+
+    def test_unknown_kind_and_reason_alias(self) -> None:
+        result = {"test_case_id": 72, "status": "BLOCKED", "reason": "No base URL",
+                  "artifacts": [{"path": "missing.log", "kind": "hologram"}]}
+        errors, warnings = fte.validate_results(self.CASES, {"results": [result]})
+        self.assertEqual([], errors)
+        self.assertTrue(any("unknown artifact kind" in w for w in warnings))
+        self.assertFalse(any("no summary" in w for w in warnings))
+
+    def test_failure_message_names_step_and_expected(self) -> None:
+        case = self.CASES["test_cases"][0]
+        enriched = fte.enrich_result(case, {"test_case_id": 72, "status": "FAIL",
+                                            "failed_step": 2, "observed": "Blank page",
+                                            "technical_error": "Timeout 30000ms"})
+        (_, body), = ado.azure_result_rows(case, enriched)
+        self.assertEqual("Failed", body["outcome"])
+        self.assertEqual("Step 2 expected: Tree\n\nBlank page\n\nTimeout 30000ms",
+                         body["errorMessage"])
+
+
 def ftd_package_case(**overrides):
     case = {
         "export_key": "canonical:TC-042",

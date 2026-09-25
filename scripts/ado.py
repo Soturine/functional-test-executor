@@ -755,7 +755,14 @@ def azure_result_rows(
         )
 
     error_parts = []
-    for key in ("summary", "observed", "technical_error"):
+    if result.get("failed_step") is not None:
+        expected = str(result.get("expected") or "").strip()
+        error_parts.append(
+            f"Step {result['failed_step']} expected: {expected}"
+            if expected
+            else f"Failed at step {result['failed_step']}"
+        )
+    for key in ("summary", "reason", "observed", "technical_error"):
         value = str(result.get(key) or "").strip()
         if value and value not in error_parts:
             error_parts.append(value)

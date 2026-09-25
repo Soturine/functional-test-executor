@@ -50,13 +50,15 @@ The agent or execution adapter writes `.fte/results.json`:
       "technical_error": "Timed out waiting for URL **/dashboard",
       "duration_ms": 30214,
       "artifacts": [
-        ".fte/artifacts/TC-123/failure.png",
-        ".fte/artifacts/TC-123/trace.zip"
+        {"path": ".fte/artifacts/TC-123/failure.png", "kind": "screenshot"},
+        {"path": ".fte/artifacts/TC-123/trace.zip", "kind": "trace"}
       ]
     }
   ]
 }
 ```
+
+Result fields: `status`, `failed_step` (the step `index`), `expected` (filled from the TC when omitted), `observed`, `summary` (or `reason`), `technical_error`, `stack_trace`, `duration_ms`, `configuration_id`, and `artifacts`. An artifact is either a path string or `{"path", "kind"}` with `kind` one of `screenshot`, `trace`, `video`, `console`, `network`, `log`, `other`; for a plain path the kind is inferred from the extension. When published, the Azure error message starts with the failed step and its expected result, followed by summary, observed behavior, and technical error.
 
 Allowed statuses are `PASS`, `FAIL`, `BLOCKED`, `ERROR`, and `MANUAL_REQUIRED`.
 

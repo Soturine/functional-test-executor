@@ -20,6 +20,29 @@ from ado import (
 import fidelity
 
 VALID_STATUSES = {"PASS", "FAIL", "BLOCKED", "ERROR", "MANUAL_REQUIRED"}
+ARTIFACT_KINDS = {"screenshot", "trace", "video", "console", "network", "log", "other"}
+_KIND_BY_SUFFIX = {
+    ".png": "screenshot", ".jpg": "screenshot", ".jpeg": "screenshot",
+    ".webp": "screenshot", ".zip": "trace", ".webm": "video", ".mp4": "video",
+    ".har": "network", ".log": "log", ".txt": "log",
+}
+
+
+def result_artifacts(result: dict[str, Any]) -> list[dict[str, Any]]:
+    """Artifacts as [{path, kind}]; plain path strings are still accepted."""
+    items = []
+    for raw in result.get("artifacts") or []:
+        if isinstance(raw, dict):
+            path = Path(str(raw.get("path") or ""))
+            kind = str(raw.get("kind") or "").lower()
+        else:
+            path, kind = Path(str(raw)), ""
+        items.append({"path": path, "kind": kind or _KIND_BY_SUFFIX.get(path.suffix.lower(), "other")})
+    return items
+
+
+def result_summary(result: dict[str, Any]) -> str:
+    return str(result.get("summary") or result.get("reason") or "").strip()
 
 
 def load_json(path: Path) -> Any:
@@ -92,21 +115,21 @@ def validate_results(
             if not str(result.get("observed") or "").strip():
                 warnings.append(f"TC {case_id}: FAIL has no observed behavior")
 
-            artifacts = [Path(str(p)) for p in result.get("artifacts", [])]
-            if not any(
-                p.suffix.lower() in {".png", ".jpg", ".jpeg", ".webp"}
-                for p in artifacts
-            ):
+            if not any(a["kind"] == "screenshot" for a in result_artifacts(result)):
                 warnings.append(f"TC {case_id}: FAIL has no screenshot artifact")
 
         if (
             status in {"BLOCKED", "ERROR", "MANUAL_REQUIRED"}
-            and not str(result.get("summary") or "").strip()
+            and not result_summary(result)
         ):
             warnings.append(f"TC {case_id}: {status} has no summary")
 
-        for raw_path in result.get("artifacts", []):
-            path = Path(str(raw_path))
+        for artifact in result_artifacts(result):
+            path = artifact["path"]
+            if artifact["kind"] not in ARTIFACT_KINDS:
+                warnings.append(
+                    f"TC {case_id}: unknown artifact kind {artifact['kind']!r}"
+                )
             if not path.exists():
                 warnings.append(
                     f"TC {case_id}: artifact does not exist: {path}"
@@ -406,14 +429,15 @@ def cmd_publish(args: argparse.Namespace) -> int:
             if result_id is None:
                 continue
 
-            for raw_path in enriched.get("artifacts", []):
-                path = Path(str(raw_path))
+            for artifact in result_artifacts(enriched):
+                path = artifact["path"]
                 if not path.exists():
                     continue
                 client.attach_result_file(
                     run_id,
                     result_id,
                     path,
+                    comment=f"Functional Test Executor {artifact['kind']} evidence",
                 )
                 attachments += 1
 
