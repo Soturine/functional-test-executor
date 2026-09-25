@@ -16,14 +16,21 @@ screenshot / trace / logs
 Azure DevOps Test Run + Test Results + attachments
 ```
 
+Functional Test Executor reads existing Azure DevOps Test Cases and executes them as written. It does not redesign tests or reread product requirements.
+
 A regra principal é simples: **o Test Case é a fonte da verdade da execução**. Esta skill não consulta PRD, requisitos, ADR, User Story ou código-fonte para reinventar o que o teste deveria fazer.
 
 ## Estado atual
 
-`v0.1.0` implementa a base pequena do fluxo:
+A base pequena do fluxo:
 
-- leitura de TCs de uma Suite no Azure DevOps Test Plans;
-- normalização de ID, título, passos, resultados esperados e Test Points;
+- leitura de um Test Plan inteiro (todas as Suites) ou de uma Suite explícita, somente com GET;
+- deduplicação de Work Items preservando todas as participações em Suites e Test Points;
+- preservação dos campos brutos do Azure (Description HTML, Steps XML, Tags, Priority, Rev...) ao lado da visão normalizada;
+- leitura genérica das seções publicadas na Description (pré-condições, dados de teste, pós-condições, limpeza, contratos de estado/requisição, variantes, recursos, ambiente) e da identidade `ftd-key:` do Functional Test Designer;
+- autenticação por PAT, Azure CLI ou login interativo, com token somente em memória;
+- inspeção de um Test Plan com diagnóstico leve de prontidão para automação futura;
+- comparação opcional com um pacote de exportação do FTD (recurso de desenvolvimento/auditoria);
 - contrato local de resultados;
 - validação leve de resultados;
 - criação de Test Run no Azure DevOps;
@@ -53,7 +60,7 @@ Sem framework dentro do framework.
 fetch → execute → evidence → publish
 ```
 
-Existem somente quatro checkpoints bloqueantes no `SKILL.md`: `FETCH`, `RUNNABLE`, `EXECUTION` e `PUBLISH`. Ausência de screenshot em um FAIL, por exemplo, é warning; não vira uma árvore de quality gates.
+O `SKILL.md` descreve quatro estados do ciclo de vida: `FETCH`, `RUNNABLE`, `EXECUTION` e `PUBLISH`. Ausência de screenshot em um FAIL, por exemplo, é warning; não vira uma árvore de quality gates. Fidelidade e prontidão são relatórios, não gates.
 
 ## Estrutura
 
@@ -65,8 +72,9 @@ functional-test-executor/
 ├── references/
 │   └── execution-contract.md
 ├── scripts/
-│   ├── ado.py
-│   └── fte.py
+│   ├── ado.py        # leitura (GET) / publicação no Azure, normalização, autenticação
+│   ├── fidelity.py   # comparação opcional com o pacote do FTD (auditoria)
+│   └── fte.py        # CLI: fetch, inspect, validate, publish
 └── tests/
     └── test_runtime.py
 ```
@@ -74,6 +82,12 @@ functional-test-executor/
 ## Configuração
 
 Copie `config.example.json` para `fte.config.json` e ajuste organização/projeto.
+
+`azure.auth_type` (ou `--auth`) aceita `pat`, `bearer`, `azure-cli` e `interactive`.
+
+- `azure-cli`: usa a sessão do `az login`; o executável é resolvido com `shutil.which` (inclui `az.cmd` no Windows) e chamado sem shell. O token fica só em memória.
+- `interactive`: abre o navegador uma única vez por processo (requer `azure-identity`).
+- `pat`/`bearer`: lê o token da variável indicada em `azure.token_env`.
 
 O PAT fica fora do arquivo:
 
@@ -91,13 +105,30 @@ A conta precisa de acesso de leitura/escrita ao Test Plans para publicar runs, r
 
 ## Uso
 
-Buscar casos da Suite:
+Buscar todos os casos de um Test Plan (o plano é sempre explícito):
+
+```bash
+python scripts/fte.py fetch --config fte.config.json --plan-id 12
+```
+
+Ou só uma Suite:
 
 ```bash
 python scripts/fte.py fetch --config fte.config.json --plan-id 12 --suite-id 34
 ```
 
 A saída padrão é `.fte/cases.json`.
+
+Inspecionar um Test Plan sem executar nem escrever nada no Azure:
+
+```bash
+python scripts/fte.py inspect --config fte.config.json --plan-id 12 --auth azure-cli \
+  --ftd-package caminho/azure-export-package.json --out .fte/inspection
+```
+
+Gera `azure-raw.json`, `cases.json`, `readiness.json` e, somente com `--ftd-package`, `fidelity.json`/`fidelity.md`. `--raw .fte/inspection/azure-raw.json` refaz a análise offline.
+
+A comparação com o pacote do FTD é um recurso de desenvolvimento/auditoria para medir o que sobrevive à ida ao Azure. A execução normal do FTE não precisa dele e não o lê.
 
 Depois da execução pelo agente/engine, grave `.fte/results.json` conforme `references/execution-contract.md` e valide:
 

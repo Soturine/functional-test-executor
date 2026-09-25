@@ -2,7 +2,7 @@
   "azure": {
     "organization_url": "https://dev.azure.com/YOUR_ORG",
     "project": "YOUR_PROJECT",
-    "auth_type": "pat",
+    "auth_type": "azure-cli",
     "token_env": "AZURE_DEVOPS_PAT",
     "timeout_seconds": 60
   },
