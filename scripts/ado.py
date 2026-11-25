@@ -34,7 +34,11 @@ STATUS_TO_AZURE = {
     "FAIL": "Failed",
     "BLOCKED": "Blocked",
     "ERROR": "Aborted",
-    "MANUAL_REQUIRED": "NotApplicable",
+    "MANUAL_REQUIRED": "Blocked",
+    "NOT_RUN": "NotExecuted",
+    "INCONCLUSIVE": "Inconclusive",
+    "ABORTED": "Aborted",
+    "SKIPPED": "NotExecuted",
 }
 
 
@@ -163,6 +167,11 @@ def credential_from_config(azure: dict[str, Any], auth_type: str | None = None) 
     raise AzureDevOpsError(f"Unsupported auth_type {kind!r}; use one of {AUTH_TYPES}")
 
 
+class _NoRedirect(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        raise AzureDevOpsError("Unexpected redirect; refusing to forward Azure credentials")
+
+
 class AzureReadClient:
     """GET-only access to Test Plans, used by fetch and inspect.
 
@@ -178,11 +187,17 @@ class AzureReadClient:
         timeout: int = 60,
         opener: Any = None,
     ) -> None:
+        parsed = urllib.parse.urlsplit(organization_url)
+        host = parsed.hostname or ""
+        if (parsed.scheme != "https" or parsed.username or parsed.password
+                or parsed.query or parsed.fragment or parsed.port not in (None, 443)
+                or not (host == "dev.azure.com" or host.endswith(".visualstudio.com"))):
+            raise AzureDevOpsError("Expected an HTTPS Azure DevOps Services organization URL")
         self.organization_url = organization_url.rstrip("/")
         self.project = project
         self.credential = credential
         self.timeout = timeout
-        self._opener = opener or urllib.request.urlopen
+        self._opener = opener or urllib.request.build_opener(_NoRedirect()).open
 
     @classmethod
     def from_config(cls, config: dict[str, Any], auth_type: str | None = None) -> Any:
@@ -227,9 +242,8 @@ class AzureReadClient:
                 parsed = json.loads(raw.decode("utf-8")) if raw else None
                 return parsed, response.headers
         except urllib.error.HTTPError as exc:
-            detail = exc.read().decode("utf-8", errors="replace")
             raise AzureDevOpsError(
-                f"Azure DevOps {method} failed with HTTP {exc.code}: {detail}"
+                f"Azure DevOps {method} failed with HTTP {exc.code}"
             ) from exc
         except urllib.error.URLError as exc:
             raise AzureDevOpsError(f"Azure DevOps request failed: {exc.reason}") from exc
@@ -284,6 +298,7 @@ class AzureReadClient:
                 )
         return {
             "project": self.project,
+            "organization_url": self.organization_url,
             "plan": plan,
             "suite_id": suite_id,
             "suites": suites,
@@ -397,6 +412,7 @@ def build_cases_document(raw_plan: dict[str, Any]) -> dict[str, Any]:
         "source": {
             "kind": "azure-devops-test-plans",
             "project": raw_plan.get("project"),
+            "organization_url": raw_plan.get("organization_url"),
             "plan_id": plan_id,
             "plan_name": plan.get("name"),
             "suite_id": raw_plan.get("suite_id"),
@@ -452,6 +468,8 @@ def normalize_case(
         if item.strip()
     ]
     sections = parse_description_sections(fields.get("System.Description"))
+    identity = parse_ftd_identity(tags)
+    metadata, metadata_issues = parse_ftd_metadata(fields.get("System.Description"), tags, identity)
 
     return {
         "id": case_id,
@@ -462,14 +480,16 @@ def normalize_case(
         "description": clean_text(fields.get("System.Description")),
         "automation_status": fields.get("Microsoft.VSTS.TCM.AutomationStatus"),
         "tags": tags,
-        "ftd": parse_ftd_identity(tags),
+        "ftd": identity,
+        "ftd_metadata": metadata,
+        "ftd_metadata_issues": metadata_issues,
         "preconditions": sections.get("preconditions"),
         "test_data": _test_data(sections.get("test_data")),
         "postconditions": sections.get("postconditions"),
         "cleanup": sections.get("cleanup"),
         "execution": {
             "state_contract": _single(sections.get("state_contract")),
-            "request_contract": _key_values(sections.get("request_contract")),
+            "request_contract": metadata.get("request_contract") if metadata and "request_contract" in metadata else _key_values(sections.get("request_contract")),
             "variants": _variants(sections.get("variants")),
             "required_resources": sections.get("required_resources"),
             "environment_requirements": sections.get("environment_requirements"),
@@ -495,6 +515,36 @@ def normalize_case(
             "fields": {name: fields.get(name) for name in TEST_CASE_FIELDS},
         },
     }
+
+
+def parse_ftd_metadata(description: Any, tags: list[str], identity: dict[str, Any]) -> tuple[dict[str, Any] | None, list[str]]:
+    """Parse the producer's versioned wire format, never infer semantics."""
+    html = str(description or "")
+    blocks = re.findall(r"<pre\\b[^>]*>\\s*FTD_METADATA_V1\\s+(.*?)</pre\\s*>", html, re.I | re.S)
+    if not blocks:
+        return None, ["FTD_METADATA_MISSING"] if identity.get("managed") else []
+    if len(blocks) != 1:
+        return None, ["FTD_METADATA_AMBIGUOUS"]
+    try:
+        data = json.loads(unescape(blocks[0]).strip())
+    except (ValueError, TypeError):
+        return None, ["FTD_METADATA_INVALID_JSON"]
+    if not isinstance(data, dict) or data.get("schema") != "FTD_METADATA_V1":
+        return None, ["FTD_METADATA_INVALID_SCHEMA"]
+    issues = []
+    if identity.get("ftd_key") and data.get("export_key") != identity["ftd_key"]:
+        issues.append("FTD_METADATA_IDENTITY_CONFLICT")
+    if not isinstance(data.get("automation"), dict):
+        issues.append("FTD_METADATA_INVALID_AUTOMATION")
+    automation = data.get("automation") if isinstance(data.get("automation"), dict) else {}
+    for tag in tags:
+        key, sep, value = tag.partition(":")
+        fields = {"FTD_STATUS": data.get("status"), "FTD_READINESS": automation.get("readiness"),
+                  "FTD_SUITABILITY": automation.get("suitability"), "FTD_LAYER": automation.get("layer"),
+                  "FTD_TOOL": automation.get("tool_hint")}
+        if sep and key.upper() in fields and fields[key.upper()] != value:
+            issues.append("FTD_METADATA_TAG_CONFLICT:" + key.upper())
+    return data, issues
 
 
 def normalize_work_item_fields(value: Any) -> dict[str, Any]:
@@ -732,13 +782,14 @@ def resolve_point_assignments(
 ) -> list[dict[str, Any]]:
     points = list(case.get("point_assignments") or [])
     configuration_id = result.get("configuration_id")
-    if configuration_id is None:
-        return points
-    return [
-        point
-        for point in points
-        if point.get("configuration_id") == int(configuration_id)
-    ]
+    point_id = result.get("test_point_id")
+    if point_id is not None:
+        points = [point for point in points if point["id"] == int(point_id)]
+    if configuration_id is not None:
+        points = [point for point in points if point.get("configuration_id") == int(configuration_id)]
+    if len(points) > 1:
+        raise AzureDevOpsError(f"TC {case['id']}: explicit unique test_point_id required")
+    return points
 
 
 def azure_result_rows(

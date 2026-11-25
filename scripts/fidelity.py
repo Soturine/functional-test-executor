@@ -86,6 +86,8 @@ def compare_priority(ftd: Any, azure: Any) -> dict[str, Any]:
 
 
 def compare_request_contract(ftd: dict[str, Any] | None, azure: dict[str, str] | None) -> dict[str, Any]:
+    if ftd and ftd == azure:
+        return _result("EXACT")
     published = {k: v for k, v in (ftd or {}).items() if v}
     if not published and not azure:
         return _result("EXACT", "absent in both")
@@ -133,6 +135,10 @@ def azure_automation(case: dict[str, Any]) -> dict[str, str]:
     `automation.<field>:<value>` / `automation-<field>:<value>`.
     """
     found: dict[str, str] = {}
+    metadata = case.get("ftd_metadata") or {}
+    for key, value in (metadata.get("automation") or {}).items():
+        if value is not None:
+            found[key] = ", ".join(map(str, value)) if isinstance(value, list) else str(value)
     for heading, items in (case.get("other_description_sections") or {}).items():
         if "automation" in heading.casefold():
             for item in items:
@@ -166,7 +172,8 @@ def compare_case(ftd_case: dict[str, Any], case: dict[str, Any], ftd_suites: lis
     ftd_steps = ftd_case.get("steps") or []
     ftd_ident = case.get("ftd") or {}
     tags = case.get("tags") or []
-    plain_tags = [t for t in tags if not t.casefold().startswith(FTD_TAGS)]
+    plain_tags = [t for t in tags if not t.casefold().startswith(FTD_TAGS) and not t.startswith(("FTD_STATUS:", "FTD_READINESS:", "FTD_SUITABILITY:", "FTD_LAYER:", "FTD_TOOL:"))]
+    metadata = case.get("ftd_metadata") or {}
 
     identity_ok = (
         ftd_ident.get("ftd_id") == ftd_case.get("local_id")
@@ -180,7 +187,7 @@ def compare_case(ftd_case: dict[str, Any], case: dict[str, Any], ftd_suites: lis
             [ftd_ident.get("ftd_id"), ftd_ident.get("source_kind")]),
         "title": compare_text(ftd_case.get("title"), case.get("title")),
         "priority": compare_priority(ftd_case.get("priority"), case.get("priority")),
-        "status": compare_in_tags([ftd_case.get("status")], tags, "tags"),
+        "status": compare_text(ftd_case.get("status"), metadata["status"]) if "status" in metadata else compare_in_tags([ftd_case.get("status")], tags, "tags"),
         "preconditions": compare_list(ftd_case.get("preconditions"), case.get("preconditions")),
         "test_data": compare_list(
             [f"{r.get('name')}: {r.get('description')}" for r in ftd_case.get("test_data") or []],
@@ -200,8 +207,8 @@ def compare_case(ftd_case: dict[str, Any], case: dict[str, Any], ftd_suites: lis
         "required_resources": compare_list(ftd_case.get("required_resources"), execution.get("required_resources")),
         "environment": compare_list(ftd_case.get("environment_requirements"), execution.get("environment_requirements")),
         **compare_automation(ftd_case, case),
-        "traceability.requirements": compare_in_tags(ftd_case.get("requirement_refs"), plain_tags, "tags"),
-        "traceability.related_test_cases": compare_in_tags(ftd_case.get("related_test_cases"), plain_tags, "tags"),
+        "traceability.requirements": compare_list(ftd_case.get("requirement_refs"), metadata["requirement_refs"]) if "requirement_refs" in metadata else compare_in_tags(ftd_case.get("requirement_refs"), plain_tags, "tags"),
+        "traceability.related_test_cases": compare_list(ftd_case.get("related_test_cases"), metadata["related_test_cases"]) if "related_test_cases" in metadata else compare_in_tags(ftd_case.get("related_test_cases"), plain_tags, "tags"),
         "execution_tags": _compare_tags(ftd_case.get("execution_tags"), plain_tags),
         "suite_memberships": _compare_suites(ftd_suites, [m.get("suite_name") for m in case.get("suites") or []]),
     }

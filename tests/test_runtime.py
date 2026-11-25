@@ -423,11 +423,10 @@ class AzureNormalizationTests(unittest.TestCase):
                 {"id": 20, "configuration_id": 2},
             ],
         }
-        rows = ado.azure_result_rows(
-            case,
-            {"status": "PASS", "duration_ms": 10},
-        )
-        self.assertEqual([10, 20], [point for point, _ in rows])
+        with self.assertRaises(ado.AzureDevOpsError):
+            ado.azure_result_rows(case, {"status": "PASS"})
+        rows = ado.azure_result_rows(case, {"status": "PASS", "test_point_id": 10})
+        self.assertEqual([10], [point for point, _ in rows])
         self.assertTrue(
             all(body["outcome"] == "Passed" for _, body in rows)
         )
@@ -732,61 +731,26 @@ def readiness_case(steps, **overrides):
 
 
 class ReadinessDiagnosticTests(unittest.TestCase):
-    def classify(self, *steps, **overrides):
-        return fte.diagnose_readiness(readiness_case(steps, **overrides))
+    def test_semantic_routing_is_not_keyword_based(self):
+        for action in ("Click manually", "Carry physically", "Send POST to /api", "Run load test"):
+            item = fte.diagnose_readiness(readiness_case([(action, "Observed")]))
+            self.assertEqual("NEEDS_AGENT_REVIEW", item["classification"])
+            self.assertTrue(item["requires_semantic_review"])
 
-    def test_ui_case_is_candidate_and_harness_needs_are_not_contract_gaps(self) -> None:
-        item = self.classify(("As ADMIN_A, open Assets and click Add.", "The form is shown."))
-        self.assertEqual("PLAYWRIGHT_CANDIDATE", item["classification"])
-        self.assertEqual([], item["tc_contract_gaps"])
-        self.assertIn("selectors", item["automation_harness_gaps"])
-        self.assertIn("base_url", item["automation_harness_gaps"])
-        self.assertIn("credentials:ADMIN_A", item["automation_harness_gaps"])
-        self.assertIn("fixture_reset", item["automation_harness_gaps"])
+    def test_missing_steps(self):
+        self.assertEqual("BLOCKED_BY_TC_CONTRACT", fte.diagnose_readiness(readiness_case([]))["classification"])
 
-    def test_missing_expected_result_blocks_by_contract(self) -> None:
-        item = self.classify(("Open Assets.", "Assets list."), ("Click Add.", ""))
-        self.assertEqual("BLOCKED_BY_TC_CONTRACT", item["classification"])
-        self.assertEqual(["STEP_2_WITHOUT_EXPECTED_RESULT"], item["tc_contract_gaps"])
-        self.assertEqual("BLOCKED_BY_TC_CONTRACT",
-                         fte.diagnose_readiness(readiness_case([]))["classification"])
+    def test_action_only_step_is_agent_review(self):
+        self.assertEqual("NEEDS_AGENT_REVIEW", fte.diagnose_readiness(readiness_case([("Open", "")]))["classification"])
 
-    def test_physical_action_versus_device_noun(self) -> None:
-        physical = self.classify(("Carry BOX_A physically through the reader.", "Read is sent."))
-        self.assertEqual("PHYSICAL", physical["classification"])
-        noun = self.classify(("Select the RFID portal in the modal.", "Portal is selected."))
-        self.assertEqual("PLAYWRIGHT_CANDIDATE", noun["classification"])
-
-    def test_api_candidate_from_steps_or_request_contract(self) -> None:
-        by_step = self.classify(("Send POST to /api/v1/scan/ with EPC_X.", "HTTP 200."))
-        self.assertEqual("API_CANDIDATE", by_step["classification"])
-        by_contract = self.classify(
-            ("Send the read.", "Accepted."),
-            execution={"request_contract": {"method": "POST"}},
-        )
-        self.assertEqual("API_CANDIDATE", by_contract["classification"])
-
-    def test_special_harness_and_load(self) -> None:
-        self.assertEqual("NEEDS_HARNESS", self.classify(
-            ("On the handheld, open the query.", "Screen loads."))["classification"])
-        self.assertEqual("LOAD", self.classify(
-            ("Run a load test with 100 reads.", "All accepted."))["classification"])
-
-    def test_undefined_test_data_is_reported_without_demoting(self) -> None:
-        item = self.classify(("As ADMIN_A, open BOX_A and ORDER_Z.", "Order shown."))
-        self.assertEqual(["UNDEFINED_TEST_DATA:ORDER_Z"], item["tc_contract_gaps"])
-        self.assertEqual("PLAYWRIGHT_CANDIDATE", item["classification"])
-
-    def test_shared_steps_are_unknown(self) -> None:
-        case = readiness_case([("Open.", "Shown.")])
-        case["steps"].append({"index": 2, "kind": "shared_steps", "shared_steps_id": 9,
-                              "action": "", "expected": ""})
+    def test_shared_steps_are_unknown(self):
+        case = readiness_case([])
+        case["steps"] = [{"index": 1, "kind": "shared_steps", "shared_steps_id": 9}]
         self.assertEqual("UNKNOWN", fte.diagnose_readiness(case)["classification"])
 
-    def test_report_counts_every_label(self) -> None:
-        report = fte.readiness_report({"test_cases": [readiness_case([("Open.", "Shown.")])]})
-        self.assertEqual(set(fte.READINESS), set(report["summary"]["classification"]))
-        self.assertEqual(1, report["summary"]["classification"]["PLAYWRIGHT_CANDIDATE"])
+    def test_report_counts_every_label(self):
+        report = fte.readiness_report({"test_cases": [readiness_case([("Open", "Shown")])]})
+        self.assertEqual(1, report["summary"]["classification"]["NEEDS_AGENT_REVIEW"])
 
 
 if __name__ == "__main__":

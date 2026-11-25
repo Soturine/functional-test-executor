@@ -3,7 +3,6 @@ from __future__ import annotations
 
 import argparse
 import json
-import re
 import sys
 from datetime import datetime, timezone
 from pathlib import Path
@@ -18,8 +17,9 @@ from ado import (
     build_cases_document,
 )
 import fidelity
+import evidence
 
-VALID_STATUSES = {"PASS", "FAIL", "BLOCKED", "ERROR", "MANUAL_REQUIRED"}
+VALID_STATUSES = {"PASS", "FAIL", "BLOCKED", "ERROR", "MANUAL_REQUIRED", "NOT_RUN", "SKIPPED", "INCONCLUSIVE", "ABORTED"}
 ARTIFACT_KINDS = {"screenshot", "trace", "video", "console", "network", "log", "other"}
 _KIND_BY_SUFFIX = {
     ".png": "screenshot", ".jpg": "screenshot", ".jpeg": "screenshot",
@@ -74,7 +74,7 @@ def validate_results(
     errors: list[str] = []
     warnings: list[str] = []
     cases = case_map(cases_doc)
-    seen: set[int] = set()
+    seen: set[tuple[int, Any]] = set()
 
     for index, result in enumerate(results_doc.get("results", []), start=1):
         try:
@@ -83,16 +83,24 @@ def validate_results(
             errors.append(f"result[{index}]: test_case_id is required")
             continue
 
-        if case_id in seen:
-            errors.append(f"result[{index}]: duplicate Test Case {case_id}")
-        seen.add(case_id)
-
         if case_id not in cases:
             errors.append(
                 f"result[{index}]: Test Case {case_id} is not in cases.json"
             )
             continue
 
+        try:
+            points = cases[case_id].get("point_assignments") or []
+            if points:
+                point = evidence.unique_point(cases[case_id], result)
+            else:
+                point = None
+            identity = (case_id, point)
+            if identity in seen:
+                errors.append(f"TC {case_id}: duplicate execution point {point}")
+            seen.add(identity)
+        except (ValueError, AzureDevOpsError, TypeError) as exc:
+            errors.append(str(exc))
         status = str(result.get("status", "")).upper()
         if status not in VALID_STATUSES:
             errors.append(f"TC {case_id}: invalid status {status!r}")
@@ -136,6 +144,13 @@ def validate_results(
                 )
 
     return errors, warnings
+
+
+def cmd_import_playwright(args: argparse.Namespace) -> int:
+    document = evidence.import_playwright(args.cases, args.mapping, args.report, args.root)
+    save_json(args.out, document)
+    print(f"Imported {len(document['results'])} execution(s) -> {args.out}")
+    return 0
 
 
 def cmd_fetch(args: argparse.Namespace) -> int:
@@ -214,50 +229,13 @@ def cmd_validate(args: argparse.Namespace) -> int:
     return 0
 
 
-# Readiness is a diagnostic about future automation, never a gate. It reads
-# only the Azure case. TC contract gaps (the test itself lacks information)
-# are kept apart from automation harness needs (base URL, credentials,
-# selectors, fixtures), which a TC is not expected to contain.
-READINESS = (
-    "PLAYWRIGHT_CANDIDATE", "NEEDS_HARNESS", "BLOCKED_BY_TC_CONTRACT",
-    "MANUAL_REQUIRED", "PHYSICAL", "LOAD", "API_CANDIDATE", "UNKNOWN",
-)
-# Physical/manual/load/api are judged from what a step asks someone to do;
-# device or quantity nouns in data ("RFID portal", "physical stock") are not
-# physical actions.
-_ACTION_SIGNALS = {
-    "physical": r"fisicamente|physically|zona de leitura|diante do leitor|in front of the reader|reading zone",
-    "manual": r"visualmente|visually|inspe[çc][ãa]o visual|manualmente|manually|anotar\b|write down",
-    "load": r"\bcarga\b|load test|stress test|throughput|requisi[çc][õo]es por segundo|requests per second|usu[áa]rios simult[âa]neos|concurrent users",
-    "api": r"\b(GET|POST|PUT|PATCH|DELETE)\b\s+(?:para\s+|to\s+)?/|cliente HTTP|HTTP client|\bendpoint\b",
-}
-_CONTEXT_SIGNALS = {
-    "backend_access": r"persist[êe]ncia|persistence|banco de dados|database|\bSQL\b|logs? do servidor|server logs?|inspecionar as requisi",
-    "parallel_sessions": r"simult[âa]ne|mesmo instante|same instant|at the same time|concurrent|em paralelo|in parallel",
-    "clock_control": r"\bexpir|timeout|tempo limite",
-    "device_surface": r"\bcoletor\b|handheld|dispositivo m[óo]vel|mobile device|app m[óo]vel|mobile app",
-}
-_DATA_TOKEN = re.compile(r"\b[A-Z][A-Z0-9]*_[A-Z0-9_]*[A-Z0-9]\b")
+# Structural diagnostics only. The host agent owns semantic routing.
+READINESS = ("NEEDS_AGENT_REVIEW", "BLOCKED_BY_TC_CONTRACT", "UNKNOWN")
 
 
 def diagnose_readiness(case: dict[str, Any]) -> dict[str, Any]:
-    execution = case.get("execution") or {}
+    gaps = []
     steps = case.get("steps") or []
-    actions = " ".join(s.get("action", "") for s in steps)
-    step_text = " ".join(s.get("action", "") + " " + s.get("expected", "") for s in steps)
-    context = " ".join(
-        [step_text]
-        + list(case.get("preconditions") or [])
-        + list(execution.get("required_resources") or [])
-        + list(execution.get("environment_requirements") or [])
-    )
-    signals = sorted(
-        [n for n, rx in _ACTION_SIGNALS.items()
-         if re.search(rx, actions, re.I)]
-        + [n for n, rx in _CONTEXT_SIGNALS.items() if re.search(rx, context, re.I)]
-    )
-
-    gaps: list[str] = []
     if not steps:
         gaps.append("NO_STEPS")
     for step in steps:
@@ -266,60 +244,25 @@ def diagnose_readiness(case: dict[str, Any]) -> dict[str, Any]:
             continue
         if not step.get("action"):
             gaps.append(f"STEP_{step['index']}_WITHOUT_ACTION")
-        if not step.get("expected"):
-            gaps.append(f"STEP_{step['index']}_WITHOUT_EXPECTED_RESULT")
-
-    data_names = {row.get("name") for row in case.get("test_data") or []}
-    defined = " ".join(
-        [str(row.get("description")) for row in case.get("test_data") or []]
-        + list(case.get("preconditions") or [])
-    )
-    undefined = sorted(
-        {t for t in _DATA_TOKEN.findall(step_text)}
-        - data_names
-        - {t for t in _DATA_TOKEN.findall(defined)}
-    )
-    gaps += [f"UNDEFINED_TEST_DATA:{name}" for name in undefined]
-
-    harness = ["base_url", "selectors"]
-    actors = sorted(set(re.findall(r"\b(?:Como|As)\s+([A-Z][A-Z0-9_]+)", step_text)))
-    harness += [f"credentials:{a}" for a in actors] or ["credentials"]
-    harness += [f"fixture:{n}" for n in sorted(n for n in data_names if n)]
-    if execution.get("state_contract") == "REQUIRES_FIXTURE_RESET":
-        harness.append("fixture_reset")
-    special = [s for s in signals if s in {"backend_access", "parallel_sessions",
-                                           "clock_control", "device_surface"}]
-    special += [f"resource:{r}" for r in execution.get("required_resources") or []]
-    special += [f"environment:{e}" for e in execution.get("environment_requirements") or []]
-    harness += special
-    harness += [f"variant:{v.get('kind')}" for v in execution.get("variants") or []]
-
-    structural = [g for g in gaps if not g.startswith("UNDEFINED_TEST_DATA")]
-    if any(g.startswith("SHARED_STEPS") for g in structural):
+    metadata = case.get("ftd_metadata") or {}
+    issues = case.get("ftd_metadata_issues") or []
+    classification = "NEEDS_AGENT_REVIEW"
+    if any(g.startswith("SHARED_STEPS") for g in gaps):
         classification = "UNKNOWN"
-    elif structural:
+    elif gaps:
         classification = "BLOCKED_BY_TC_CONTRACT"
-    elif "physical" in signals:
-        classification = "PHYSICAL"
-    elif "manual" in signals:
-        classification = "MANUAL_REQUIRED"
-    elif "load" in signals:
-        classification = "LOAD"
-    elif "api" in signals or execution.get("request_contract"):
-        classification = "API_CANDIDATE"
-    elif special:
-        classification = "NEEDS_HARNESS"
-    else:
-        classification = "PLAYWRIGHT_CANDIDATE"
-
     return {
         "test_case_id": case.get("id"),
         "ftd_key": (case.get("ftd") or {}).get("ftd_key"),
         "title": case.get("title"),
         "classification": classification,
         "tc_contract_gaps": gaps,
-        "automation_harness_gaps": harness,
-        "signals": signals,
+        "automation_harness_gaps": [],
+        "signals": [],
+        "metadata_issues": issues,
+        "published_status": metadata.get("status"),
+        "published_automation": metadata.get("automation"),
+        "requires_semantic_review": True,
     }
 
 
@@ -329,13 +272,10 @@ def readiness_report(cases_doc: dict[str, Any]) -> dict[str, Any]:
     for item in cases:
         counts[item["classification"]] += 1
     return {
-        "schema_version": "0.1",
-        "purpose": "diagnostic for future automation; not a gate",
-        "summary": {
-            "cases": len(cases),
-            "classification": counts,
-            "cases_with_tc_contract_gaps": sum(1 for c in cases if c["tc_contract_gaps"]),
-        },
+        "schema_version": "0.2",
+        "purpose": "structural diagnostic only; agent determines executability",
+        "summary": {"cases": len(cases), "classification": counts,
+                    "cases_with_tc_contract_gaps": sum(1 for c in cases if c["tc_contract_gaps"])},
         "cases": cases,
     }
 
@@ -386,8 +326,21 @@ def cmd_publish(args: argparse.Namespace) -> int:
     title = args.title or str(
         publish_cfg.get("run_title") or "Functional Test Executor"
     )
-    client = AzureWriteClient.from_config(config, args.auth)
-
+    # All local checks before credentials or remote writes.
+    evidence.verify_for_publication(args.cases, results_doc, args.evidence_root)
+    source = cases_doc.get("source") or {}
+    azure = config.get("azure") or {}
+    if (not source.get("organization_url") or source["organization_url"].rstrip("/") != str(azure.get("organization_url", "")).rstrip("/")
+            or source.get("project") != azure.get("project")):
+        raise ValueError("Fetched source and publication destination do not match; fetch again")
+    if args.plan_id is not None and args.plan_id != plan_id:
+        raise ValueError("Explicit plan differs from fetched source")
+    prepared = []
+    for result in results_doc["results"]:
+        case = cases[int(result["test_case_id"])]
+        enriched = enrich_result(case, result)
+        rows = azure_result_rows(case, enriched)
+        prepared.append((enriched, rows))
     if args.dry_run:
         count = len(results_doc.get("results", []))
         print(
@@ -395,15 +348,25 @@ def cmd_publish(args: argparse.Namespace) -> int:
         )
         return 0
 
+    if not args.approve:
+        raise ValueError("Publication requires --approve after reviewing --dry-run")
+    client = AzureWriteClient.from_config(config, args.auth)
+    fresh = client.fetch_cases(plan_id, source.get("suite_id"))
+    remote = case_map(fresh)
+    for result, rows in prepared:
+        case = cases[int(result["test_case_id"])]
+        current = remote.get(case["id"])
+        if not current or case.get("revision") is None or current.get("revision") != case["revision"]:
+            raise ValueError(f"TC {case['id']}: stale or missing revision; fetch again")
+        if evidence.case_digest(current) != evidence.case_digest(case):
+            raise ValueError(f"TC {case['id']}: remote case changed; fetch again")
     run_id = client.create_run(plan_id, title)
+    receipt = {"run_id": run_id, "completed": False, "confirmed_points": []}
+    save_json(args.summary_out, receipt)
     published = 0
     attachments = 0
 
-    for result in results_doc.get("results", []):
-        case_id = int(result["test_case_id"])
-        case = cases[case_id]
-        enriched = enrich_result(case, result)
-        rows = azure_result_rows(case, enriched)
+    for enriched, rows in prepared:
         azure_rows = client.add_results(
             run_id, [body for _, body in rows]
         )
@@ -419,7 +382,7 @@ def cmd_publish(args: argparse.Namespace) -> int:
             try:
                 point_id = int(raw_point_id)
             except (TypeError, ValueError):
-                point_id = rows[index][0] if index < len(rows) else -1
+                point_id = -1
 
             if point_id >= 0:
                 by_point[point_id] = result_id
@@ -427,12 +390,11 @@ def cmd_publish(args: argparse.Namespace) -> int:
         for point_id, _ in rows:
             result_id = by_point.get(point_id)
             if result_id is None:
-                continue
+                raise AzureDevOpsError(f"Azure did not confirm Test Point {point_id}; see incomplete receipt")
 
             for artifact in result_artifacts(enriched):
                 path = artifact["path"]
-                if not path.exists():
-                    continue
+                path = evidence.safe_file(args.evidence_root, path)
                 client.attach_result_file(
                     run_id,
                     result_id,
@@ -441,12 +403,15 @@ def cmd_publish(args: argparse.Namespace) -> int:
                 )
                 attachments += 1
 
+        receipt["confirmed_points"].extend(by_point)
+        save_json(args.summary_out, receipt)
         published += 1
 
     if bool(publish_cfg.get("complete_run", True)):
         client.complete_run(run_id)
 
     summary = {
+        "confirmed_points": receipt["confirmed_points"],
         "run_id": run_id,
         "published_test_cases": published,
         "uploaded_attachments": attachments,
@@ -547,8 +512,17 @@ def build_parser() -> argparse.ArgumentParser:
         default=Path(".fte/publish-summary.json"),
     )
     publish.add_argument("--dry-run", action="store_true")
+    publish.add_argument("--approve", action="store_true")
+    publish.add_argument("--evidence-root", type=Path, default=Path(".fte"))
     publish.set_defaults(func=cmd_publish)
 
+    imp = sub.add_parser("import-playwright", help="Import native Playwright JSON report with explicit case mapping")
+    imp.add_argument("--cases", type=Path, required=True)
+    imp.add_argument("--mapping", type=Path, required=True)
+    imp.add_argument("--report", type=Path, required=True)
+    imp.add_argument("--root", type=Path, default=Path(".fte"))
+    imp.add_argument("--out", type=Path, default=Path(".fte/results.json"))
+    imp.set_defaults(func=cmd_import_playwright)
     return parser
 
 
