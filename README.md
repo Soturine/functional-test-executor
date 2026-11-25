@@ -25,11 +25,11 @@ python scripts/fte.py inspect --config fte.config.json --plan-id 12 --out .fte/i
 
 Both commands are GET-only. Omit suite ID to fetch the whole plan. Offline inspect accepts --raw. Optional --ftd-package is an audit comparison only. Readiness is structural; the agent determines executability.
 
-For real runner import see [execution contract](references/execution-contract.md). Publication is separate, requires explicit --approve and strict evidence checks; --dry-run is local. No silent fan-out to multiple Test Points. Live publication has not been qualified.
+For real runner import see [execution contract](references/execution-contract.md). Publication is separate, requires explicit --approve --approved-digest SHA256 and strict evidence checks; --dry-run is local. No silent fan-out to multiple Test Points. Live publication has not been qualified.
 
 ## Implemented versus planned
 
-Implemented candidate: Azure fetch/normalize, FTD metadata parsing, structural diagnostics, native Playwright JSON import with explicit mappings, point/revision checks, confined attachments, publication approval and receipt. Narrow native PASS path; native failure diagnosis, manual/other engine PASS, full per-step evidence, variants, recovery, offline HTML and independent agent qualification remain open. Historical CI is not evidence of this candidate's effectiveness.
+Implemented candidate: Azure fetch/normalize, FTD metadata parsing, structural diagnostics, native Playwright JSON import with explicit mappings, point/revision checks, confined attachments, publication approval and receipt. Native runner success is not functional PASS. Local HTML/Markdown/JSON report available via the report command. Assertion-level proof, native failure diagnosis, manual/other engine verdicts, full per-step evidence, variants, recovery and independent agent qualification remain open. Historical CI is not evidence of this candidate's effectiveness.
 
 ## Documentation
 

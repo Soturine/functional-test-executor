@@ -22,3 +22,20 @@ Use available host tools natively. No tool in this catalog is mandatory, automat
 Other tools are allowed if justified and authorized. Use HTTP, MQTT, SQL read-only, shell, native device/vision tools where appropriate. Do not invent a framework wrapper just to call a CLI. Thin result normalization is warranted when needed. No paid/cloud dependencies by default; no source or evidence leaves the workspace without permission.
 
 Integration references: [PBD](https://github.com/Soturine/product-backlog-designer), [FTD](https://github.com/Soturine/functional-test-designer), [Assertiva](https://github.com/Soturine/Assertiva), [QE Engineering](https://github.com/Soturine/qe-engineering-skill), [Derivanta](https://github.com/Soturine/derivanta).
+
+## Additional upstream candidates (not qualified)
+
+| Reference | Evaluate for |
+|---|---|
+| [Stagehand](https://github.com/browserbase/stagehand) | Semantic browser actions |
+| [AIDLC TestAgent](https://github.com/aidlc-io/aidlc-testagent) | Approval, budget and stability |
+| [Anthropic webapp testing](https://github.com/anthropics/skills/tree/main/skills/webapp-testing) | Native skill composition |
+| [Cypress](https://github.com/cypress-io/cypress), [Selenium](https://github.com/SeleniumHQ/selenium), [pytest](https://github.com/pytest-dev/pytest) | Reuse existing test harnesses |
+| [Bruno](https://github.com/usebruno/bruno), [Pact](https://docs.pact.io/) | API and integration contracts |
+| [Testcontainers](https://testcontainers.com/), [WireMock](https://github.com/wiremock/wiremock) | Disposable environments and explicitly labelled mocks |
+| [Allure](https://github.com/allure-framework/allure2), [OpenTelemetry](https://opentelemetry.io/) | Native reports and correlation |
+| [Playwright Reporter API](https://playwright.dev/docs/api/class-reporter) | Actual step events, not just JSON titles |
+| [Agent Skills specification](https://agentskills.io/specification) | Portable skill packaging |
+| [Azure REST](https://learn.microsoft.com/en-us/rest/api/azure/devops/) | Authoritative wire contracts |
+
+No automatic installation, license claim or compatibility claim follows from inclusion. Investigate current versions and capabilities at use time; record evidence and limits.

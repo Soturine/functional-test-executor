@@ -18,6 +18,7 @@ from ado import (
 )
 import fidelity
 import evidence
+import reporting
 
 VALID_STATUSES = {"PASS", "FAIL", "BLOCKED", "ERROR", "MANUAL_REQUIRED", "NOT_RUN", "SKIPPED", "INCONCLUSIVE", "ABORTED"}
 ARTIFACT_KINDS = {"screenshot", "trace", "video", "console", "network", "log", "other"}
@@ -463,6 +464,16 @@ def cmd_publish(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_report(args: argparse.Namespace) -> int:
+    cases_doc, results_doc = load_json(args.cases), load_json(args.results)
+    errors, _ = validate_results(cases_doc, results_doc)
+    if errors:
+        raise ValueError("; ".join(errors))
+    reporting.write_report(cases_doc, results_doc, args.out)
+    print(f"Local report -> {args.out}")
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="fte",
@@ -566,6 +577,11 @@ def build_parser() -> argparse.ArgumentParser:
     imp.add_argument("--root", type=Path, default=Path(".fte"))
     imp.add_argument("--out", type=Path, default=Path(".fte/results.json"))
     imp.set_defaults(func=cmd_import_playwright)
+    report = sub.add_parser("report", help="Render offline selected-scope execution report")
+    report.add_argument("--cases", type=Path, default=Path(".fte/cases.json"))
+    report.add_argument("--results", type=Path, default=Path(".fte/results.json"))
+    report.add_argument("--out", type=Path, default=Path(".fte/report"))
+    report.set_defaults(func=cmd_report)
     return parser
 
 

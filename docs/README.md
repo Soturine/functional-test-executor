@@ -6,3 +6,6 @@
 - [Execution contract](../references/execution-contract.md)
 - [Roadmap](roadmap.md)
 - [Qualification protocol](../benchmarks/protocol.md)
+
+- [Qualification ledger and exit criteria](qualification-ledger.md)
+- [Report semantics](../references/reporting.md)
