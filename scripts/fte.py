@@ -73,10 +73,17 @@ def validate_results(
 ) -> tuple[list[str], list[str]]:
     errors: list[str] = []
     warnings: list[str] = []
+    if not isinstance(cases_doc, dict) or not isinstance(results_doc, dict):
+        return ["Case and result documents must be objects"], []
+    if not isinstance(cases_doc.get("test_cases"), list) or not isinstance(results_doc.get("results"), list):
+        return ["Case and result collections must be lists"], []
     cases = case_map(cases_doc)
     seen: set[tuple[int, Any]] = set()
 
     for index, result in enumerate(results_doc.get("results", []), start=1):
+        if not isinstance(result, dict):
+            errors.append(f"result[{index}]: expected object")
+            continue
         try:
             case_id = int(result.get("test_case_id"))
         except (TypeError, ValueError):
@@ -101,8 +108,8 @@ def validate_results(
             seen.add(identity)
         except (ValueError, AzureDevOpsError, TypeError) as exc:
             errors.append(str(exc))
-        status = str(result.get("status", "")).upper()
-        if status not in VALID_STATUSES:
+        status = result.get("status", "")
+        if not isinstance(status, str) or status not in VALID_STATUSES:
             errors.append(f"TC {case_id}: invalid status {status!r}")
             continue
 
@@ -115,7 +122,11 @@ def validate_results(
                     int(step.get("index"))
                     for step in cases[case_id].get("steps", [])
                 }
-                if int(failed_step) not in step_ids:
+                try:
+                    valid_step = int(failed_step) in step_ids
+                except (ValueError, TypeError):
+                    valid_step = False
+                if not valid_step:
                     errors.append(
                         f"TC {case_id}: failed_step {failed_step} is not present in the TC"
                     )
@@ -144,6 +155,16 @@ def validate_results(
                 )
 
     return errors, warnings
+
+
+def cmd_case_digests(args: argparse.Namespace) -> int:
+    document = load_json(args.cases)
+    rows = [{"test_case_id": c["id"], "revision": c.get("revision"),
+             "case_digest": evidence.case_digest(c),
+             "point_assignments": c.get("point_assignments", [])}
+            for c in document["test_cases"]]
+    print(json.dumps(rows, ensure_ascii=False, indent=2))
+    return 0
 
 
 def cmd_import_playwright(args: argparse.Namespace) -> int:
@@ -342,10 +363,13 @@ def cmd_publish(args: argparse.Namespace) -> int:
         rows = azure_result_rows(case, enriched)
         prepared.append((enriched, rows))
     if args.dry_run:
-        count = len(results_doc.get("results", []))
-        print(
-            f"Dry run: would publish {count} result(s) to plan {plan_id}"
-        )
+        print(json.dumps({"mode": "dry-run", "organization": source["organization_url"],
+                          "project": source["project"], "plan_id": plan_id, "title": title,
+                          "results": [{"case": result["test_case_id"], "revision": result["test_case_revision"],
+                                       "point": point, "outcome": body["outcome"],
+                                       "attachments": [str(a["path"]) for a in result_artifacts(result)]}
+                                      for result, rows in prepared for point, body in rows]},
+                         ensure_ascii=False, indent=2))
         return 0
 
     if not args.approve:
@@ -360,6 +384,8 @@ def cmd_publish(args: argparse.Namespace) -> int:
             raise ValueError(f"TC {case['id']}: stale or missing revision; fetch again")
         if evidence.case_digest(current) != evidence.case_digest(case):
             raise ValueError(f"TC {case['id']}: remote case changed; fetch again")
+    if args.summary_out.exists() and not load_json(args.summary_out).get("completed"):
+        raise ValueError("Incomplete publication receipt exists; reconcile manually before a new run")
     run_id = client.create_run(plan_id, title)
     receipt = {"run_id": run_id, "completed": False, "confirmed_points": []}
     save_json(args.summary_out, receipt)
@@ -516,6 +542,9 @@ def build_parser() -> argparse.ArgumentParser:
     publish.add_argument("--evidence-root", type=Path, default=Path(".fte"))
     publish.set_defaults(func=cmd_publish)
 
+    digests = sub.add_parser("case-digests", help="Print case revision/digest/point bindings")
+    digests.add_argument("--cases", type=Path, default=Path(".fte/cases.json"))
+    digests.set_defaults(func=cmd_case_digests)
     imp = sub.add_parser("import-playwright", help="Import native Playwright JSON report with explicit case mapping")
     imp.add_argument("--cases", type=Path, required=True)
     imp.add_argument("--mapping", type=Path, required=True)
@@ -537,6 +566,8 @@ def main() -> int:
         ValueError,
         OSError,
         json.JSONDecodeError,
+        KeyError,
+        TypeError,
     ) as exc:
         print(f"ERROR: {exc}", file=sys.stderr)
         return 1

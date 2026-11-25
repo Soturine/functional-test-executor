@@ -82,8 +82,13 @@ def import_playwright(cases_path: Path, mapping_path: Path, report_path: Path, r
         step_records = []
         # Exact step titles are an explicit mapping, not generated assertions.
         expected_steps = binding["step_titles"]
-        if len(expected_steps) != len(case["steps"]) or len(set(expected_steps)) != len(expected_steps):
+        if (not expected_steps or len(expected_steps) != len(case["steps"])
+                or len(set(expected_steps)) != len(expected_steps)
+                or any(not isinstance(s, str) or not s.strip() for s in expected_steps)):
             raise ValueError("Binding must map each ordered TC step to a distinct native test.step")
+        unresolved = (any(s.get("kind") == "shared_steps" for s in case["steps"])
+                      or bool(case.get("parameters") or case.get("parameter_values")
+                              or (case.get("execution") or {}).get("variants")))
         if attempts:
             last = attempts[-1]
             actual_steps = last.get("steps") or []
@@ -91,7 +96,7 @@ def import_playwright(cases_path: Path, mapping_path: Path, report_path: Path, r
             step_records = [{"index": i + 1, "title": s.get("title"),
                              "error": bool(s.get("error"))} for i, s in enumerate(actual_steps)]
             if last.get("status") == "passed" and test.get("expectedStatus") == "passed":
-                if (actual_titles == expected_steps and not any(s["error"] for s in step_records)
+                if (not unresolved and actual_titles == expected_steps and not any(s["error"] for s in step_records)
                         and not report.get("errors") and len(attempts) == 1 and test.get("status") == "expected"):
                     status = "PASS"
                 else:
@@ -149,11 +154,13 @@ def verify_for_publication(cases_path: Path, results: dict, root: Path) -> None:
         if result.get("test_case_revision") != case.get("revision") or case.get("revision") is None:
             raise ValueError("Result revision missing or stale")
         status = result.get("status")
+        if status not in {"PASS", "FAIL", "BLOCKED", "ERROR", "MANUAL_REQUIRED", "NOT_RUN", "SKIPPED", "INCONCLUSIVE", "ABORTED"}:
+            raise ValueError("Expected exact canonical outcome")
         baseline = native.get(key)
         if status in ("PASS", "FAIL"):
             if not baseline or baseline["status"] != status:
                 raise ValueError("PASS/FAIL needs verified native runner evidence; FAIL diagnosis publication not yet supported")
-            if any(result.get(k) != baseline.get(k) for k in ("steps", "engine", "attempt_statuses", "duration_ms")):
+            if any(result.get(k) != baseline.get(k) for k in ("steps", "engine", "attempt_statuses", "duration_ms", "configuration_id")):
                 raise ValueError("Native result was changed")
             metadata = case.get("ftd_metadata") or {}
             if case.get("ftd_metadata_issues") or (metadata and metadata.get("status") != "READY"):

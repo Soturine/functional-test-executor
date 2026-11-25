@@ -12,7 +12,7 @@ Create an explicit mapping JSON:
 {"bindings":[{"test_case_id":123,"test_point_id":456,"case_digest":"<SHA256>","file":"tests/login.spec.ts","title":"TC-123","project":"chromium","step_titles":["1: Open login","2: Submit credentials"]}]}
 ```
 
-The digest is `scripts/evidence.py:case_digest(case)`; see `fte.py case-digests` if available (otherwise use the function). File/title/project must match the native JSON report exactly. No matching by title alone; no fan-out to configurations. Current importer accepts a single binding per point, one successful attempt with ordered top-level step titles; failed or retried runs remain INCONCLUSIVE. Parameterized variants and native assertion-level proof need further implementation; do not publish a partial variant as a complete case.
+The digest is `scripts/evidence.py:case_digest(case)`; run `python scripts/fte.py case-digests --cases .fte/cases.json`. File/title/project must match the native JSON report exactly. No matching by title alone; no fan-out to configurations. Current importer accepts a single binding per point, one successful attempt with ordered top-level step titles; failed or retried runs remain INCONCLUSIVE. Parameterized variants and native assertion-level proof need further implementation; do not publish a partial variant as a complete case.
 
 ```sh
 python scripts/fte.py import-playwright --cases .fte/cases.json --mapping .fte/mapping.json --report .fte/native/report.json --root .fte
