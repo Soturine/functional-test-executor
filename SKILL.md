@@ -39,3 +39,5 @@ You are the semantic executor. The runtime is a small verification and transport
 - Keep raw reports, generated code and local evidence in the authorized workspace outside the skill repository. Do not add credentials or private artifacts to Git.
 
 See [contract](references/execution-contract.md), [roadmap](docs/roadmap.md), [boundary audit](docs/agent-runtime-boundaries.md) and [qualification](benchmarks/protocol.md). The candidate has not been qualified against live Azure or an agent-led production-like suite.
+
+For reuse, risk-proportional evidence and oracle review, follow [QE-derived execution lenses](procedures/execution.md#reuse-oracle-fidelity-and-evidence-proportionality-qe-lessons).
