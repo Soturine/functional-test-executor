@@ -86,8 +86,10 @@ def compare_priority(ftd: Any, azure: Any) -> dict[str, Any]:
 
 
 def compare_request_contract(ftd: dict[str, Any] | None, azure: dict[str, str] | None) -> dict[str, Any]:
-    if ftd and ftd == azure:
+    if ftd == azure:
         return _result("EXACT")
+    if isinstance(azure, dict) and any(not isinstance(v, str) for v in azure.values()):
+        return _result("PARTIAL", "structured request contract differs", ftd, azure)
     published = {k: v for k, v in (ftd or {}).items() if v}
     if not published and not azure:
         return _result("EXACT", "absent in both")

@@ -362,18 +362,23 @@ def cmd_publish(args: argparse.Namespace) -> int:
         enriched = enrich_result(case, result)
         rows = azure_result_rows(case, enriched)
         prepared.append((enriched, rows))
+    plan = {"schema_version": "1.0", "organization": source["organization_url"],
+            "project": source["project"], "plan_id": plan_id, "title": title,
+            "complete_run": bool(publish_cfg.get("complete_run", True)),
+            "cases_digest": evidence.digest(cases_doc), "results_digest": evidence.digest(results_doc),
+            "rows": [{"case": result["test_case_id"], "revision": result["test_case_revision"],
+                      "point": point, "body": body, "artifacts": result.get("artifacts", [])}
+                     for result, rows in prepared for point, body in rows]}
+    plan_hash = evidence.digest(plan)
     if args.dry_run:
-        print(json.dumps({"mode": "dry-run", "organization": source["organization_url"],
-                          "project": source["project"], "plan_id": plan_id, "title": title,
-                          "results": [{"case": result["test_case_id"], "revision": result["test_case_revision"],
-                                       "point": point, "outcome": body["outcome"],
-                                       "attachments": [str(a["path"]) for a in result_artifacts(result)]}
-                                      for result, rows in prepared for point, body in rows]},
-                         ensure_ascii=False, indent=2))
+        save_json(args.plan_out, {"plan": plan, "sha256": plan_hash})
+        print(json.dumps({"plan": plan, "sha256": plan_hash}, ensure_ascii=False, indent=2))
         return 0
-
-    if not args.approve:
-        raise ValueError("Publication requires --approve after reviewing --dry-run")
+    if not args.approve or not args.approved_digest:
+        raise ValueError("Publication requires --approve --approved-digest from reviewed dry-run")
+    saved = load_json(args.plan_out)
+    if saved.get("sha256") != plan_hash or evidence.digest(saved.get("plan")) != plan_hash or args.approved_digest != plan_hash:
+        raise ValueError("Publication plan changed or approval digest mismatch; prepare again")
     client = AzureWriteClient.from_config(config, args.auth)
     fresh = client.fetch_cases(plan_id, source.get("suite_id"))
     remote = case_map(fresh)
@@ -384,10 +389,16 @@ def cmd_publish(args: argparse.Namespace) -> int:
             raise ValueError(f"TC {case['id']}: stale or missing revision; fetch again")
         if evidence.case_digest(current) != evidence.case_digest(case):
             raise ValueError(f"TC {case['id']}: remote case changed; fetch again")
-    if args.summary_out.exists() and not load_json(args.summary_out).get("completed"):
-        raise ValueError("Incomplete publication receipt exists; reconcile manually before a new run")
+    # Reserve before the first mutation; an ambiguous network failure requires reconciliation.
+    args.summary_out.parent.mkdir(parents=True, exist_ok=True)
+    receipt = {"run_id": None, "plan_sha256": plan_hash, "completed": False, "confirmed_points": []}
+    try:
+        with args.summary_out.open("x", encoding="utf-8") as lock:
+            json.dump(receipt, lock)
+    except FileExistsError:
+        raise ValueError("Publication receipt exists; reconcile or select a new receipt for a distinct run")
     run_id = client.create_run(plan_id, title)
-    receipt = {"run_id": run_id, "completed": False, "confirmed_points": []}
+    receipt["run_id"] = run_id
     save_json(args.summary_out, receipt)
     published = 0
     attachments = 0
@@ -438,6 +449,7 @@ def cmd_publish(args: argparse.Namespace) -> int:
 
     summary = {
         "confirmed_points": receipt["confirmed_points"],
+        "plan_sha256": plan_hash,
         "run_id": run_id,
         "published_test_cases": published,
         "uploaded_attachments": attachments,
@@ -539,6 +551,8 @@ def build_parser() -> argparse.ArgumentParser:
     )
     publish.add_argument("--dry-run", action="store_true")
     publish.add_argument("--approve", action="store_true")
+    publish.add_argument("--approved-digest")
+    publish.add_argument("--plan-out", type=Path, default=Path(".fte/publication-plan.json"))
     publish.add_argument("--evidence-root", type=Path, default=Path(".fte"))
     publish.set_defaults(func=cmd_publish)
 

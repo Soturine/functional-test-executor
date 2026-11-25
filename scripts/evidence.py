@@ -14,7 +14,12 @@ def digest(value: Any) -> str:
 
 
 def case_digest(case: dict) -> str:
-    return digest({k: case.get(k) for k in ("id", "revision", "raw", "steps", "point_assignments")})
+    # Bind all normalized and raw case fields; order of suite/point enumeration is not semantic.
+    content = dict(case)
+    for key in ("suites", "point_assignments"):
+        if key in content:
+            content[key] = sorted(content[key], key=lambda item: json.dumps(item, sort_keys=True))
+    return digest(content)
 
 
 def read(path: Path):
@@ -98,7 +103,8 @@ def import_playwright(cases_path: Path, mapping_path: Path, report_path: Path, r
             if last.get("status") == "passed" and test.get("expectedStatus") == "passed":
                 if (not unresolved and actual_titles == expected_steps and not any(s["error"] for s in step_records)
                         and not report.get("errors") and len(attempts) == 1 and test.get("status") == "expected"):
-                    status = "PASS"
+                    status = "INCONCLUSIVE"
+                    observed = "Runner passed; JSON step titles alone do not verify actions or assertions"
                 else:
                     status = "INCONCLUSIVE"
             elif last.get("status") in ("failed", "timedOut"):
@@ -116,6 +122,7 @@ def import_playwright(cases_path: Path, mapping_path: Path, report_path: Path, r
         row = {"test_case_id": case["id"], "test_point_id": point, "test_case_revision": case["revision"],
                "configuration_id": next(p["configuration_id"] for p in case["point_assignments"] if p["id"] == point),
                "engine": "playwright", "status": status, "observed": observed,
+               "runner_status": attempts[-1].get("status") if attempts else None,
                "steps": step_records, "attempt_statuses": [a.get("status") for a in attempts],
                "duration_ms": sum(a.get("duration", 0) for a in attempts), "artifacts": []}
         if failed_step is not None:
@@ -158,6 +165,7 @@ def verify_for_publication(cases_path: Path, results: dict, root: Path) -> None:
             raise ValueError("Expected exact canonical outcome")
         baseline = native.get(key)
         if status in ("PASS", "FAIL"):
+            # No qualified assertion/diagnosis receipt yet. Never promote a native JSON pass.
             if not baseline or baseline["status"] != status:
                 raise ValueError("PASS/FAIL needs verified native runner evidence; FAIL diagnosis publication not yet supported")
             if any(result.get(k) != baseline.get(k) for k in ("steps", "engine", "attempt_statuses", "duration_ms", "configuration_id")):

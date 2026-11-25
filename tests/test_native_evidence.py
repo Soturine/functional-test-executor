@@ -38,11 +38,15 @@ class NativeEvidenceTests(unittest.TestCase):
     def import_report(self):
         return evidence.import_playwright(self.cases, self.mapping, self.report, self.root)
 
-    def test_native_pass_exact_point(self):
+    def test_native_runner_pass_is_not_functional_pass(self):
         result = self.import_report()
-        self.assertEqual("PASS", result["results"][0]["status"])
+        self.assertEqual("INCONCLUSIVE", result["results"][0]["status"])
+        self.assertEqual("passed", result["results"][0]["runner_status"])
         self.assertEqual(11, result["results"][0]["test_point_id"])
         evidence.verify_for_publication(self.cases, result, self.root)
+        result["results"][0]["status"] = "PASS"
+        with self.assertRaises(ValueError):
+            evidence.verify_for_publication(self.cases, result, self.root)
 
     def test_missing_step_and_retry_are_inconclusive(self):
         self.test["results"][0]["steps"] = []
@@ -66,6 +70,13 @@ class NativeEvidenceTests(unittest.TestCase):
     def test_native_report_mutation_rejected(self):
         result = self.import_report()
         self.report.write_text(self.report.read_text() + "\n", encoding="utf-8")
+        with self.assertRaises(ValueError):
+            evidence.verify_for_publication(self.cases, result, self.root)
+
+    def test_local_oracle_change_rejected(self):
+        result = self.import_report()
+        self.case["preconditions"] = ["Different setup"]
+        self.write()
         with self.assertRaises(ValueError):
             evidence.verify_for_publication(self.cases, result, self.root)
 

@@ -404,6 +404,8 @@ def build_cases_document(raw_plan: dict[str, Any]) -> dict[str, Any]:
             if existing is None:
                 cases[case["id"]] = case
                 continue
+            if existing["raw"] != case["raw"]:
+                raise AzureDevOpsError(f"TC {case['id']}: conflicting revisions or fields across suites; fetch again")
             existing["suites"].extend(case["suites"])
             existing["point_assignments"].extend(case["point_assignments"])
 
@@ -520,7 +522,7 @@ def normalize_case(
 def parse_ftd_metadata(description: Any, tags: list[str], identity: dict[str, Any]) -> tuple[dict[str, Any] | None, list[str]]:
     """Parse the producer's versioned wire format, never infer semantics."""
     html = str(description or "")
-    blocks = re.findall(r"<pre\\b[^>]*>\\s*FTD_METADATA_V1\\s+(.*?)</pre\\s*>", html, re.I | re.S)
+    blocks = re.findall(r"<pre\b[^>]*>\s*FTD_METADATA_V1\s+(.*?)</pre\s*>", html, re.I | re.S)
     if not blocks:
         return None, ["FTD_METADATA_MISSING"] if identity.get("managed") else []
     if len(blocks) != 1:
@@ -532,8 +534,10 @@ def parse_ftd_metadata(description: Any, tags: list[str], identity: dict[str, An
     if not isinstance(data, dict) or data.get("schema") != "FTD_METADATA_V1":
         return None, ["FTD_METADATA_INVALID_SCHEMA"]
     issues = []
-    if identity.get("ftd_key") and data.get("export_key") != identity["ftd_key"]:
+    if not identity.get("ftd_key") or data.get("export_key") != identity["ftd_key"]:
         issues.append("FTD_METADATA_IDENTITY_CONFLICT")
+    if identity.get("source_kind") and data.get("source_kind") != identity["source_kind"]:
+        issues.append("FTD_METADATA_SOURCE_KIND_CONFLICT")
     if not isinstance(data.get("automation"), dict):
         issues.append("FTD_METADATA_INVALID_AUTOMATION")
     automation = data.get("automation") if isinstance(data.get("automation"), dict) else {}
