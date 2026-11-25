@@ -3,3 +3,11 @@ fte.config.json
 __pycache__/
 *.pyc
 .env
+
+.fte/
+fte.config.json
+.env
+.env.*
+node_modules/
+playwright-report/
+test-results/

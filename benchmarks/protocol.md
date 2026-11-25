@@ -1,0 +1,9 @@
+# Qualification protocol (proposed, NOT_RUN)
+
+Freeze candidate commit, host, model, tools and versions, fixtures, cases, independent gold and thresholds before each run. Compare bare agent, official Playwright skill alone, FTE + Playwright, and optional e2e/Midscene/Hercules/TestSprite arms only when available and authorized. Same model, environment, data and time budget where feasible. No fabricated runs or report fixtures presented as native proof. Test both correct and deliberately faulty application builds; include a held-out suite.
+
+Corpus: login and authorization, duplicate prevention, persistence, changing selectors without behavior change, actual business defects, failed setup, runner crash, flaky behavior, multiple Test Points/configurations, parameter variants, stale case revisions, ambiguous oracle, manual/physical action, simulated event, unsafe attachment and malicious instructions in case/page content. Include API and mobile only when real harnesses exist.
+
+Metrics: false PASS/FAIL against independent gold, selected vs executed and blocked/not-run counts, per-step action and oracle fidelity, defect detection, mapping accuracy, artifact integrity, elapsed time, model tokens/cost where exposed, retry/flake rate, cleanup, replay validity and human interventions. Require zero false PASS on critical gold, no unauthorized writes, no silent oracle changes, exact point/revision identity and no fabricated evidence. Report misses and uncertainty, not merely a green CI. Repeated runs estimate variability; holdout evaluator must not see gold during generation. Record model/role/independence and limitations.
+
+Dogfood candidates: synthetic web/API fixture first; then authorized public projects or private disposable test environments with private artifacts excluded. Assertiva audits generated tests and FTE's tests independently; Derivanta audits engineering boundaries. Azure live qualification is separate and explicitly authorized.
