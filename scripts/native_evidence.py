@@ -247,12 +247,18 @@ def load_review(path: Path | None) -> tuple[dict[tuple[int, int, Any], dict[str,
     return items, reviewer
 
 
+def _diagnosis(item: dict[str, Any] | None) -> Any:
+    """Classification of a review item's diagnosis, or None when absent or not an object (flagged elsewhere)."""
+    diagnosis = (item or {}).get("diagnosis")
+    return diagnosis.get("classification") if isinstance(diagnosis, dict) else None
+
+
 def review_flags(item: dict[str, Any] | None, reviewer: dict[str, Any] | None, binding: dict[str, Any],
                  digests: dict[str, str], analysis: dict[str, Any], interception: bool) -> tuple[list[dict[str, Any]], dict[str, Any]]:
     """Check that a semantic review is present, bound, independent and covering. Never judges it."""
     summary = {"present": item is not None, "independent": bool(reviewer and reviewer.get("independent_of_author")),
                "reviewer": (reviewer or {}).get("identity"), "verdict": (item or {}).get("verdict"),
-               "diagnosis": ((item or {}).get("diagnosis") or {}).get("classification")}
+               "diagnosis": _diagnosis(item)}
     if item is None:
         return [_flag("REVIEW_MISSING")], summary
     flags = []
@@ -285,7 +291,7 @@ def decide(objective: str, analysis: dict[str, Any], flags: list[dict[str, Any]]
     blocking = [f for f in flags if f["blocking"]]
     review_blocking = [f for f in review if f["blocking"]]
     verdict = (item or {}).get("verdict")
-    diagnosis = ((item or {}).get("diagnosis") or {}).get("classification")
+    diagnosis = _diagnosis(item)
     reasons = [f["code"] for f in blocking]
     if objective == "SKIPPED":
         return "SKIPPED", "RUNNER_ONLY", reasons
@@ -303,14 +309,15 @@ def decide(objective: str, analysis: dict[str, Any], flags: list[dict[str, Any]]
     earliest = analysis["earliest_failure"] or {}
     category = earliest.get("category")
     failed_step = earliest.get("step")
-    relevant = [f for f in blocking if f.get("step") is None or (failed_step is not None and f["step"] <= failed_step)]
-    # Steps after the failure are naturally not executed; they do not hide the contradiction.
-    relevant = [f for f in relevant if f["code"] != "SETUP_FAILED" or category == "SETUP_FAILED"]
-    # A cleanup failure after a verified contradiction is reported in flags; it does not hide the FAIL.
-    relevant = [f for f in relevant if f["code"] != "CLEANUP_FAILED" or category == "CLEANUP_FAILED"]
-    # Assertions after the failing one inside the same step could not run either.
-    relevant = [f for f in relevant if not (f["code"] == "ASSERTION_NOT_EXECUTED" and f.get("step") == failed_step)]
     if category in ("ASSERTION_FAILED", "ASSERTION_TARGET_NOT_FOUND") and earliest.get("assertion") and failed_step:
+        # Flags that can hide the contradiction are those up to the failing step, except: steps after it
+        # naturally did not run; a setup failure would itself have been the earliest failure; a cleanup
+        # failure comes after the contradiction (still reported in flags); and assertions after the failing
+        # one inside the same step could not run either.
+        relevant = [f for f in blocking
+                    if (f.get("step") is None or f["step"] <= failed_step)
+                    and f["code"] not in ("SETUP_FAILED", "CLEANUP_FAILED")
+                    and not (f["code"] == "ASSERTION_NOT_EXECUTED" and f.get("step") == failed_step)]
         bound = earliest["assertion"] in {a for s in analysis["steps"] for a in [x["id"] for x in s["assertions"]]}
         step_review = [f for f in review_blocking if f.get("step") is None or f["step"] <= failed_step]
         if bound and not relevant and not step_review and verdict == "FAIL" and diagnosis == "PRODUCT_DEFECT":

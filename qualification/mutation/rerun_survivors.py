@@ -38,6 +38,8 @@ def apply_diff(original: str, diff: str) -> str:
         cursor = start
         for row in body.splitlines(keepends=True):
             tag, text = row[:1], row[1:]
+            if tag == "\\" or (tag == " " and cursor >= len(lines) and not text.strip()):
+                continue
             if not text.endswith("\n"):
                 text += "\n"
             if tag == " ":
@@ -61,7 +63,7 @@ def worker(args):
         target = workdir / module
         try:
             target.write_text(apply_diff(original, diff), encoding="utf-8")
-        except ValueError as exc:
+        except (ValueError, IndexError) as exc:
             results.append({"job_id": job_id, "outcome": "NOT_APPLIED", "detail": str(exc)})
             continue
         try:
@@ -83,7 +85,9 @@ def main():
     parser.add_argument("--module-sha256", required=True)
     parser.add_argument("--workers", type=int, default=4)
     args = parser.parse_args()
-    original_bytes = (ROOT / args.module).read_bytes()
+    # The committed blob, not the working tree (line-ending conversion would change the digest).
+    original_bytes = subprocess.run(["git", "show", f"HEAD:{args.module}"], cwd=ROOT, capture_output=True,
+                                    check=True).stdout
     if hashlib.sha256(original_bytes).hexdigest() != args.module_sha256:
         raise SystemExit("module changed since the session: results cannot be reused")
     original = original_bytes.decode("utf-8")
