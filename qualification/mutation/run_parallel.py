@@ -36,7 +36,12 @@ def run_job(cosmic_ray, workdir, module, job, original):
         result = json.loads(proc.stdout.strip().splitlines()[-1])
     except (ValueError, IndexError):
         return {"job_id": job_id, "outcome": "WORKER_ERROR", "detail": (proc.stderr or proc.stdout)[-300:]}
-    if (workdir / module).read_bytes() != original:
+    # Cosmic Ray restores the module with platform line endings; compare content, not bytes.
+    if (workdir / module).read_bytes().replace(b"
+", b"
+") != original.replace(b"
+", b"
+"):
         raise RuntimeError("mutant left on disk")
     diff = result.get("diff") or ""
     return {"job_id": job_id, "outcome": str(result.get("test_outcome", result.get("worker_outcome"))).upper(),
