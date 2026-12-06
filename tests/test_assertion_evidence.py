@@ -241,6 +241,9 @@ class AssertionEvidenceTests(unittest.TestCase):
         self.assertEqual("ERROR", status)
         self.assertEqual("CLEANUP_FAILED", row["verification"]["iterations"][0]["earliest_failure"]["category"])
         self.assertTrue(all(a["passed"] for s in row["steps"] for a in s["assertions"]))
+        # Regression (dogfood S12): an ENVIRONMENT diagnosis must not turn a cleanup failure into BLOCKED.
+        self.review_item.update(verdict="ERROR", diagnosis={"classification": "ENVIRONMENT"})
+        self.assertEqual("ERROR", self.status()[0])
 
     def test_failure_classification_uses_native_facts(self):
         by_seq = {}

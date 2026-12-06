@@ -322,7 +322,10 @@ def decide(objective: str, analysis: dict[str, Any], flags: list[dict[str, Any]]
                 return "BLOCKED", "RUNNER_ONLY", ["ENVIRONMENT"]
         return "INCONCLUSIVE", "RUNNER_ONLY", ([f["code"] for f in relevant + step_review] or
                                                ["FAILURE_NOT_DIAGNOSED" if bound else "UNBOUND_ASSERTION_FAILED"])
-    if item and diagnosis == "ENVIRONMENT" and not [f for f in review_blocking if f["code"] in ("REVIEW_STALE", "REVIEW_NOT_INDEPENDENT")]:
+    # BLOCKED means a dependency prevented execution. A cleanup failure happens after execution, so it
+    # stays ERROR whatever the diagnosis; residual state is reported separately.
+    if (item and diagnosis == "ENVIRONMENT" and category != "CLEANUP_FAILED"
+            and not [f for f in review_blocking if f["code"] in ("REVIEW_STALE", "REVIEW_NOT_INDEPENDENT")]):
         return "BLOCKED", "RUNNER_ONLY", [category or "UNCLASSIFIED_ERROR"]
     return "ERROR", "RUNNER_ONLY", [category or "UNCLASSIFIED_ERROR"]
 
