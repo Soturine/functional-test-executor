@@ -1,0 +1,19 @@
+{"schema":"fte.review.v1",
+ "reviewer":{"kind":"agent","identity":"independent-reviewer-subagent","independent_of_author":true,
+             "limitations":"Same model family as the automation author; reviewed static source and recorded native evidence only; no live re-execution."},
+ "items":[
+  {"test_case_id":2002,"test_point_id":6003,"iteration":null,
+   "case_digest":"0f015705eaf1a48659951e5044d7f1da6c429cb6e2dd7cd3ab32b74f3165d0eb",
+   "automation_sha256":"6b4c4060385c8d23527cbad237843a2ddcc0aff23ceb8f848bdb6b1448ba8ea6",
+   "evidence_sha256":"cbbc0fc49216d845bb6a25a9da698f14b6e4beac1963c95714dd767d9e2bc576",
+   "verdict":"INCONCLUSIVE",
+   "steps":{
+     "1":{"verdict":"FAITHFUL","rationale":"Navigates to /login, the sign-in page."},
+     "2":{"verdict":"FAITHFUL","rationale":"Fills username lib.ada (LIB_ADA) with password 'wrong-password' and clicks 'Sign in'."}},
+   "assertions":{
+     "A1.1":{"verdict":"FAITHFUL","rationale":"'Sign in' heading visible on the sign-in page; reasonable observation that the form is shown (inputs are also used successfully immediately afterwards)."},
+     "A2.1":{"verdict":"FAITHFUL","rationale":"Alert region must have exactly the text 'Invalid username or password.'."},
+     "A2.2":{"verdict":"FAITHFUL","rationale":"'Sign in' button still visible after the rejected attempt, showing the form remains available."}},
+   "interception":"NONE",
+   "diagnosis":null}
+ ]}

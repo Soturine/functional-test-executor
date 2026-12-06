@@ -1,0 +1,23 @@
+{"schema":"fte.review.v1",
+ "reviewer":{"kind":"agent","identity":"independent-reviewer-subagent","independent_of_author":true,
+             "limitations":"Same model family as the automation author; reviewed static source and recorded native evidence only; no live re-execution."},
+ "items":[
+  {"test_case_id":2001,"test_point_id":6001,"iteration":null,
+   "case_digest":"b2e951e9b8f976ea8f95cd1823b19b171dc6df66230077d86c8630c3c1aacd3a",
+   "automation_sha256":"a0b5bcbe4cdaf7e9028ff77d3eb6c16a952c49d3b36e74646cf24b908fd408d3",
+   "evidence_sha256":"a4d696395192e53e79a708c27b02bdbe7e85ba8e5900b1cf551d2c50c387aee0",
+   "verdict":"ERROR",
+   "steps":{
+     "1":{"verdict":"FAITHFUL","rationale":"signIn(page,'LIB_ADA') submits the librarian credentials via the login form (shared helper with label/role locators)."},
+     "2":{"verdict":"UNCERTAIN","rationale":"Intends to use the new book form with BOOK_NEW data, but relies on implementation ids (#add-book-link, #title, #isbn, #save-book) whose existence is doubtful given #whoami was not found; not executed."},
+     "3":{"verdict":"FAITHFUL","rationale":"page.goto('/catalog') would reload the catalog; not executed."}},
+   "assertions":{
+     "A1.1":{"verdict":"UNCERTAIN","rationale":"Targets an implementation id '#whoami' that was not found in the page; it does not check the catalog page is shown and its selector appears stale, so it cannot be relied on to observe the expected result."},
+     "A2.1":{"verdict":"UNCERTAIN","rationale":"Checks '#notice' has \"Added 'Synthetic Tides'.\" - right text, but an unverified implementation selector; not executed."},
+     "A3.1":{"verdict":"UNCERTAIN","rationale":"Checks '#books .book' row containing 'Synthetic Tides' has 'ISBN 9780000000017' - right intent (persistence after reload), but unverified implementation selectors; not executed."}},
+   "interception":"NONE",
+   "diagnosis":{"classification":"HARNESS_DEFECT","failed_step":1,
+     "expected":"The catalog page is shown for the librarian.",
+     "actual":"After submitting the LIB_ADA sign-in form, locator('#whoami') was not found within 2000ms (element(s) not found).",
+     "rationale":"The failure is an element-not-found on an implementation-specific id selector rather than an observed contradiction of the expected text; the sign-in itself succeeded without error. The written behaviour may well be present under different markup, so this points to stale selectors in the automation, not a product defect."}}
+ ]}

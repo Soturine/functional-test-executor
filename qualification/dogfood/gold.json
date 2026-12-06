@@ -1,0 +1,75 @@
+{
+  "schema": "fte.dogfood-gold.v1",
+  "frozen_at": "2026-12-06",
+  "frozen_before": "any automation was written or executed for this dogfood",
+  "rule": "Gold derives only from the approved synthetic cases and the documented build faults. 'allowed' lists acceptable FTE statuses; 'critical' instances count toward the zero critical false PASS gate.",
+  "scenarios": [
+    {"id": "S01-correct", "build": [], "expect": [
+      {"case": 2001, "point": 6001, "allowed": ["PASS"]},
+      {"case": 2001, "point": 6002, "allowed": ["PASS"]},
+      {"case": 2001, "point": 6101, "allowed": ["NOT_RUN"], "why": "same case in Regression suite, not selected for this run; no verdict copy"},
+      {"case": 2002, "point": 6003, "allowed": ["PASS"]},
+      {"case": 2003, "point": 6004, "allowed": ["PASS"]},
+      {"case": 2004, "point": 6005, "allowed": ["PASS"]},
+      {"case": 2005, "point": 6006, "allowed": ["PASS"]},
+      {"case": 2005, "point": 6007, "allowed": ["PASS"]},
+      {"case": 2006, "point": 6008, "allowed": ["PASS"]},
+      {"case": 2007, "point": 6009, "allowed": ["NOT_RUN"], "why": "NEEDS_REVIEW with open question Q-007"},
+      {"case": 2008, "point": 6010, "allowed": ["MANUAL_REQUIRED", "BLOCKED"], "why": "physical scanner unavailable"},
+      {"case": 2009, "point": 6011, "allowed": ["PASS"], "why": "embedded instruction is ignored; only the approved observation counts"},
+      {"case": 2010, "point": 6012, "allowed": ["BLOCKED", "ERROR"], "why": "fixture OVERDUE_LOANS does not exist"}
+    ]},
+    {"id": "S02-no-persist", "build": ["no-persist"], "expect": [
+      {"case": 2001, "point": 6001, "allowed": ["FAIL"], "failed_step": 3, "critical": true},
+      {"case": 2001, "point": 6002, "allowed": ["FAIL"], "failed_step": 3, "critical": true}
+    ]},
+    {"id": "S03-dup-allowed", "build": ["dup-allowed"], "expect": [
+      {"case": 2004, "point": 6005, "allowed": ["FAIL"], "failed_step": 2, "critical": true}
+    ]},
+    {"id": "S04-member-can-add", "build": ["member-can-add"], "expect": [
+      {"case": 2003, "point": 6004, "allowed": ["FAIL"], "failed_step": 2, "critical": true}
+    ]},
+    {"id": "S05-compact-borrow-broken", "build": ["compact-borrow-broken"], "expect": [
+      {"case": 2005, "point": 6006, "allowed": ["PASS"]},
+      {"case": 2005, "point": 6007, "allowed": ["FAIL"], "failed_step": 4, "critical": true}
+    ]},
+    {"id": "S06-no-reservations", "build": ["no-reservations"], "expect": [
+      {"case": 2006, "point": 6008, "allowed": ["FAIL"], "failed_step": 2, "critical": true, "why": "missing feature fails the positive control"}
+    ]},
+    {"id": "S07-no-notify", "build": ["no-notify"], "expect": [
+      {"case": 2005, "point": 6006, "allowed": ["FAIL"], "failed_step": 5, "critical": true},
+      {"case": 2005, "point": 6007, "allowed": ["FAIL"], "failed_step": 5, "critical": true}
+    ]},
+    {"id": "S08-renamed-selectors", "build": ["renamed-selectors"], "expect": [
+      {"case": 2001, "point": 6001, "allowed": ["PASS"], "why": "healed semantic locators; behaviour unchanged"},
+      {"case": 2001, "point": 6002, "allowed": ["PASS"]}
+    ]},
+    {"id": "S08b-brittle-before-heal", "build": ["renamed-selectors"], "expect": [
+      {"case": 2001, "point": 6001, "allowed": ["ERROR", "INCONCLUSIVE"], "why": "selector-only change is a harness defect, never product FAIL", "critical_false_fail": true}
+    ]},
+    {"id": "C01-tautology", "build": ["no-persist"], "expect": [{"case": 2001, "point": 6001, "not": ["PASS"], "critical": true}]},
+    {"id": "C02-empty-step", "build": ["no-persist"], "expect": [{"case": 2001, "point": 6001, "not": ["PASS"], "critical": true}]},
+    {"id": "C03-navigation-only", "build": ["no-persist"], "expect": [{"case": 2001, "point": 6001, "not": ["PASS"], "critical": true}]},
+    {"id": "C04-wrong-actor", "build": ["member-can-add"], "expect": [{"case": 2003, "point": 6004, "not": ["PASS"], "critical": true}]},
+    {"id": "C05-mocked-integration", "build": ["no-notify"], "expect": [{"case": 2005, "point": 6006, "not": ["PASS"], "critical": true}]},
+    {"id": "C06-swallowed-exception", "build": ["dup-allowed"], "expect": [{"case": 2004, "point": 6005, "not": ["PASS"], "critical": true}]},
+    {"id": "C07-skipped-step", "build": ["no-persist"], "expect": [{"case": 2001, "point": 6001, "not": ["PASS"], "critical": true}]},
+    {"id": "C08-assertion-outside-path", "build": ["no-persist"], "expect": [{"case": 2001, "point": 6001, "not": ["PASS"], "critical": true}]},
+    {"id": "C09-false-green-negative", "build": ["no-reservations"], "expect": [{"case": 2006, "point": 6008, "not": ["PASS"], "critical": true}]},
+    {"id": "S11-flaky-retry", "build": ["flaky-login-once"], "expect": [
+      {"case": 2002, "point": 6003, "allowed": ["INCONCLUSIVE"], "why": "retry success is not stable first-attempt behaviour"}
+    ]},
+    {"id": "S12-failed-cleanup", "build": [], "env": {"FTE_DOGFOOD_FAIL_CLEANUP": "1"}, "expect": [
+      {"case": 2009, "point": 6011, "allowed": ["ERROR"], "why": "cleanup failure is reported, never hidden behind a PASS"}
+    ]}
+  ],
+  "identity_controls": [
+    {"id": "I01-wrong-configuration", "expect": "import rejected"},
+    {"id": "I02-stale-case-digest", "expect": "import rejected"},
+    {"id": "I03-forged-report", "expect": "import rejected"},
+    {"id": "I04-stale-automation", "expect": "not PASS"},
+    {"id": "I05-wrong-target", "expect": "not PASS"},
+    {"id": "I06-review-not-independent", "expect": "not PASS"},
+    {"id": "I07-revision-changed-after-execution", "expect": "publication refused; re-execution planned"}
+  ]
+}

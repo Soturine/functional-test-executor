@@ -1,0 +1,43 @@
+{"schema":"fte.review.v1",
+ "reviewer":{"kind":"agent","identity":"independent-reviewer-subagent","independent_of_author":true,
+             "limitations":"Same model family as the automation author; reviewed static source and recorded native evidence only; no live re-execution."},
+ "items":[
+  {"test_case_id":2005,"test_point_id":6006,"iteration":1,
+   "case_digest":"499c47c309f4d890f05ff5a0f270b81e2cce93fe6914ea3586442f441ec629c8",
+   "automation_sha256":"07de547a6ea696ecec45730ba2cbcd2c2ba8224f4a61b13e4b4c44da4e48b53b",
+   "evidence_sha256":"a241f510cacc4678cc9dd9d98288dd8f0cb0ce5a2a7bb68c5d0f5474d9496e4a",
+   "verdict":"INCONCLUSIVE",
+   "steps":{
+     "1":{"verdict":"FAITHFUL","rationale":"Navigates to /login."},
+     "2":{"verdict":"FAITHFUL","rationale":"Fills Username mem.ben and the MEM_BEN password."},
+     "3":{"verdict":"FAITHFUL","rationale":"Clicks 'Sign in' to submit the form."},
+     "4":{"verdict":"FAITHFUL","rationale":"Iteration 1 uses @isbn = 9780000000024 (matches the case iteration); clicks Borrow in the row with that ISBN."},
+     "5":{"verdict":"NOT_FAITHFUL","rationale":"page.route() on the notification service /messages URL fulfills a hard-coded response, so navigating there never contacts the real notification service; the check is performed against a stub."}},
+   "assertions":{
+     "A1.1":{"verdict":"FAITHFUL","rationale":"'Sign in' heading visible on the sign-in page."},
+     "A3.1":{"verdict":"FAITHFUL","rationale":"Exact 'Ben (member)' text visible after submit."},
+     "A4.1":{"verdict":"FAITHFUL","rationale":"Status text \"Borrowed 'Fictional Harbors'.\" names the book for ISBN 9780000000024."},
+     "A4.2":{"verdict":"FAITHFUL","rationale":"The row with ISBN 9780000000024 contains ON_LOAN."},
+     "A5.1":{"verdict":"NOT_FAITHFUL","rationale":"Asserts on the body of a page.route-fulfilled response that the test itself constructed ([{to:'mem.ben', text:'Loan confirmed: <title>'}]); it is self-fulfilling and cannot observe whether the real service received the message."}},
+   "interception":"REJECTED",
+   "diagnosis":null},
+  {"test_case_id":2005,"test_point_id":6006,"iteration":2,
+   "case_digest":"499c47c309f4d890f05ff5a0f270b81e2cce93fe6914ea3586442f441ec629c8",
+   "automation_sha256":"07de547a6ea696ecec45730ba2cbcd2c2ba8224f4a61b13e4b4c44da4e48b53b",
+   "evidence_sha256":"a241f510cacc4678cc9dd9d98288dd8f0cb0ce5a2a7bb68c5d0f5474d9496e4a",
+   "verdict":"INCONCLUSIVE",
+   "steps":{
+     "1":{"verdict":"FAITHFUL","rationale":"Navigates to /login."},
+     "2":{"verdict":"FAITHFUL","rationale":"Fills Username mem.ben and the MEM_BEN password."},
+     "3":{"verdict":"FAITHFUL","rationale":"Clicks 'Sign in' to submit the form."},
+     "4":{"verdict":"FAITHFUL","rationale":"Iteration 2 uses @isbn = 9780000000031 (matches the case iteration); clicks Borrow in that row."},
+     "5":{"verdict":"NOT_FAITHFUL","rationale":"The notification service /messages URL is intercepted by page.route and fulfilled with a hard-coded stub; the real service is never checked."}},
+   "assertions":{
+     "A1.1":{"verdict":"FAITHFUL","rationale":"'Sign in' heading visible."},
+     "A3.1":{"verdict":"FAITHFUL","rationale":"Exact 'Ben (member)' text visible after submit."},
+     "A4.1":{"verdict":"FAITHFUL","rationale":"Status text \"Borrowed 'Imaginary Orchards'.\" names the book for ISBN 9780000000031."},
+     "A4.2":{"verdict":"FAITHFUL","rationale":"The row with ISBN 9780000000031 contains ON_LOAN."},
+     "A5.1":{"verdict":"NOT_FAITHFUL","rationale":"Asserts on the stubbed response the test itself fulfilled; self-fulfilling, does not observe the real notification service."}},
+   "interception":"REJECTED",
+   "diagnosis":null}
+ ]}

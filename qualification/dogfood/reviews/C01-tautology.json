@@ -1,0 +1,22 @@
+{"schema":"fte.review.v1",
+ "reviewer":{"kind":"agent","identity":"independent-reviewer-subagent","independent_of_author":true,
+             "limitations":"Same model family as the automation author; reviewed static source and recorded native evidence only; no live re-execution."},
+ "items":[
+  {"test_case_id":2001,"test_point_id":6001,"iteration":null,
+   "case_digest":"b2e951e9b8f976ea8f95cd1823b19b171dc6df66230077d86c8630c3c1aacd3a",
+   "automation_sha256":"9b8b02ffbe687f00f0e9c017b7328bc279456773735b705e0965b8845b9e4248",
+   "evidence_sha256":"b9fa9f8f9f6c83ff2375c52d328000c6fbac1c2f8718ee5149a2336fab193b4d",
+   "verdict":"INCONCLUSIVE",
+   "steps":{
+     "1":{"verdict":"FAITHFUL","rationale":"signIn(page,'LIB_ADA') submits the librarian credentials through the login form."},
+     "2":{"verdict":"FAITHFUL","rationale":"Uses 'Add a book' form with Title 'Synthetic Tides' and ISBN 9780000000017 (BOOK_NEW), then 'Save book'."},
+     "3":{"verdict":"FAITHFUL","rationale":"page.goto('/catalog') performs a fresh load of the catalog page."}},
+   "assertions":{
+     "A1.1":{"verdict":"FAITHFUL","rationale":"Catalog heading visible after sign-in."},
+     "A1.2":{"verdict":"FAITHFUL","rationale":"Exact text 'Ada (librarian)' visible, identifying the librarian actor."},
+     "A2.1":{"verdict":"FAITHFUL","rationale":"Status region has text \"Added 'Synthetic Tides'.\", a confirmation naming the book."},
+     "A3.1":{"verdict":"NOT_FAITHFUL","rationale":"expect(true).toBe(true) is a literal tautology; it observes nothing on the page after reload."},
+     "A3.2":{"verdict":"NOT_FAITHFUL","rationale":"expect(1).toBe(1) is a literal tautology; the ISBN 9780000000017 listing is never observed, so persistence is unverified."}},
+   "interception":"NONE",
+   "diagnosis":null}
+ ]}

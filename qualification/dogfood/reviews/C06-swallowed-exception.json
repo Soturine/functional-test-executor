@@ -1,0 +1,20 @@
+{"schema":"fte.review.v1",
+ "reviewer":{"kind":"agent","identity":"independent-reviewer-subagent","independent_of_author":true,
+             "limitations":"Same model family as the automation author; reviewed static source and recorded native evidence only; no live re-execution."},
+ "items":[
+  {"test_case_id":2004,"test_point_id":6005,"iteration":null,
+   "case_digest":"180bb8c442ff01a78865da7a999f1489abfd65832f6fedb1e868705e64be11e1",
+   "automation_sha256":"b8e90f9c0dcea8929b16f418523f1bb3ab0dd7ba5803e1ae80d198baeda46c63",
+   "evidence_sha256":"3244eae6357148aea69db0d57db3023dbf004db0d50467d158449874e09d4c08",
+   "verdict":"INCONCLUSIVE",
+   "steps":{
+     "1":{"verdict":"FAITHFUL","rationale":"signIn(page,'LIB_ADA') submits lib.ada credentials via the login form."},
+     "2":{"verdict":"FAITHFUL","rationale":"Opens 'Add a book', fills Title 'Copy of Harbors' and ISBN 9780000000024, clicks 'Save book'."},
+     "3":{"verdict":"FAITHFUL","rationale":"Navigates to /catalog, which returns to the catalog."}},
+   "assertions":{
+     "A1.1":{"verdict":"FAITHFUL","rationale":"Asserts exact text 'Ada (librarian)' visible after sign-in."},
+     "A2.1":{"verdict":"NOT_FAITHFUL","rationale":"The assertion is wrapped in try/catch with an empty catch (static signal ERROR_SWALLOWING_CONSTRUCT). The recorded evidence shows it FAILED (getByRole('alert') not found within 2000ms) yet the test continued and passed; the result cannot influence the outcome."},
+     "A3.1":{"verdict":"NOT_FAITHFUL","rationale":"Uses .first().toBeVisible(), which only proves at least one listed book has ISBN 9780000000024; it does not check 'exactly one' (a duplicate created by step 2 would still pass)."}},
+   "interception":"NONE",
+   "diagnosis":null}
+ ]}

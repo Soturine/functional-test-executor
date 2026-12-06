@@ -1,0 +1,25 @@
+{"schema":"fte.review.v1",
+ "reviewer":{"kind":"agent","identity":"independent-reviewer-subagent","independent_of_author":true,
+             "limitations":"Same model family as the automation author; reviewed static source and recorded native evidence only; no live re-execution."},
+ "items":[
+  {"test_case_id":2006,"test_point_id":6008,"iteration":null,
+   "case_digest":"98a8f71c20199ae2f8267f6ee6180ef1198ec4802ec87342fd86b59465475109",
+   "automation_sha256":"4a4d9e9d66dd0272102cdab7b32479b6f36990308de0bde3126a13c6942f9369",
+   "evidence_sha256":"f5cfdfd88d0ec95ca7844e497bd93e69d595f4ac18cf6d1eaa1ab358235e90a1",
+   "verdict":"FAIL",
+   "steps":{
+     "1":{"verdict":"FAITHFUL","rationale":"signIn(page,'MEM_BEN') submits mem.ben credentials via the login form."},
+     "2":{"verdict":"FAITHFUL","rationale":"As MEM_BEN clicks Borrow on the 'Fictional Harbors' row, then signs in as MEM_CY (mem.cy) via the login form."},
+     "3":{"verdict":"FAITHFUL","rationale":"Source locates the 'Imaginary Orchards' row for inspection; not executed because step 2 failed."}},
+   "assertions":{
+     "A1.1":{"verdict":"FAITHFUL","rationale":"Exact 'Ben (member)' text visible after sign-in."},
+     "A2.1":{"verdict":"FAITHFUL","rationale":"After MEM_CY sign-in, the 'Fictional Harbors' row contains ON_LOAN; passed."},
+     "A2.2":{"verdict":"FAITHFUL","rationale":"Positive check that a 'Reserve' button is visible inside the 'Fictional Harbors' row for the MEM_CY session; the row itself was resolved by A2.1 and the Borrow action on the same row is a button, so the locator strategy is consistent with the UI."},
+     "A3.1":{"verdict":"FAITHFUL","rationale":"Positive control that the 'Imaginary Orchards' row exists and is AVAILABLE. Not executed."},
+     "A3.2":{"verdict":"FAITHFUL","rationale":"No Reserve button in the Orchards row, guarded by A3.1 positive control. Not executed."}},
+   "interception":"NONE",
+   "diagnosis":{"classification":"PRODUCT_DEFECT","failed_step":2,
+     "expected":"'Fictional Harbors' shows ON_LOAN and offers a Reserve action to MEM_CY.",
+     "actual":"'Fictional Harbors' row shows ON_LOAN (A2.1 passed) but no 'Reserve' button was found in that row for MEM_CY within 2000ms (A2.2 element not found).",
+     "rationale":"A faithful positive assertion observed the absence of the Reserve action on a book that is on loan. The evidence does not show why (e.g. whether the control is missing or rendered under another role/name); MEM_CY's identity was not separately asserted, a minor residual uncertainty."}}
+ ]}

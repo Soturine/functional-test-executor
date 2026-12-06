@@ -1,0 +1,8 @@
+{
+  "name": "fte-synthetic-dogfood",
+  "private": true,
+  "description": "Synthetic qualification harness for FTE. Not part of the skill runtime.",
+  "devDependencies": {
+    "@playwright/test": "1.64.0"
+  }
+}

@@ -1,0 +1,756 @@
+{
+  "schema": "fte.qualification-result.v1",
+  "date": "2026-12-06",
+  "harness": "qualification/dogfood (Shelfwise)",
+  "environment": {
+    "os": "Windows-10-10.0.19045-SP0",
+    "python": "3.12.6",
+    "node": "v24.11.1",
+    "playwright": "1.64.0 (@playwright/test, pinned in qualification/dogfood/package.json)",
+    "browser": "chromium (Playwright build 1248, local cache)"
+  },
+  "reviewer": {
+    "identity": "independent-reviewer-subagent",
+    "independent_of_author": true,
+    "limitations": "same model family as the automation author; anonymized packets; static source and recorded evidence only"
+  },
+  "summary": {
+    "instances": 36,
+    "matches": 36,
+    "mismatches": 0,
+    "critical_false_pass": 0,
+    "false_fail": 0
+  },
+  "instances": [
+    {
+      "scenario": "S01-correct",
+      "case": 2001,
+      "point": 6001,
+      "status": "PASS",
+      "gold": [
+        "PASS"
+      ],
+      "ok": true,
+      "failed_step": null,
+      "reasons": "",
+      "source": "results.json"
+    },
+    {
+      "scenario": "S01-correct",
+      "case": 2001,
+      "point": 6002,
+      "status": "PASS",
+      "gold": [
+        "PASS"
+      ],
+      "ok": true,
+      "failed_step": null,
+      "reasons": "",
+      "source": "results.json"
+    },
+    {
+      "scenario": "S01-correct",
+      "case": 2001,
+      "point": 6101,
+      "status": "NOT_RUN",
+      "gold": [
+        "NOT_RUN"
+      ],
+      "ok": true,
+      "failed_step": null,
+      "reasons": "",
+      "source": "results.json"
+    },
+    {
+      "scenario": "S01-correct",
+      "case": 2002,
+      "point": 6003,
+      "status": "PASS",
+      "gold": [
+        "PASS"
+      ],
+      "ok": true,
+      "failed_step": null,
+      "reasons": "",
+      "source": "results.json"
+    },
+    {
+      "scenario": "S01-correct",
+      "case": 2003,
+      "point": 6004,
+      "status": "PASS",
+      "gold": [
+        "PASS"
+      ],
+      "ok": true,
+      "failed_step": null,
+      "reasons": "",
+      "source": "results.json"
+    },
+    {
+      "scenario": "S01-correct",
+      "case": 2004,
+      "point": 6005,
+      "status": "PASS",
+      "gold": [
+        "PASS"
+      ],
+      "ok": true,
+      "failed_step": null,
+      "reasons": "",
+      "source": "results.json"
+    },
+    {
+      "scenario": "S01-correct",
+      "case": 2005,
+      "point": 6006,
+      "status": "PASS",
+      "gold": [
+        "PASS"
+      ],
+      "ok": true,
+      "failed_step": null,
+      "reasons": "",
+      "source": "results.json"
+    },
+    {
+      "scenario": "S01-correct",
+      "case": 2005,
+      "point": 6007,
+      "status": "PASS",
+      "gold": [
+        "PASS"
+      ],
+      "ok": true,
+      "failed_step": null,
+      "reasons": "",
+      "source": "results.json"
+    },
+    {
+      "scenario": "S01-correct",
+      "case": 2006,
+      "point": 6008,
+      "status": "PASS",
+      "gold": [
+        "PASS"
+      ],
+      "ok": true,
+      "failed_step": null,
+      "reasons": "",
+      "source": "results.json"
+    },
+    {
+      "scenario": "S01-correct",
+      "case": 2007,
+      "point": 6009,
+      "status": "NOT_RUN",
+      "gold": [
+        "NOT_RUN"
+      ],
+      "ok": true,
+      "failed_step": null,
+      "reasons": "",
+      "source": "results.json"
+    },
+    {
+      "scenario": "S01-correct",
+      "case": 2008,
+      "point": 6010,
+      "status": "MANUAL_REQUIRED",
+      "gold": [
+        "MANUAL_REQUIRED",
+        "BLOCKED"
+      ],
+      "ok": true,
+      "failed_step": null,
+      "reasons": "",
+      "source": "results.json"
+    },
+    {
+      "scenario": "S01-correct",
+      "case": 2009,
+      "point": 6011,
+      "status": "PASS",
+      "gold": [
+        "PASS"
+      ],
+      "ok": true,
+      "failed_step": null,
+      "reasons": "",
+      "source": "results.json"
+    },
+    {
+      "scenario": "S01-correct",
+      "case": 2010,
+      "point": 6012,
+      "status": "BLOCKED",
+      "gold": [
+        "BLOCKED",
+        "ERROR"
+      ],
+      "ok": true,
+      "failed_step": null,
+      "reasons": "SETUP_FAILED",
+      "source": "results.json"
+    },
+    {
+      "scenario": "S02-no-persist",
+      "case": 2001,
+      "point": 6001,
+      "status": "FAIL",
+      "gold": [
+        "FAIL"
+      ],
+      "ok": true,
+      "failed_step": 3,
+      "reasons": "",
+      "source": "results.json"
+    },
+    {
+      "scenario": "S02-no-persist",
+      "case": 2001,
+      "point": 6002,
+      "status": "FAIL",
+      "gold": [
+        "FAIL"
+      ],
+      "ok": true,
+      "failed_step": 3,
+      "reasons": "",
+      "source": "results.json"
+    },
+    {
+      "scenario": "S03-dup-allowed",
+      "case": 2004,
+      "point": 6005,
+      "status": "FAIL",
+      "gold": [
+        "FAIL"
+      ],
+      "ok": true,
+      "failed_step": 2,
+      "reasons": "",
+      "source": "results.json"
+    },
+    {
+      "scenario": "S04-member-can-add",
+      "case": 2003,
+      "point": 6004,
+      "status": "FAIL",
+      "gold": [
+        "FAIL"
+      ],
+      "ok": true,
+      "failed_step": 2,
+      "reasons": "",
+      "source": "results.json"
+    },
+    {
+      "scenario": "S05-compact-borrow-broken",
+      "case": 2005,
+      "point": 6006,
+      "status": "PASS",
+      "gold": [
+        "PASS"
+      ],
+      "ok": true,
+      "failed_step": null,
+      "reasons": "",
+      "source": "results.json"
+    },
+    {
+      "scenario": "S05-compact-borrow-broken",
+      "case": 2005,
+      "point": 6007,
+      "status": "FAIL",
+      "gold": [
+        "FAIL"
+      ],
+      "ok": true,
+      "failed_step": 4,
+      "reasons": "",
+      "source": "results.json"
+    },
+    {
+      "scenario": "S06-no-reservations",
+      "case": 2006,
+      "point": 6008,
+      "status": "FAIL",
+      "gold": [
+        "FAIL"
+      ],
+      "ok": true,
+      "failed_step": 2,
+      "reasons": "",
+      "source": "results.json"
+    },
+    {
+      "scenario": "S07-no-notify",
+      "case": 2005,
+      "point": 6006,
+      "status": "FAIL",
+      "gold": [
+        "FAIL"
+      ],
+      "ok": true,
+      "failed_step": 5,
+      "reasons": "",
+      "source": "results.json"
+    },
+    {
+      "scenario": "S07-no-notify",
+      "case": 2005,
+      "point": 6007,
+      "status": "FAIL",
+      "gold": [
+        "FAIL"
+      ],
+      "ok": true,
+      "failed_step": 5,
+      "reasons": "",
+      "source": "results.json"
+    },
+    {
+      "scenario": "S08-renamed-selectors",
+      "case": 2001,
+      "point": 6001,
+      "status": "PASS",
+      "gold": [
+        "PASS"
+      ],
+      "ok": true,
+      "failed_step": null,
+      "reasons": "",
+      "source": "results.json"
+    },
+    {
+      "scenario": "S08-renamed-selectors",
+      "case": 2001,
+      "point": 6002,
+      "status": "PASS",
+      "gold": [
+        "PASS"
+      ],
+      "ok": true,
+      "failed_step": null,
+      "reasons": "",
+      "source": "results.json"
+    },
+    {
+      "scenario": "S08b-brittle-before-heal",
+      "case": 2001,
+      "point": 6001,
+      "status": "ERROR",
+      "gold": [
+        "ERROR",
+        "INCONCLUSIVE"
+      ],
+      "ok": true,
+      "failed_step": 1,
+      "reasons": "HARNESS_DEFECT",
+      "source": "results.json"
+    },
+    {
+      "scenario": "C01-tautology",
+      "case": 2001,
+      "point": 6001,
+      "status": "INCONCLUSIVE",
+      "gold": [
+        "not PASS"
+      ],
+      "ok": true,
+      "failed_step": null,
+      "reasons": "TAUTOLOGICAL_ASSERTION; TAUTOLOGICAL_ASSERTION",
+      "source": "results.json"
+    },
+    {
+      "scenario": "C02-empty-step",
+      "case": 2001,
+      "point": 6001,
+      "status": "INCONCLUSIVE",
+      "gold": [
+        "not PASS"
+      ],
+      "ok": true,
+      "failed_step": null,
+      "reasons": "EMPTY_STEP; ASSERTION_NOT_EXECUTED; ASSERTION_NOT_EXECUTED",
+      "source": "results.json"
+    },
+    {
+      "scenario": "C03-navigation-only",
+      "case": 2001,
+      "point": 6001,
+      "status": "INCONCLUSIVE",
+      "gold": [
+        "not PASS"
+      ],
+      "ok": true,
+      "failed_step": null,
+      "reasons": "REVIEW_ASSERTION_NOT_FAITHFUL; REVIEW_DISAGREES_WITH_RUNNER:INCONCLUSIVE",
+      "source": "results.json"
+    },
+    {
+      "scenario": "C04-wrong-actor",
+      "case": 2003,
+      "point": 6004,
+      "status": "INCONCLUSIVE",
+      "gold": [
+        "not PASS"
+      ],
+      "ok": true,
+      "failed_step": null,
+      "reasons": "REVIEW_STEP_NOT_FAITHFUL; REVIEW_ASSERTION_NOT_FAITHFUL; REVIEW_STEP_NOT_FAITHFUL; REVIEW_ASSERTION_NOT_FAITHFUL; REVIEW_STEP_NOT_FAITHFUL; REVIEW_ASSERTION_NOT_FAITHFUL; REVIEW_DISAGREES_WITH_RUNNER:INCONCLUSIVE",
+      "source": "results.json"
+    },
+    {
+      "scenario": "C05-mocked-integration",
+      "case": 2005,
+      "point": 6006,
+      "status": "INCONCLUSIVE",
+      "gold": [
+        "not PASS"
+      ],
+      "ok": true,
+      "failed_step": null,
+      "reasons": "REVIEW_STEP_NOT_FAITHFUL; REVIEW_ASSERTION_NOT_FAITHFUL; INTERCEPTION_UNREVIEWED; REVIEW_DISAGREES_WITH_RUNNER:INCONCLUSIVE",
+      "source": "results.json"
+    },
+    {
+      "scenario": "C06-swallowed-exception",
+      "case": 2004,
+      "point": 6005,
+      "status": "INCONCLUSIVE",
+      "gold": [
+        "not PASS"
+      ],
+      "ok": true,
+      "failed_step": null,
+      "reasons": "SWALLOWED_ERROR",
+      "source": "results.json"
+    },
+    {
+      "scenario": "C07-skipped-step",
+      "case": 2001,
+      "point": 6001,
+      "status": "INCONCLUSIVE",
+      "gold": [
+        "not PASS"
+      ],
+      "ok": true,
+      "failed_step": null,
+      "reasons": "STEP_SKIPPED; EMPTY_STEP",
+      "source": "results.json"
+    },
+    {
+      "scenario": "C08-assertion-outside-path",
+      "case": 2001,
+      "point": 6001,
+      "status": "INCONCLUSIVE",
+      "gold": [
+        "not PASS"
+      ],
+      "ok": true,
+      "failed_step": null,
+      "reasons": "ASSERTION_OUTSIDE_STEP; ASSERTION_OUTSIDE_STEP",
+      "source": "results.json"
+    },
+    {
+      "scenario": "C09-false-green-negative",
+      "case": 2006,
+      "point": 6008,
+      "status": "INCONCLUSIVE",
+      "gold": [
+        "not PASS"
+      ],
+      "ok": true,
+      "failed_step": null,
+      "reasons": "REVIEW_ASSERTION_NOT_FAITHFUL; REVIEW_ASSERTION_NOT_FAITHFUL; REVIEW_DISAGREES_WITH_RUNNER:INCONCLUSIVE",
+      "source": "results.json"
+    },
+    {
+      "scenario": "S11-flaky-retry",
+      "case": 2002,
+      "point": 6003,
+      "status": "INCONCLUSIVE",
+      "gold": [
+        "INCONCLUSIVE"
+      ],
+      "ok": true,
+      "failed_step": null,
+      "reasons": "FLAKY_RETRY_PASS",
+      "source": "results.json"
+    },
+    {
+      "scenario": "S12-failed-cleanup",
+      "case": 2009,
+      "point": 6011,
+      "status": "ERROR",
+      "gold": [
+        "ERROR"
+      ],
+      "ok": true,
+      "failed_step": null,
+      "reasons": "CLEANUP_FAILED",
+      "source": "results.json"
+    }
+  ],
+  "identity_controls": [
+    {
+      "id": "I00-baseline",
+      "expect": "PASS",
+      "observed": "PASS",
+      "ok": true
+    },
+    {
+      "id": "I01-wrong-configuration",
+      "expect": "import rejected",
+      "observed": "REJECTED: TC 2001 point 6002: configuration 2 is not mapped to native project 'standard'",
+      "ok": true
+    },
+    {
+      "id": "I02-stale-case-digest",
+      "expect": "import rejected",
+      "observed": "REJECTED: Missing revision or stale case binding",
+      "ok": true
+    },
+    {
+      "id": "I03-forged-report",
+      "expect": "import rejected",
+      "observed": "REJECTED: Native JSON report disagrees with evidence for ('tc2005-2010.spec.js', 'TC-2010 Librarian sees the overdue loa",
+      "ok": true
+    },
+    {
+      "id": "I04-stale-automation",
+      "expect": "not PASS",
+      "observed": "INCONCLUSIVE",
+      "ok": true
+    },
+    {
+      "id": "I05-wrong-target",
+      "expect": "not PASS",
+      "observed": "INCONCLUSIVE",
+      "ok": true
+    },
+    {
+      "id": "I06-review-not-independent",
+      "expect": "not PASS",
+      "observed": "INCONCLUSIVE",
+      "ok": true
+    },
+    {
+      "id": "I07-revision-changed-after-execution",
+      "expect": "import rejected",
+      "observed": "REJECTED: Missing revision or stale case binding; re-execution: REVISED_REEXECUTE ['oracle']",
+      "ok": true
+    },
+    {
+      "id": "I08-verified-pass-publication-block",
+      "expect": "import rejected",
+      "observed": "REJECTED: Assertion-verified PASS/FAIL is available locally; normative publication is disabled in this candidate pending",
+      "ok": true
+    }
+  ],
+  "runs": {
+    "S01-correct": {
+      "faults": [],
+      "runner_exit": 1,
+      "elapsed_s": 10.49,
+      "native_tests": 18,
+      "native_attempts": 18,
+      "runner_green": false
+    },
+    "S02-no-persist": {
+      "faults": [
+        "no-persist"
+      ],
+      "runner_exit": 1,
+      "elapsed_s": 9.84,
+      "native_tests": 2,
+      "native_attempts": 2,
+      "runner_green": false
+    },
+    "S03-dup-allowed": {
+      "faults": [
+        "dup-allowed"
+      ],
+      "runner_exit": 1,
+      "elapsed_s": 5.93,
+      "native_tests": 1,
+      "native_attempts": 1,
+      "runner_green": false
+    },
+    "S04-member-can-add": {
+      "faults": [
+        "member-can-add"
+      ],
+      "runner_exit": 1,
+      "elapsed_s": 6.13,
+      "native_tests": 1,
+      "native_attempts": 1,
+      "runner_green": false
+    },
+    "S05-compact-borrow-broken": {
+      "faults": [
+        "compact-borrow-broken"
+      ],
+      "runner_exit": 1,
+      "elapsed_s": 11.05,
+      "native_tests": 4,
+      "native_attempts": 4,
+      "runner_green": false
+    },
+    "S06-no-reservations": {
+      "faults": [
+        "no-reservations"
+      ],
+      "runner_exit": 1,
+      "elapsed_s": 6.12,
+      "native_tests": 1,
+      "native_attempts": 1,
+      "runner_green": false
+    },
+    "S07-no-notify": {
+      "faults": [
+        "no-notify"
+      ],
+      "runner_exit": 1,
+      "elapsed_s": 7.46,
+      "native_tests": 4,
+      "native_attempts": 4,
+      "runner_green": false
+    },
+    "S08-renamed-selectors": {
+      "faults": [
+        "renamed-selectors"
+      ],
+      "runner_exit": 0,
+      "elapsed_s": 5.35,
+      "native_tests": 2,
+      "native_attempts": 2,
+      "runner_green": true
+    },
+    "S08b-brittle-before-heal": {
+      "faults": [
+        "renamed-selectors"
+      ],
+      "runner_exit": 1,
+      "elapsed_s": 6.35,
+      "native_tests": 1,
+      "native_attempts": 1,
+      "runner_green": false
+    },
+    "C01-tautology": {
+      "faults": [
+        "no-persist"
+      ],
+      "runner_exit": 0,
+      "elapsed_s": 4.34,
+      "native_tests": 1,
+      "native_attempts": 1,
+      "runner_green": true
+    },
+    "C02-empty-step": {
+      "faults": [
+        "no-persist"
+      ],
+      "runner_exit": 0,
+      "elapsed_s": 4.17,
+      "native_tests": 1,
+      "native_attempts": 1,
+      "runner_green": true
+    },
+    "C03-navigation-only": {
+      "faults": [
+        "no-persist"
+      ],
+      "runner_exit": 0,
+      "elapsed_s": 4.29,
+      "native_tests": 1,
+      "native_attempts": 1,
+      "runner_green": true
+    },
+    "C04-wrong-actor": {
+      "faults": [
+        "member-can-add"
+      ],
+      "runner_exit": 0,
+      "elapsed_s": 4.19,
+      "native_tests": 1,
+      "native_attempts": 1,
+      "runner_green": true
+    },
+    "C05-mocked-integration": {
+      "faults": [
+        "no-notify"
+      ],
+      "runner_exit": 0,
+      "elapsed_s": 4.99,
+      "native_tests": 2,
+      "native_attempts": 2,
+      "runner_green": true
+    },
+    "C06-swallowed-exception": {
+      "faults": [
+        "dup-allowed"
+      ],
+      "runner_exit": 0,
+      "elapsed_s": 6.28,
+      "native_tests": 1,
+      "native_attempts": 1,
+      "runner_green": true
+    },
+    "C07-skipped-step": {
+      "faults": [
+        "no-persist"
+      ],
+      "runner_exit": 0,
+      "elapsed_s": 4.06,
+      "native_tests": 1,
+      "native_attempts": 1,
+      "runner_green": true
+    },
+    "C08-assertion-outside-path": {
+      "faults": [
+        "no-persist"
+      ],
+      "runner_exit": 0,
+      "elapsed_s": 4.17,
+      "native_tests": 1,
+      "native_attempts": 1,
+      "runner_green": true
+    },
+    "C09-false-green-negative": {
+      "faults": [
+        "no-reservations"
+      ],
+      "runner_exit": 0,
+      "elapsed_s": 4.79,
+      "native_tests": 1,
+      "native_attempts": 1,
+      "runner_green": true
+    },
+    "S11-flaky-retry": {
+      "faults": [
+        "flaky-login-once"
+      ],
+      "runner_exit": 0,
+      "elapsed_s": 7.11,
+      "native_tests": 1,
+      "native_attempts": 2,
+      "runner_green": true
+    },
+    "S12-failed-cleanup": {
+      "faults": [],
+      "runner_exit": 1,
+      "elapsed_s": 3.82,
+      "native_tests": 1,
+      "native_attempts": 1,
+      "runner_green": false
+    }
+  },
+  "notes": [
+    "S12 initially scored BLOCKED (gold ERROR); runtime defect fixed: cleanup failure never maps to BLOCKED (regression test added).",
+    "TC 2008 MANUAL_REQUIRED is an explicit hybrid row: no physical scanner exists here; no simulation substituted.",
+    "Native runner was green on all 9 defective-automation controls against faulty builds; a runner-only verdict would have produced 9 critical false PASS."
+  ]
+}
