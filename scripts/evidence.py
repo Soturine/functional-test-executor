@@ -7,6 +7,7 @@ from pathlib import Path
 from typing import Any
 
 from ado import resolve_point_assignments
+import native_evidence
 
 
 def digest(value: Any) -> str:
@@ -49,11 +50,23 @@ def _specs(suites):
         yield from _specs(suite.get("suites", []))
 
 
-def import_playwright(cases_path: Path, mapping_path: Path, report_path: Path, root: Path) -> dict:
+def import_playwright(cases_path: Path, mapping_path: Path, report_path: Path | None, root: Path,
+                      evidence_path: Path | None = None, review_path: Path | None = None,
+                      automation_root: Path | None = None) -> dict:
     mapping_path = safe_file(root, mapping_path)
-    report_path = safe_file(root, report_path)
     cases = {c["id"]: c for c in read(cases_path)["test_cases"]}
     mapping = read(mapping_path)
+    if isinstance(mapping, dict) and mapping.get("schema") == native_evidence.BINDING_SCHEMA:
+        if evidence_path is None:
+            raise ValueError("fte.binding.v2 requires --evidence from the FTE evidence reporter")
+        return native_evidence.import_v2(
+            cases, mapping_path, mapping, safe_file(root, evidence_path),
+            safe_file(root, review_path) if review_path else None,
+            safe_file(root, report_path) if report_path else None, root, automation_root,
+            case_digest, unique_point)
+    if report_path is None:
+        raise ValueError("Legacy bindings require the native JSON --report")
+    report_path = safe_file(root, report_path)
     report = read(report_path)
     if not isinstance(report.get("suites"), list) or not isinstance(report.get("stats"), dict):
         raise ValueError("Not a native Playwright JSON report")
@@ -146,7 +159,12 @@ def verify_for_publication(cases_path: Path, results: dict, root: Path) -> None:
     if receipt:
         if receipt.get("engine") != "playwright":
             raise ValueError("Unsupported native receipt engine")
-        regenerated = import_playwright(cases_path, Path(receipt["mapping"]), Path(receipt["report"]), root)
+        if receipt.get("schema") == native_evidence.BINDING_SCHEMA:
+            at = lambda key: (root / receipt[key]) if receipt.get(key) else None  # noqa: E731
+            regenerated = import_playwright(cases_path, at("mapping"), at("report"), root,
+                                            evidence_path=at("evidence"), review_path=at("review"))
+        else:
+            regenerated = import_playwright(cases_path, Path(receipt["mapping"]), Path(receipt["report"]), root)
         if regenerated["native_receipt"] != receipt:
             raise ValueError("Native evidence changed")
         native = {(r["test_case_id"], r["test_point_id"]): r for r in regenerated["results"]}
@@ -164,6 +182,13 @@ def verify_for_publication(cases_path: Path, results: dict, root: Path) -> None:
         if status not in {"PASS", "FAIL", "BLOCKED", "ERROR", "MANUAL_REQUIRED", "NOT_RUN", "SKIPPED", "INCONCLUSIVE", "ABORTED"}:
             raise ValueError("Expected exact canonical outcome")
         baseline = native.get(key)
+        if baseline and receipt and receipt.get("schema") == native_evidence.BINDING_SCHEMA:
+            if any(result.get(k) != baseline.get(k) for k in baseline if k != "artifacts"):
+                raise ValueError("Native result was changed")
+        if status in ("PASS", "FAIL") and baseline and baseline.get("verification", {}).get("level") == "ASSERTION_VERIFIED":
+            if not native_evidence.NORMATIVE_PUBLICATION_ENABLED:
+                raise ValueError("Assertion-verified PASS/FAIL is available locally; normative publication "
+                                 "is disabled in this candidate pending separate release approval")
         if status in ("PASS", "FAIL"):
             # No qualified assertion/diagnosis receipt yet. Never promote a native JSON pass.
             if not baseline or baseline["status"] != status:

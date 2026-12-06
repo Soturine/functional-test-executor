@@ -18,6 +18,7 @@ from ado import (
 )
 import fidelity
 import evidence
+import native_evidence
 import reporting
 
 VALID_STATUSES = {"PASS", "FAIL", "BLOCKED", "ERROR", "MANUAL_REQUIRED", "NOT_RUN", "SKIPPED", "INCONCLUSIVE", "ABORTED"}
@@ -169,9 +170,25 @@ def cmd_case_digests(args: argparse.Namespace) -> int:
 
 
 def cmd_import_playwright(args: argparse.Namespace) -> int:
-    document = evidence.import_playwright(args.cases, args.mapping, args.report, args.root)
+    document = evidence.import_playwright(args.cases, args.mapping, args.report, args.root,
+                                          evidence_path=args.evidence, review_path=args.review,
+                                          automation_root=args.automation_root)
     save_json(args.out, document)
-    print(f"Imported {len(document['results'])} execution(s) -> {args.out}")
+    counts: dict[str, int] = {}
+    for row in document["results"]:
+        counts[row["status"]] = counts.get(row["status"], 0) + 1
+    print(f"Imported {len(document['results'])} execution(s) -> {args.out}: "
+          + ", ".join(f"{k} {v}" for k, v in sorted(counts.items())))
+    return 0
+
+
+def cmd_review_template(args: argparse.Namespace) -> int:
+    cases = case_map(load_json(args.cases))
+    mapping = load_json(evidence.safe_file(args.root, args.mapping))
+    document = native_evidence.review_template(cases, mapping, evidence.safe_file(args.root, args.evidence),
+                                               evidence.case_digest)
+    save_json(args.out, document)
+    print(f"Review skeleton for {len(document['items'])} binding(s) -> {args.out}")
     return 0
 
 
@@ -593,10 +610,20 @@ def build_parser() -> argparse.ArgumentParser:
     imp = sub.add_parser("import-playwright", help="Import native Playwright JSON report with explicit case mapping")
     imp.add_argument("--cases", type=Path, required=True)
     imp.add_argument("--mapping", type=Path, required=True)
-    imp.add_argument("--report", type=Path, required=True)
+    imp.add_argument("--report", type=Path, help="Native Playwright JSON report (required for legacy bindings)")
+    imp.add_argument("--evidence", type=Path, help="FTE evidence reporter output (fte.binding.v2)")
+    imp.add_argument("--review", type=Path, help="Independent semantic review (fte.review.v1)")
+    imp.add_argument("--automation-root", type=Path, help="Playwright rootDir, to detect edits after the run")
     imp.add_argument("--root", type=Path, default=Path(".fte"))
     imp.add_argument("--out", type=Path, default=Path(".fte/results.json"))
     imp.set_defaults(func=cmd_import_playwright)
+    tmpl = sub.add_parser("review-template", help="Skeleton semantic review bound to exact digests")
+    tmpl.add_argument("--cases", type=Path, required=True)
+    tmpl.add_argument("--mapping", type=Path, required=True)
+    tmpl.add_argument("--evidence", type=Path, required=True)
+    tmpl.add_argument("--root", type=Path, default=Path(".fte"))
+    tmpl.add_argument("--out", type=Path, default=Path(".fte/review.json"))
+    tmpl.set_defaults(func=cmd_review_template)
     report = sub.add_parser("report", help="Render offline selected-scope execution report")
     report.add_argument("--cases", type=Path, default=Path(".fte/cases.json"))
     report.add_argument("--results", type=Path, default=Path(".fte/results.json"))

@@ -1,0 +1,317 @@
+"""Assertion-level verification (fte.binding.v2). Synthetic evidence in the reporter's real shape.
+
+These are runtime contract tests, not browser executions; real runs are in qualification/dogfood.
+"""
+from __future__ import annotations
+
+import copy
+import hashlib
+import json
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "scripts"))
+
+import evidence  # noqa: E402
+import native_evidence  # noqa: E402
+
+SPEC = "add.spec.js"
+SPEC_SHA = "a" * 64
+CASE = {"id": 7, "revision": 3, "steps": [
+    {"index": 1, "kind": "step", "action": "Sign in", "expected": "Catalog shown"},
+    {"index": 2, "kind": "step", "action": "Add book", "expected": "Book listed after reload"}],
+    "iterations": [], "point_assignments": [{"id": 11, "configuration_id": 1}, {"id": 12, "configuration_id": 2}]}
+
+
+def steps(*, a2_source="await expect(row, '[A2.1] listed').toHaveCount(1);", a2_error=None, a2_parent="s2",
+          skip2=False, empty2=False, swallowed=False, setup_error=False, cleanup_error=False):
+    seq = iter(range(1, 100))
+    ids = {}
+    out = []
+
+    def add(key, title, category, parent=None, error=None, source=None, annotations=None):
+        ids[key] = next(seq)
+        out.append({"seq": ids[key], "parent_seq": ids.get(parent), "title": title, "category": category,
+                    "file": SPEC, "line": 1, "duration_ms": 1, "annotations": annotations or [],
+                    "error": {"message": error} if error else None, "source": source})
+    add("before", "Before Hooks", "hook", error="fixture failed" if setup_error else None)
+    add("fx", 'Fixture "catalog"', "fixture", "before", error="ENOENT fixture" if setup_error else None)
+    if setup_error:
+        return out
+    add("s1", "1: Sign in", "test.step")
+    add("a1", "Click", "pw:api", "s1")
+    add("e1", "[A1.1] catalog shown", "expect", "s1", source="await expect(heading, '[A1.1] catalog shown').toBeVisible();")
+    add("s2", "2: Add book", "test.step", annotations=["skip"] if skip2 else [], error=a2_error)
+    if not empty2 and not skip2:
+        add("a2", "Fill", "pw:api", "s2", error="TimeoutError: page.click: Timeout 300ms exceeded." if swallowed else None)
+        add("e2", "[A2.1] listed", "expect", a2_parent if a2_parent != "top" else None, error=a2_error, source=a2_source)
+    add("after", "After Hooks", "hook", error="cleanup verification failed" if cleanup_error else None)
+    add("fx2", 'Fixture "catalog"', "fixture", "after", error="cleanup verification failed" if cleanup_error else None)
+    return out
+
+
+class AssertionEvidenceTests(unittest.TestCase):
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.temp.cleanup)
+        self.root = Path(self.temp.name)
+        self.case = copy.deepcopy(CASE)
+        self.attempts = [{"retry": 0, "status": "passed", "duration_ms": 5, "errors": [],
+                          "annotations": [{"type": "fte:build", "description": "build-1"}], "steps": steps()}]
+        self.signals = []
+        self.binding = {"test_case_id": 7, "test_point_id": 11, "iteration": None, "file": SPEC, "title": "TC-7",
+                        "project": "standard", "automation_sha256": SPEC_SHA,
+                        "steps": [{"index": 1, "native_step": "1: Sign in", "assertions": ["A1.1"]},
+                                  {"index": 2, "native_step": "2: Add book", "assertions": ["A2.1"]}]}
+        self.mapping_extra = {"configurations": {"1": "standard", "2": "compact"},
+                              "environment": {"base_url_origin": "http://127.0.0.1:4310", "build": "build-1"}}
+        self.review_item = {"verdict": "PASS", "diagnosis": None, "interception": "NONE",
+                            "steps": {"1": {"verdict": "FAITHFUL"}, "2": {"verdict": "FAITHFUL"}},
+                            "assertions": {"A1.1": {"verdict": "FAITHFUL"}, "A2.1": {"verdict": "FAITHFUL"}}}
+        self.independent = True
+        self.review = True
+
+    def write(self):
+        self.binding["case_digest"] = evidence.case_digest(self.case)
+        cases = self.root / "cases.json"
+        cases.write_text(json.dumps({"test_cases": [self.case]}), encoding="utf-8")
+        mapping = {"schema": "fte.binding.v2", "bindings": [self.binding], **self.mapping_extra}
+        (self.root / "mapping.json").write_text(json.dumps(mapping), encoding="utf-8")
+        doc = {"schema": "fte.native-evidence.v1", "reporter_version": "0.2.0-dev", "playwright_version": "1.64.0",
+               "run_nonce": "n", "started_at": "t", "projects": [{"name": "standard", "base_url_origin": "http://127.0.0.1:4310"},
+                                                                  {"name": "compact", "base_url_origin": "http://127.0.0.1:4310"}],
+               "sources": {SPEC: SPEC_SHA}, "source_signals": {SPEC: self.signals}, "global_errors": [],
+               "tests": [{"file": SPEC, "title": "TC-7", "project": "standard", "attempts": self.attempts}]}
+        ev = self.root / "evidence.json"
+        ev.write_text(json.dumps(doc), encoding="utf-8")
+        review_path = None
+        if self.review:
+            item = dict(self.review_item, test_case_id=7, test_point_id=self.binding["test_point_id"],
+                        iteration=self.binding.get("iteration"), case_digest=evidence.case_digest(self.case),
+                        automation_sha256=SPEC_SHA, evidence_sha256=hashlib.sha256(ev.read_bytes()).hexdigest())
+            review_path = self.root / "review.json"
+            review_path.write_text(json.dumps({"schema": "fte.review.v1", "reviewer": {
+                "kind": "agent", "identity": "reviewer", "independent_of_author": self.independent},
+                "items": [item]}), encoding="utf-8")
+        return cases, review_path
+
+    def run_import(self):
+        cases, review = self.write()
+        return evidence.import_playwright(cases, self.root / "mapping.json", None, self.root,
+                                          evidence_path=self.root / "evidence.json", review_path=review)
+
+    def status(self):
+        row = self.run_import()["results"][0]
+        return row["status"], row
+
+    def codes(self, row):
+        return {f["code"] for it in row["verification"]["iterations"] for f in it["flags"]} | \
+               set(row["verification"]["iterations"][0]["reasons"])
+
+    # --- PASS path and the publication block -------------------------------------------------
+    def test_complete_evidence_with_independent_review_is_verified_pass(self):
+        status, row = self.status()
+        self.assertEqual("PASS", status)
+        self.assertEqual("ASSERTION_VERIFIED", row["verification"]["level"])
+
+    def test_verified_pass_is_still_not_publishable(self):
+        document = self.run_import()
+        with self.assertRaisesRegex(ValueError, "normative publication is disabled"):
+            evidence.verify_for_publication(self.root / "cases.json", document, self.root)
+
+    def test_runner_pass_without_review_is_inconclusive(self):
+        self.review = False
+        status, row = self.status()
+        self.assertEqual("INCONCLUSIVE", status)
+        self.assertIn("REVIEW_MISSING", self.codes(row))
+
+    def test_non_independent_or_stale_review_cannot_verify(self):
+        self.independent = False
+        self.assertEqual("INCONCLUSIVE", self.status()[0])
+        self.independent = True
+        cases, review = self.write()
+        data = json.loads(review.read_text())
+        data["items"][0]["evidence_sha256"] = "0" * 64
+        review.write_text(json.dumps(data))
+        row = evidence.import_playwright(cases, self.root / "mapping.json", None, self.root,
+                                         evidence_path=self.root / "evidence.json", review_path=review)["results"][0]
+        self.assertEqual("INCONCLUSIVE", row["status"])
+
+    def test_review_rejecting_an_assertion_blocks_pass(self):
+        self.review_item["assertions"]["A2.1"] = {"verdict": "NOT_FAITHFUL", "rationale": "navigation only"}
+        self.assertEqual("INCONCLUSIVE", self.status()[0])
+
+    # --- objective false-positive controls ---------------------------------------------------
+    def test_objective_false_positive_controls_never_pass(self):
+        variants = {
+            "TAUTOLOGICAL_ASSERTION": dict(a2_source="expect(true, '[A2.1] listed').toBe(true);"),
+            "EMPTY_STEP": dict(empty2=True),
+            "STEP_SKIPPED": dict(skip2=True),
+            "SWALLOWED_ERROR": dict(swallowed=True),
+            "ASSERTION_OUTSIDE_STEP": dict(a2_parent="s1"),
+        }
+        for code, options in variants.items():
+            with self.subTest(code=code):
+                self.attempts[0]["steps"] = steps(**options)
+                status, row = self.status()
+                self.assertEqual("INCONCLUSIVE", status)
+                self.assertIn(code, self.codes(row))
+
+    def test_same_argument_tautology_is_detected(self):
+        self.assertTrue(native_evidence.is_literal_assertion("expect(count, '[A1]').toBe(1)") is False)
+        self.assertTrue(native_evidence.is_literal_assertion("expect(count).toBe(count)"))
+        self.assertTrue(native_evidence.is_literal_assertion("expect.soft('x').toBe('x')"))
+
+    def test_missing_assertion_for_expected_result(self):
+        self.binding["steps"][1]["assertions"] = []
+        self.review_item["assertions"].pop("A2.1")
+        status, row = self.status()
+        self.assertEqual("INCONCLUSIVE", status)
+        self.assertIn("ASSERTION_MISSING_FOR_EXPECTED_RESULT", self.codes(row))
+
+    def test_unreviewed_network_interception_blocks_pass(self):
+        self.signals = [{"kind": "NETWORK_INTERCEPTION", "line": 4}]
+        self.assertEqual("INCONCLUSIVE", self.status()[0])
+        self.review_item["interception"] = "ACCEPTED"
+        self.assertEqual("PASS", self.status()[0])
+
+    def test_wrong_build_or_target_blocks_pass(self):
+        self.mapping_extra["environment"]["build"] = "other-build"
+        self.assertEqual("INCONCLUSIVE", self.status()[0])
+        self.mapping_extra["environment"] = {"base_url_origin": "http://127.0.0.1:9999"}
+        status, row = self.status()
+        self.assertEqual("INCONCLUSIVE", status)
+        self.assertIn("WRONG_TARGET", self.codes(row))
+
+    def test_stale_automation_blocks_pass(self):
+        self.binding["automation_sha256"] = "b" * 64
+        status, row = self.status()
+        self.assertEqual("INCONCLUSIVE", status)
+        self.assertIn("STALE_AUTOMATION", self.codes(row))
+
+    def test_flaky_retry_success_is_not_pass(self):
+        failed = {"retry": 0, "status": "failed", "duration_ms": 5, "errors": ["x"], "annotations": [],
+                  "steps": steps(a2_error="expect failed")}
+        self.attempts.insert(0, failed)
+        self.attempts[1]["retry"] = 1
+        status, row = self.status()
+        self.assertEqual("INCONCLUSIVE", status)
+        self.assertEqual(["failed", "passed"], row["attempt_statuses"])
+        self.assertIn("FLAKY_RETRY_PASS", self.codes(row))
+
+    # --- FAIL, ERROR and BLOCKED --------------------------------------------------------------
+    def failing(self):
+        self.attempts[0].update(status="failed", steps=steps(a2_error="Error: expect(locator).toHaveCount(expected) failed\nExpected: 1\nReceived: 0"))
+
+    def test_faithful_assertion_failure_with_product_diagnosis_is_fail(self):
+        self.failing()
+        self.review_item.update(verdict="FAIL", diagnosis={"classification": "PRODUCT_DEFECT"})
+        status, row = self.status()
+        self.assertEqual("FAIL", status)
+        self.assertEqual(2, row["failed_step"])
+        self.assertEqual("Book listed after reload", row["expected"])
+        self.assertIn("Received: 0", row["actual"])
+
+    def test_assertion_failure_without_diagnosis_is_inconclusive(self):
+        self.failing()
+        self.review = False
+        self.assertEqual("INCONCLUSIVE", self.status()[0])
+
+    def test_harness_diagnosis_is_error_not_fail(self):
+        self.failing()
+        self.review_item.update(verdict="ERROR", diagnosis={"classification": "HARNESS_DEFECT"})
+        self.assertEqual("ERROR", self.status()[0])
+
+    def test_setup_failure_is_error_or_blocked_never_pass(self):
+        self.attempts[0].update(status="failed", steps=steps(setup_error=True))
+        self.review = False
+        status, row = self.status()
+        self.assertEqual("ERROR", status)
+        self.assertEqual("SETUP_FAILED", row["verification"]["iterations"][0]["earliest_failure"]["category"])
+        self.review = True
+        self.review_item.update(verdict="BLOCKED", diagnosis={"classification": "ENVIRONMENT"})
+        self.assertEqual("BLOCKED", self.status()[0])
+
+    def test_cleanup_failure_is_reported_as_error(self):
+        self.attempts[0].update(status="failed", steps=steps(cleanup_error=True))
+        status, row = self.status()
+        self.assertEqual("ERROR", status)
+        self.assertEqual("CLEANUP_FAILED", row["verification"]["iterations"][0]["earliest_failure"]["category"])
+        self.assertTrue(all(a["passed"] for s in row["steps"] for a in s["assertions"]))
+
+    def test_failure_classification_uses_native_facts(self):
+        by_seq = {}
+        attempt = {"status": "failed"}
+        cases = [({"category": "pw:api", "error": {"message": "page.goto: net::ERR_CONNECTION_REFUSED"}}, "NETWORK_ERROR"),
+                 ({"category": "pw:api", "error": {"message": "Target page, context or browser has been closed"}}, "BROWSER_CLOSED"),
+                 ({"category": "pw:api", "error": {"message": "Timeout 3000ms exceeded.\n- waiting for getByRole('button')"}}, "LOCATOR_TIMEOUT"),
+                 ({"category": "expect", "error": {"message": "Received: <element(s) not found>"}}, "ASSERTION_TARGET_NOT_FOUND"),
+                 ({"category": "expect", "error": {"message": "Expected: 1\nReceived: 0\n- waiting for getByRole('x')"}}, "ASSERTION_FAILED")]
+        for step, expected in cases:
+            self.assertEqual(expected, native_evidence.classify_failure(dict(step, seq=1, parent_seq=None), attempt, by_seq))
+        self.assertEqual("TEST_TIMEOUT", native_evidence.classify_failure(None, {"status": "timedOut"}, by_seq))
+
+    def test_interrupted_and_skipped(self):
+        self.attempts[0]["status"] = "interrupted"
+        self.assertEqual("ABORTED", self.status()[0])
+        self.attempts[0]["status"] = "skipped"
+        self.assertEqual("SKIPPED", self.status()[0])
+
+    # --- identity ----------------------------------------------------------------------------
+    def test_wrong_configuration_and_stale_case_are_rejected(self):
+        self.binding["test_point_id"] = 12  # compact point bound to the standard project
+        with self.assertRaisesRegex(ValueError, "not mapped to native project"):
+            self.run_import()
+        self.binding["test_point_id"] = 11
+        cases, review = self.write()
+        self.case["revision"] = 4
+        cases.write_text(json.dumps({"test_cases": [self.case]}), encoding="utf-8")
+        with self.assertRaisesRegex(ValueError, "stale case binding"):
+            evidence.import_playwright(cases, self.root / "mapping.json", None, self.root,
+                                       evidence_path=self.root / "evidence.json", review_path=review)
+
+    def test_native_json_report_must_agree_with_evidence(self):
+        cases, review = self.write()
+        report = self.root / "report.json"
+        report.write_text(json.dumps({"stats": {}, "suites": [{"specs": [{"file": SPEC, "title": "TC-7", "tests": [
+            {"projectName": "standard", "results": [{"status": "failed"}]}]}]}]}), encoding="utf-8")
+        with self.assertRaisesRegex(ValueError, "disagrees"):
+            evidence.import_playwright(cases, self.root / "mapping.json", report, self.root,
+                                       evidence_path=self.root / "evidence.json", review_path=review)
+
+    def test_tampered_result_and_evidence_are_rejected(self):
+        self.failing()
+        self.review = False
+        document = self.run_import()
+        evidence.verify_for_publication(self.root / "cases.json", document, self.root)
+        forged = copy.deepcopy(document)
+        forged["results"][0]["status"] = "FAIL"
+        with self.assertRaises(ValueError):
+            evidence.verify_for_publication(self.root / "cases.json", forged, self.root)
+        (self.root / "evidence.json").write_text((self.root / "evidence.json").read_text() + " ", encoding="utf-8")
+        with self.assertRaisesRegex(ValueError, "Native evidence changed"):
+            evidence.verify_for_publication(self.root / "cases.json", document, self.root)
+
+    def test_iterations_must_all_be_present(self):
+        self.case["iterations"] = [{"iteration": 1, "values": {"x": "1"}}, {"iteration": 2, "values": {"x": "2"}}]
+        self.binding["iteration"] = 1
+        status, row = self.status()
+        self.assertEqual("INCONCLUSIVE", status)
+        self.assertIn("INCOMPLETE_ITERATIONS:2", row["verification"]["aggregate_reasons"])
+        self.binding["iteration"] = None
+        with self.assertRaisesRegex(ValueError, "iteration"):
+            self.run_import()
+
+    def test_one_failing_iteration_fails_the_point(self):
+        rows = [{"iteration": 1, "status": "PASS"}, {"iteration": 2, "status": "FAIL"}]
+        case = {"iterations": [{"iteration": 1}, {"iteration": 2}]}
+        self.assertEqual(("FAIL", []), native_evidence.aggregate(case, rows))
+        self.assertEqual(("ERROR", []), native_evidence.aggregate(case, [{"iteration": 1, "status": "PASS"},
+                                                                         {"iteration": 2, "status": "ERROR"}]))
+
+
+if __name__ == "__main__":
+    unittest.main()
