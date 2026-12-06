@@ -18,6 +18,8 @@ from ado import (
 )
 import fidelity
 import evidence
+import journal
+import maintenance
 import native_evidence
 import publication
 import reporting
@@ -180,6 +182,48 @@ def cmd_import_playwright(args: argparse.Namespace) -> int:
         counts[row["status"]] = counts.get(row["status"], 0) + 1
     print(f"Imported {len(document['results'])} execution(s) -> {args.out}: "
           + ", ".join(f"{k} {v}" for k, v in sorted(counts.items())))
+    return 0
+
+
+def _selection(values: list[str]) -> list[tuple[int, int | None, int | None]]:
+    selection = []
+    for value in values:
+        parts = value.split(":")
+        if len(parts) not in (2, 3):
+            raise ValueError("Select instances as CASE:POINT[:ITERATION] (POINT may be 'local')")
+        point = None if parts[1] == "local" else int(parts[1])
+        selection.append((int(parts[0]), point, int(parts[2]) if len(parts) == 3 else None))
+    return selection
+
+
+def cmd_journal(args: argparse.Namespace) -> int:
+    if args.action == "init":
+        journal.init(args.journal, load_json(args.cases), _selection(args.select), evidence.case_digest)
+        print(f"Journal -> {args.journal}")
+        return 0
+    if args.action == "record":
+        data: dict[str, Any] = {}
+        for pair in args.data or []:
+            key, _, value = pair.partition("=")
+            data[key] = {"true": True, "false": False}.get(value, value)
+        entry = journal.record(args.journal, args.instance, args.event, root=args.root, **data)
+        print(json.dumps(entry, ensure_ascii=False))
+        return 0
+    cases = load_json(args.cases) if args.cases else None
+    state = journal.status(args.journal, cases, evidence.case_digest)
+    summary = {k: {"next_action": v["next_action"], "attempts": v["attempts"], "outcomes": v["outcomes"]}
+               for k, v in state["instances"].items()}
+    print(json.dumps({"selected": state["selected"], "pending": state["pending"], "instances": summary},
+                     ensure_ascii=False, indent=2))
+    return 0
+
+
+def cmd_plan_reexecution(args: argparse.Namespace) -> int:
+    document = maintenance.plan(load_json(args.before), load_json(args.after),
+                                load_json(args.results) if args.results else None)
+    save_json(args.out, document)
+    print(f"{len(document['execute'])} instance(s) to execute, {len(document['historical_results'])} "
+          f"historical result(s) not inherited -> {args.out}")
     return 0
 
 
@@ -561,6 +605,22 @@ def build_parser() -> argparse.ArgumentParser:
     tmpl.add_argument("--root", type=Path, default=Path(".fte"))
     tmpl.add_argument("--out", type=Path, default=Path(".fte/review.json"))
     tmpl.set_defaults(func=cmd_review_template)
+    jour = sub.add_parser("journal", help="Append-only execution journal for safe case-level restart")
+    jour.add_argument("action", choices=("init", "record", "status"))
+    jour.add_argument("--journal", type=Path, default=Path(".fte/journal.jsonl"))
+    jour.add_argument("--cases", type=Path)
+    jour.add_argument("--select", nargs="+", help="CASE:POINT[:ITERATION] instances (init)")
+    jour.add_argument("--instance", help="CASE:POINT:ITERATION key as printed by status (record)")
+    jour.add_argument("--event", choices=journal.EVENTS)
+    jour.add_argument("--data", nargs="*", help="key=value pairs, e.g. outcome=BLOCKED status=ok path=...")
+    jour.add_argument("--root", type=Path, default=Path(".fte"))
+    jour.set_defaults(func=cmd_journal)
+    reex = sub.add_parser("plan-reexecution", help="Impact of case maintenance between two snapshots")
+    reex.add_argument("--before", type=Path, required=True)
+    reex.add_argument("--after", type=Path, required=True)
+    reex.add_argument("--results", type=Path)
+    reex.add_argument("--out", type=Path, default=Path(".fte/reexecution-plan.json"))
+    reex.set_defaults(func=cmd_plan_reexecution)
     report = sub.add_parser("report", help="Render offline selected-scope execution report")
     report.add_argument("--cases", type=Path, default=Path(".fte/cases.json"))
     report.add_argument("--results", type=Path, default=Path(".fte/results.json"))
