@@ -1,31 +1,120 @@
-# Execution contract — development 0.2
+# Execution contract — 0.2.0 candidate
 
-Azure Test Case is the source of truth. `fetch` preserves raw fields, normalized actions and expected results, revision, suite memberships, point assignments and FTD metadata. Structured `FTD_METADATA_V1` is parsed as protocol data, not semantic authority; identity/tag conflicts and missing managed metadata are reported. The agent must inspect the case and all required data/variants. Shared Steps are unresolved in the runtime. No automatic semantic classification.
+The selected, approved Azure Test Case (or explicitly selected local case) is the execution authority.
+`fetch` preserves raw fields, normalized actions and expected results, revision, suite memberships, point
+assignments, Shared Steps, Shared Parameters and FTD metadata. Structured `FTD_METADATA_V1` is protocol data,
+not semantic authority. An unknown metadata version is reported as `FTD_METADATA_UNKNOWN_VERSION:Vn` and never
+becomes READY. Compatibility with FTD is pinned in [FTD compatibility](ftd-compatibility.md).
 
-## Native Playwright path
+## Instance identity
 
-Generate code with the installed Playwright Test runner after reading and interpreting the case. Use one unique native `test.step` per written step, with meaningful assertions. Review the code against the approved oracle. Run the real runner with JSON reporter and save output in the private evidence root (e.g. `.fte/native/report.json`). Do not handcraft a report. A native report is not cryptographically attested execution; an agent must not fabricate it.
+An execution instance is `(test_case_id, test_point_id, iteration)` at an exact case revision and
+`case_digest` (`scripts/evidence.py:case_digest`, printed by `fte.py case-digests`). The point fixes the
+configuration. A case in several suites is still one definition; nothing fans out implicitly. Two configurations
+may legitimately disagree. Parameter iterations are separate instances. A case aggregates to PASS only when every
+selected instance is PASS.
 
-Create an explicit mapping JSON:
+## Native Playwright path (binding `fte.binding.v2`)
+
+1. The agent reads the case and writes automation with **one `test.step` per written step**. Each step's title
+   starts with its step index (`"3: Submit the form"`). Each expected result is checked by an `expect` whose
+   custom message carries an assertion id: `expect(row, '[A3.1] new book listed').toBeVisible()`.
+2. Run the real runner with the FTE reporter beside the JSON reporter:
+   `npx playwright test ... --reporter=list,json,<fte>/scripts/playwright/fte-evidence-reporter.cjs`.
+   The reporter records attempts, the step tree (`hook`, `fixture`, `test.step`, `expect`, `pw:api`), errors,
+   `skip` annotations, expect source lines, bound source files with SHA-256, and the runner version.
+   Local paths are redacted. A handcrafted report is fabricated evidence.
+3. Write the mapping:
 
 ```json
-{"bindings":[{"test_case_id":123,"test_point_id":456,"case_digest":"<SHA256>","file":"tests/login.spec.ts","title":"TC-123","project":"chromium","step_titles":["1: Open login","2: Submit credentials"]}]}
+{"schema": "fte.binding.v2",
+ "configurations": {"1": "standard", "2": "compact"},
+ "environment": {"base_url_origin": "http://127.0.0.1:4310", "build": "shelfwise-1.4.0"},
+ "bindings": [{"test_case_id": 2001, "test_point_id": 6001, "iteration": null,
+               "case_digest": "<sha256>", "automation_sha256": "<sha256 of the spec file>",
+               "file": "tc2001.spec.js", "title": "TC-2001 ...", "project": "standard",
+               "steps": [{"index": 1, "native_step": "1: Sign in as LIB_ADA", "assertions": ["A1.1"]}]}]}
 ```
 
-The digest is `scripts/evidence.py:case_digest(case)`; run `python scripts/fte.py case-digests --cases .fte/cases.json`. File/title/project must match the native JSON report exactly. No matching by title alone; no fan-out to configurations. Current importer accepts a single binding per point, one successful attempt with ordered top-level step titles; even a successful run remains INCONCLUSIVE because native JSON does not establish assertion execution or oracle fidelity. Parameterized variants and native assertion-level proof need further implementation; do not publish a partial variant as a complete case.
+4. Ask an **independent** reviewer (not the author) to complete `fte.py review-template` as `fte.review.v1`.
+   For every step and every assertion the reviewer gives `FAITHFUL` / `NOT_FAITHFUL` / `UNCERTAIN` with a
+   rationale, sets `interception` to `NONE`/`ACCEPTED`/`REJECTED`, gives a verdict, and for a failure a
+   diagnosis: `PRODUCT_DEFECT`, `HARNESS_DEFECT`, `ENVIRONMENT`, `TEST_CASE_DEFECT` or `UNKNOWN`. Each item is
+   bound to `case_digest`, `automation_sha256` and `evidence_sha256`. Any change to the case, code or evidence
+   makes it stale.
+5. Import:
+   `fte.py import-playwright --cases C --mapping M --evidence E --review R --automation-root DIR --root .fte`.
 
-```sh
-python scripts/fte.py import-playwright --cases .fte/cases.json --mapping .fte/mapping.json --report .fte/native/report.json --root .fte
-python scripts/fte.py validate
-python scripts/fte.py publish --config fte.config.json --dry-run
-# only after reviewing exact destination and evidence:
-python scripts/fte.py publish --config fte.config.json --approve --approved-digest REVIEWED_SHA256
-```
+### Decision rules (runtime, objective)
+
+| Outcome | Requires |
+|---|---|
+| PASS (`ASSERTION_VERIFIED`) | One attempt passed with no retry. Every written step maps to exactly one executed, non-skipped, non-empty native step in order. Every expected result has executed, non-literal assertions inside its step. No swallowed error, setup/global error or unreviewed interception. The observed target and build match. The automation is unchanged since the run. The review is present, independent, bound to the exact digests, covers everything and says PASS. |
+| FAIL (`ASSERTION_VERIFIED`) | The earliest failure is a bound assertion inside its own step, with no blocking flag up to that step. The review is bound and independent, says FAIL and diagnoses `PRODUCT_DEFECT`. |
+| ERROR | Harness defect, cleanup failure (never BLOCKED) or unclassified runner error. |
+| BLOCKED | Reviewed `ENVIRONMENT` diagnosis of a dependency that prevented execution. |
+| INCONCLUSIVE | Anything else, including runner green without a covering review, flaky retry pass, stale or non-independent review, or reviewer disagreement. |
+| SKIPPED / ABORTED | Runner skipped or interrupted. |
+
+Flag codes (in `observed`): `EMPTY_STEP`, `STEP_SKIPPED`, `STEP_NOT_EXECUTED`, `STEP_ORDER_MISMATCH`,
+`STEP_DUPLICATED`, `UNMAPPED_ACTION`, `UNMAPPED_NATIVE_STEP`, `ASSERTION_MISSING_FOR_EXPECTED_RESULT`,
+`ASSERTION_NOT_EXECUTED`, `ASSERTION_OUTSIDE_STEP`, `UNBOUND_ASSERTION_ID`, `TAUTOLOGICAL_ASSERTION`,
+`LITERAL_ASSERTION_UNBOUND`, `SWALLOWED_ERROR`, `SETUP_FAILED`, `CLEANUP_FAILED`, `RUNNER_GLOBAL_ERROR`,
+`INTERCEPTION_UNREVIEWED`, `WRONG_TARGET`, `WRONG_BUILD`, `BUILD_NOT_OBSERVED`, `STALE_AUTOMATION`,
+`AUTOMATION_CHANGED_AFTER_RUN`, `SHARED_STEPS_UNRESOLVED`, `FLAKY_RETRY_PASS`, `REVIEW_MISSING`, `REVIEW_STALE`,
+`REVIEW_NOT_INDEPENDENT`, `REVIEW_STEP_NOT_FAITHFUL`, `REVIEW_ASSERTION_NOT_FAITHFUL`, `REVIEW_DIAGNOSIS_INVALID`.
+
+The runtime does not judge semantics. It checks only that a review exists, is bound and independent, and covers
+every step and assertion.
+
+### Legacy v1 bindings
+
+`{"step_titles": [...]}` mappings with `--report` still import. Runner success and runner failure both stay
+INCONCLUSIVE, as on develop.
 
 ## Results
 
-Results carry case ID, case revision, explicit test point, configuration, engine, status, steps, attempts, duration and artifacts. Statuses: PASS, FAIL, BLOCKED, ERROR, MANUAL_REQUIRED, NOT_RUN, SKIPPED, INCONCLUSIVE, ABORTED. FAIL means verified contradiction, not a runner failure. Legacy validate is a shape check; publication has stricter verification. Functional PASS and FAIL publication are deliberately disabled until assertion/diagnosis receipts are qualified. Do not bypass with fabricated data.
+Results carry case ID, revision, test point, configuration, iteration, engine, status, verification level,
+claimed status, steps, attempt statuses, flags, duration and artifacts. Statuses: PASS, FAIL, BLOCKED, ERROR,
+MANUAL_REQUIRED, NOT_RUN, SKIPPED, INCONCLUSIVE, ABORTED. FAIL means a verified contradiction of a written
+expected result, never just a runner failure.
 
-Publication requires an unchanged reviewed plan digest, a reserved local receipt, current remote revision, matching organization/project/plan, native receipt consistency for normative outcomes, reviewed attachment with sha256, and files confined to evidence root. An artifact is `{"path":"...","kind":"trace","reviewed_for_secrets":true,"sha256":"..."}`. Review is not automatic redaction. No screenshot mandatory for every PASS. Incomplete publication receipts are not resumable automatically yet: inspect/reconcile the existing run before another write. Never upload private information without consent.
+## Interruption and retries
 
-The legacy fidelity comparison is diagnostic only. Readiness reports are structural and require agent interpretation. Publication status mappings are provisional until live verification.
+`fte.py journal init|record|status` keeps an append-only, hash-chained journal (`fte.journal.v1`). Events:
+`attempt-start`, `setup-done`, `external-effect`, `evidence`, `native-complete`, `result-materialized`,
+`cleanup`, `attempt-end`. `status` derives a conservative next action per instance (`EXECUTE`,
+`SAFE_CASE_RESTART`, `REIMPORT_EVIDENCE`, `RECONCILE_BEFORE_RETRY`, `CLEANUP_FAILED_REVIEW_RESIDUAL_STATE`,
+`STALE_CASE_REVISION`). Restart is case-level only, and only when no external effect or fixture state may remain. A later success never replaces an earlier failed attempt.
+
+## Maintenance (`fte.reexecution-plan.v1`)
+
+`fte.py plan-reexecution --before OLD --after NEW --results R` compares snapshots by facet (actions, oracle,
+preconditions and data, parameters, shared steps, fixture and execution, readiness metadata, points). It decides
+per case: `UNCHANGED`, `REVISED_REEXECUTE`, `POINTS_CHANGED_EXECUTE_NEW`, `NEW_EXECUTE`, `REMOVED_KEEP_HISTORY`,
+or, when FTD metadata declares lineage, `CONSOLIDATED_DO_NOT_EXECUTE`, `RETIRED_ALIAS_DO_NOT_EXECUTE`,
+`HISTORICAL_ONLY_NOT_INHERITED` or `DUPLICATE_IDENTITY_REVIEW`.
+A result stays bound to the revision it executed. A corrected case never inherits an older PASS.
+
+## Publication (`fte.publication-receipt.v2`)
+
+Publication requires all of the following:
+
+- an unchanged reviewed plan digest (`--approve --approved-digest`);
+- the current remote revision;
+- the exact organization, project and plan;
+- reviewed attachments with SHA-256, confined to the evidence root;
+- a journal of every write.
+
+Recovery after a lost response or an interruption adopts what already exists, by read-back:
+
+- the run is found by the token `fte:<plan_sha[:16]>` in its name;
+- results are matched by Test Point;
+- an attachment is skipped when its `sha256:` comment is already present;
+- the run is completed only if it is not already completed.
+
+A conflicting remote result stops publication.
+
+**Functional PASS/FAIL publication stays disabled** (`NORMATIVE_PUBLICATION_ENABLED = False`) even for
+`ASSERTION_VERIFIED` results. Enabling it needs separate approval after live, authorized Azure qualification.
+All publication tests use a REST double. No live Azure write has been made.
