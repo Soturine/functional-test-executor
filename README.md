@@ -29,10 +29,36 @@ For real runner import see [execution contract](references/execution-contract.md
 
 ## Implemented versus planned
 
-Implemented candidate: Azure fetch/normalize, FTD metadata parsing, structural diagnostics, native Playwright JSON import with explicit mappings, point/revision checks, confined attachments, publication approval and receipt. Native runner success is not functional PASS. Local HTML/Markdown/JSON report available via the report command. Assertion-level proof, native failure diagnosis, manual/other engine verdicts, full per-step evidence, variants, recovery and independent agent qualification remain open. Historical CI is not evidence of this candidate's effectiveness.
+Implemented in this candidate:
+
+- Azure fetch and normalization, with Shared Steps, Shared Parameters and per-iteration identity.
+- Versioned FTD metadata.
+- Point and revision checks.
+- Assertion-level Playwright evidence: an FTE reporter plus an independent, digest-bound semantic review.
+- Earliest-failure diagnosis.
+- A resumable execution journal.
+- Re-execution planning after case maintenance.
+- Publication reconciliation by read-back.
+- Local reports that separate verified results from claimed ones, plus CTRF export.
+
+Native runner success alone is never functional PASS.
+
+Qualified locally:
+
+- Shelfwise dogfood: 36/36 instances matched frozen gold, 0 critical false PASS, 0 false FAIL. Every one of the 9 defective-automation controls ran green on the native runner and was kept off PASS.
+- Held-out Appointly app: 6/6 instances matched, run without runtime changes.
+
+Not qualified:
+
+- Live Azure. Functional PASS/FAIL publication stays blocked.
+- Mobile and physical devices.
+- Linux.
+- Fresh-host skill activation.
+
+See the [qualification ledger](docs/qualification-ledger.md).
 
 ## Documentation
 
-[Docs](docs/README.md) · [Agent/runtime boundaries](docs/agent-runtime-boundaries.md) · [Tools](references/tools.md) · [Roadmap](docs/roadmap.md) · [Qualification](benchmarks/protocol.md)
+[Docs](docs/README.md) · [Agent/runtime boundaries](docs/agent-runtime-boundaries.md) · [Contract](references/execution-contract.md) · [Tools](references/tools.md) · [Roadmap](docs/roadmap.md) · [Qualification ledger](docs/qualification-ledger.md) · [Release readiness](docs/release-readiness.md)
 
 FTE interoperates with [FTD](https://github.com/Soturine/functional-test-designer), [PBD](https://github.com/Soturine/product-backlog-designer), [Assertiva](https://github.com/Soturine/Assertiva), [QE Engineering](https://github.com/Soturine/qe-engineering-skill) and [Derivanta](https://github.com/Soturine/derivanta) via explicit artifacts, not mandatory dependencies. No private project information belongs in this repository.

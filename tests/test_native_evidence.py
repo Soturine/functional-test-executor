@@ -94,6 +94,20 @@ class NativeEvidenceTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 evidence.safe_file(self.root, file)
 
+    def test_traversal_and_symlink_escape_rejected(self):
+        with tempfile.TemporaryDirectory() as outside:
+            secret = Path(outside) / "secret.txt"
+            secret.write_text("synthetic")
+            with self.assertRaises(ValueError):
+                evidence.safe_file(self.root, self.root / ".." / Path(outside).name / "secret.txt")
+            link = self.root / "looks-local.txt"
+            try:
+                link.symlink_to(secret)
+            except (OSError, NotImplementedError):
+                self.skipTest("symlink creation not permitted on this host")
+            with self.assertRaises(ValueError):
+                evidence.safe_file(self.root, link)
+
     def test_attachment_requires_review_and_digest(self):
         result = self.import_report()
         path = self.root / "evidence.txt"

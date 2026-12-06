@@ -1,6 +1,6 @@
 # FTD interoperability and execution integrity roadmap
 
-Status: proposed engineering work for the current v0.1.0 executor; static review findings, not a completed dogfood. Keep Azure Test Case as execution authority and the four checkpoints FETCH, RUNNABLE, EXECUTION and PUBLISH. No proprietary data or external environment is needed.
+Status: originally proposed against v0.1.0 (main). Current per-item status and evidence are in [the reconciliation ledger](../docs/reconciliation.md#fte-i01i08-main-roadmap); the synthetic dogfood below was executed as `qualification/dogfood/`. Keep Azure Test Case as execution authority and the four checkpoints FETCH, RUNNABLE, EXECUTION and PUBLISH. No proprietary data or external environment is needed.
 
 ## Prioritized gaps
 

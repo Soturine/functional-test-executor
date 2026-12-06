@@ -1,5 +1,7 @@
 # Tool composition (research catalog, not a dispatch table)
 
+ADOPT/ADAPT/EXPERIMENT/REJECT decisions, licenses and what was actually exercised: [external research](../docs/external-research.md). Exercised in this candidate: Playwright Test 1.64.0 with the FTE evidence reporter (`scripts/playwright/fte-evidence-reporter.cjs`), and Assertiva 0.10.1 as an auditor of FTE's own tests.
+
 Use available host tools natively. No tool in this catalog is mandatory, automatically installed or presumed qualified. Inspect current official docs and local versions; record actual tool use. Prefer the existing project harness.
 
 | Tool | Potential use | Boundary |

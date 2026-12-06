@@ -9,3 +9,10 @@
 
 - [Qualification ledger and exit criteria](qualification-ledger.md)
 - [Report semantics](../references/reporting.md)
+- [Reconciliation and gap ledger](reconciliation.md)
+- [External research decisions](external-research.md)
+- [FTD compatibility matrix](../references/ftd-compatibility.md)
+- [Security notes](security.md)
+- [Release readiness](release-readiness.md)
+- [Resumable handoff](handoff.md)
+- [Dogfood harness](../qualification/dogfood/README.md)
