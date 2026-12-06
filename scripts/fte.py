@@ -251,12 +251,15 @@ def cmd_validate(args: argparse.Namespace) -> int:
     return 0
 
 
-# Structural diagnostics only. The host agent owns semantic routing.
-READINESS = ("NEEDS_AGENT_REVIEW", "BLOCKED_BY_TC_CONTRACT", "UNKNOWN")
+# Structural diagnostics only. The host agent owns semantic routing. No label here means READY:
+# the best structural outcome is NEEDS_AGENT_REVIEW, because only the agent can judge executability.
+READINESS = ("NEEDS_AGENT_REVIEW", "BLOCKED_BY_TC_CONTRACT", "UNKNOWN",
+             "NOT_RUNNABLE_PER_METADATA", "METADATA_REQUIRES_REVIEW")
 
 
 def diagnose_readiness(case: dict[str, Any]) -> dict[str, Any]:
     gaps = []
+    signals = []
     steps = case.get("steps") or []
     if not steps:
         gaps.append("NO_STEPS")
@@ -266,13 +269,30 @@ def diagnose_readiness(case: dict[str, Any]) -> dict[str, Any]:
             continue
         if not step.get("action"):
             gaps.append(f"STEP_{step['index']}_WITHOUT_ACTION")
+    gaps.extend(case.get("parameter_issues") or [])
+    if case.get("parameters") and not case.get("iterations") and not case.get("parameter_values"):
+        gaps.append("PARAMETERS_WITHOUT_VALUES")
     metadata = case.get("ftd_metadata") or {}
     issues = case.get("ftd_metadata_issues") or []
+    if case.get("iterations"):
+        signals.append(f"ITERATIONS:{len(case['iterations'])}")
+    for shared in case.get("shared_steps") or []:
+        signals.append(f"SHARED_STEPS_RESOLVED:{shared['id']}@{shared['revision']}")
+    if metadata.get("question_refs"):
+        signals.append("OPEN_QUESTION_REFS:" + ",".join(map(str, metadata["question_refs"])))
+    blockers = (metadata.get("automation") or {}).get("readiness_blockers") if isinstance(metadata.get("automation"), dict) else None
+    if blockers:
+        signals.append("READINESS_BLOCKERS:" + ",".join(map(str, blockers)))
     classification = "NEEDS_AGENT_REVIEW"
-    if any(g.startswith("SHARED_STEPS") for g in gaps):
+    if any(g.startswith(("SHARED_STEPS", "SHARED_PARAMETER")) for g in gaps):
         classification = "UNKNOWN"
     elif gaps:
         classification = "BLOCKED_BY_TC_CONTRACT"
+    elif issues:
+        # Missing, malformed, conflicting or unknown-version metadata never reads as READY.
+        classification = "METADATA_REQUIRES_REVIEW"
+    elif metadata and metadata.get("status") != "READY":
+        classification = "NOT_RUNNABLE_PER_METADATA"
     return {
         "test_case_id": case.get("id"),
         "ftd_key": (case.get("ftd") or {}).get("ftd_key"),
@@ -280,7 +300,7 @@ def diagnose_readiness(case: dict[str, Any]) -> dict[str, Any]:
         "classification": classification,
         "tc_contract_gaps": gaps,
         "automation_harness_gaps": [],
-        "signals": [],
+        "signals": signals,
         "metadata_issues": issues,
         "published_status": metadata.get("status"),
         "published_automation": metadata.get("automation"),

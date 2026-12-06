@@ -1,0 +1,237 @@
+{
+  "provenance": {
+    "producer": "functional-test-designer",
+    "version": "2.6.0",
+    "commit": "c8dfb7fd8104cf1c8477f7515adbd60d0ad004cd",
+    "function": "scripts/integrations/azure_devops.py:work_item_fields",
+    "note": "Synthetic payloads; regenerate with this script, never hand-edit."
+  },
+  "cases": [
+    {
+      "export_key": "canonical:TC-001",
+      "payload": {
+        "ftd_id": "TC-001",
+        "title": "Librarian adds a book and it persists in the catalog",
+        "status": "READY",
+        "source_kind": "CANONICAL",
+        "priority": "HIGH",
+        "automation": {
+          "suitability": "AUTOMATABLE",
+          "readiness": "READY",
+          "readiness_blockers": [],
+          "layer": "UI",
+          "tool_hint": "playwright"
+        },
+        "question_refs": [],
+        "trace_refs": {
+          "requirements": [
+            "REQ-CAT-01"
+          ],
+          "related_test_cases": []
+        },
+        "preconditions": [
+          "LIB_ADA is signed out.",
+          "Catalog fixture CATALOG_BASE is loaded."
+        ],
+        "test_data": [
+          {
+            "name": "LIB_ADA",
+            "description": "librarian account"
+          },
+          {
+            "name": "BOOK_NEW",
+            "description": "title 'Synthetic Tides', ISBN 9780000000017"
+          }
+        ],
+        "cleanup": [
+          "Reset the catalog fixture."
+        ],
+        "execution": {
+          "state_contract": "REQUIRES_FIXTURE_RESET",
+          "variants": [
+            {
+              "kind": "UI_LAYOUT",
+              "description": "standard and compact layouts"
+            }
+          ],
+          "request_contract": {}
+        },
+        "steps": [
+          {
+            "action": "Sign in as LIB_ADA.",
+            "expected_result": "The catalog page is shown for the librarian."
+          },
+          {
+            "action": "Add BOOK_NEW using the new book form.",
+            "expected_result": "A confirmation names 'Synthetic Tides'."
+          },
+          {
+            "action": "Reload the catalog page.",
+            "expected_result": "'Synthetic Tides' is listed with ISBN 9780000000017."
+          }
+        ],
+        "tags": [
+          "catalog"
+        ]
+      },
+      "fields": {
+        "System.Title": "TC-001 — Librarian adds a book and it persists in the catalog",
+        "Microsoft.VSTS.Common.Priority": 2,
+        "Microsoft.VSTS.TCM.Steps": "<steps id=\"0\" last=\"4\"><step id=\"2\" type=\"ValidateStep\"><parameterizedString isformatted=\"true\">Sign in as LIB_ADA.</parameterizedString><parameterizedString isformatted=\"true\">The catalog page is shown for the librarian.</parameterizedString><description/></step><step id=\"3\" type=\"ValidateStep\"><parameterizedString isformatted=\"true\">Add BOOK_NEW using the new book form.</parameterizedString><parameterizedString isformatted=\"true\">A confirmation names &#x27;Synthetic Tides&#x27;.</parameterizedString><description/></step><step id=\"4\" type=\"ValidateStep\"><parameterizedString isformatted=\"true\">Reload the catalog page.</parameterizedString><parameterizedString isformatted=\"true\">&#x27;Synthetic Tides&#x27; is listed with ISBN 9780000000017.</parameterizedString><description/></step></steps>",
+        "System.Description": "<h3>FTD execution status</h3><ul><li>Status: READY</li><li>Source: CANONICAL</li><li>Automation suitability: AUTOMATABLE</li><li>Automation readiness: READY</li><li>Automation layer: UI</li><li>Tool hint: playwright</li></ul><h3>Preconditions</h3><ul><li>LIB_ADA is signed out.</li><li>Catalog fixture CATALOG_BASE is loaded.</li></ul><h3>Test data</h3><ul><li>LIB_ADA: librarian account</li><li>BOOK_NEW: title &#x27;Synthetic Tides&#x27;, ISBN 9780000000017</li></ul><h3>Cleanup</h3><ul><li>Reset the catalog fixture.</li></ul><h3>State contract</h3><ul><li>REQUIRES_FIXTURE_RESET</li></ul><h3>Execution variants</h3><ul><li>UI_LAYOUT: standard and compact layouts</li></ul><h3>FTD metadata</h3><pre>FTD_METADATA_V1 {&quot;automation&quot;:{&quot;layer&quot;:&quot;UI&quot;,&quot;readiness&quot;:&quot;READY&quot;,&quot;readiness_blockers&quot;:[],&quot;suitability&quot;:&quot;AUTOMATABLE&quot;,&quot;tool_hint&quot;:&quot;playwright&quot;},&quot;export_key&quot;:&quot;canonical:TC-001&quot;,&quot;question_refs&quot;:[],&quot;related_test_cases&quot;:[],&quot;request_contract&quot;:{},&quot;requirement_refs&quot;:[&quot;REQ-CAT-01&quot;],&quot;schema&quot;:&quot;FTD_METADATA_V1&quot;,&quot;source_kind&quot;:&quot;CANONICAL&quot;,&quot;status&quot;:&quot;READY&quot;}</pre>",
+        "System.Tags": "ftd-managed; ftd-key:canonical:TC-001; FTD_STATUS:READY; FTD_READINESS:READY; FTD_SUITABILITY:AUTOMATABLE; FTD_LAYER:UI; FTD_TOOL:playwright; catalog"
+      }
+    },
+    {
+      "export_key": "canonical:TC-002",
+      "payload": {
+        "ftd_id": "TC-002",
+        "title": "Reservation policy for available books",
+        "status": "NEEDS_REVIEW",
+        "source_kind": "CANONICAL",
+        "priority": "MEDIUM",
+        "automation": {
+          "suitability": "AUTOMATABLE",
+          "readiness": "NOT_READY",
+          "readiness_blockers": [
+            "OPEN_QUESTION"
+          ],
+          "layer": "UI",
+          "tool_hint": "playwright"
+        },
+        "question_refs": [
+          "Q-007"
+        ],
+        "trace_refs": {
+          "requirements": [
+            "REQ-RES-02"
+          ],
+          "related_test_cases": []
+        },
+        "preconditions": [
+          "MEM_BEN is signed in."
+        ],
+        "test_data": [],
+        "cleanup": [],
+        "execution": {
+          "variants": []
+        },
+        "steps": [
+          {
+            "action": "Open an available book.",
+            "expected_result": "Policy pending question Q-007."
+          }
+        ],
+        "tags": []
+      },
+      "fields": {
+        "System.Title": "[REVIEW] TC-002 — Reservation policy for available books",
+        "Microsoft.VSTS.Common.Priority": 3,
+        "Microsoft.VSTS.TCM.Steps": "<steps id=\"0\" last=\"2\"><step id=\"2\" type=\"ValidateStep\"><parameterizedString isformatted=\"true\">Open an available book.</parameterizedString><parameterizedString isformatted=\"true\">Policy pending question Q-007.</parameterizedString><description/></step></steps>",
+        "System.Description": "<h3>FTD execution status</h3><ul><li>Status: NEEDS_REVIEW</li><li>Source: CANONICAL</li><li>Automation suitability: AUTOMATABLE</li><li>Automation readiness: NOT_READY</li><li>Automation layer: UI</li><li>Tool hint: playwright</li><li>Readiness blockers: OPEN_QUESTION</li><li>Questions: Q-007</li></ul><h3>Preconditions</h3><ul><li>MEM_BEN is signed in.</li></ul><h3>FTD metadata</h3><pre>FTD_METADATA_V1 {&quot;automation&quot;:{&quot;layer&quot;:&quot;UI&quot;,&quot;readiness&quot;:&quot;NOT_READY&quot;,&quot;readiness_blockers&quot;:[&quot;OPEN_QUESTION&quot;],&quot;suitability&quot;:&quot;AUTOMATABLE&quot;,&quot;tool_hint&quot;:&quot;playwright&quot;},&quot;export_key&quot;:&quot;canonical:TC-002&quot;,&quot;question_refs&quot;:[&quot;Q-007&quot;],&quot;related_test_cases&quot;:[],&quot;request_contract&quot;:null,&quot;requirement_refs&quot;:[&quot;REQ-RES-02&quot;],&quot;schema&quot;:&quot;FTD_METADATA_V1&quot;,&quot;source_kind&quot;:&quot;CANONICAL&quot;,&quot;status&quot;:&quot;NEEDS_REVIEW&quot;}</pre>",
+        "System.Tags": "ftd-managed; ftd-key:canonical:TC-002; FTD_STATUS:NEEDS_REVIEW; FTD_READINESS:NOT_READY; FTD_SUITABILITY:AUTOMATABLE; FTD_LAYER:UI; FTD_TOOL:playwright"
+      }
+    },
+    {
+      "export_key": "canonical:TC-003",
+      "payload": {
+        "ftd_id": "TC-003",
+        "title": "Handheld scanner checks out a book",
+        "status": "BLOCKED_BY_RESOURCE",
+        "source_kind": "CANONICAL",
+        "priority": "LOW",
+        "automation": {
+          "suitability": "MANUAL_ONLY",
+          "readiness": "BLOCKED",
+          "readiness_blockers": [
+            "PHYSICAL_SCANNER"
+          ],
+          "layer": "DEVICE",
+          "tool_hint": null
+        },
+        "question_refs": [],
+        "trace_refs": {
+          "requirements": [
+            "REQ-LOAN-05"
+          ],
+          "related_test_cases": []
+        },
+        "preconditions": [
+          "Handheld scanner SCANNER_A is paired."
+        ],
+        "test_data": [],
+        "cleanup": [],
+        "execution": {
+          "required_resources": [
+            "SCANNER_A"
+          ],
+          "variants": [
+            {
+              "kind": "PHYSICAL_DEVICE",
+              "description": "scan the barcode with SCANNER_A"
+            }
+          ]
+        },
+        "steps": [
+          {
+            "action": "Scan the barcode of BOOK_A with SCANNER_A.",
+            "expected_result": "BOOK_A shows ON_LOAN."
+          }
+        ],
+        "tags": []
+      },
+      "fields": {
+        "System.Title": "[BLOCKED] TC-003 — Handheld scanner checks out a book",
+        "Microsoft.VSTS.Common.Priority": 4,
+        "Microsoft.VSTS.TCM.Steps": "<steps id=\"0\" last=\"2\"><step id=\"2\" type=\"ValidateStep\"><parameterizedString isformatted=\"true\">Scan the barcode of BOOK_A with SCANNER_A.</parameterizedString><parameterizedString isformatted=\"true\">BOOK_A shows ON_LOAN.</parameterizedString><description/></step></steps>",
+        "System.Description": "<h3>FTD execution status</h3><ul><li>Status: BLOCKED_BY_RESOURCE</li><li>Source: CANONICAL</li><li>Automation suitability: MANUAL_ONLY</li><li>Automation readiness: BLOCKED</li><li>Automation layer: DEVICE</li><li>Readiness blockers: PHYSICAL_SCANNER</li></ul><h3>Preconditions</h3><ul><li>Handheld scanner SCANNER_A is paired.</li></ul><h3>Execution variants</h3><ul><li>PHYSICAL_DEVICE: scan the barcode with SCANNER_A</li></ul><h3>Required resources</h3><ul><li>SCANNER_A</li></ul><h3>FTD metadata</h3><pre>FTD_METADATA_V1 {&quot;automation&quot;:{&quot;layer&quot;:&quot;DEVICE&quot;,&quot;readiness&quot;:&quot;BLOCKED&quot;,&quot;readiness_blockers&quot;:[&quot;PHYSICAL_SCANNER&quot;],&quot;suitability&quot;:&quot;MANUAL_ONLY&quot;,&quot;tool_hint&quot;:null},&quot;export_key&quot;:&quot;canonical:TC-003&quot;,&quot;question_refs&quot;:[],&quot;related_test_cases&quot;:[],&quot;request_contract&quot;:null,&quot;requirement_refs&quot;:[&quot;REQ-LOAN-05&quot;],&quot;schema&quot;:&quot;FTD_METADATA_V1&quot;,&quot;source_kind&quot;:&quot;CANONICAL&quot;,&quot;status&quot;:&quot;BLOCKED_BY_RESOURCE&quot;}</pre>",
+        "System.Tags": "ftd-managed; ftd-key:canonical:TC-003; FTD_STATUS:BLOCKED_BY_RESOURCE; FTD_READINESS:BLOCKED; FTD_SUITABILITY:MANUAL_ONLY; FTD_LAYER:DEVICE"
+      }
+    },
+    {
+      "export_key": "chaos:run-7:CH-001",
+      "payload": {
+        "ftd_id": "CH-001",
+        "title": "Exploratory concurrent loan attempt",
+        "status": "EXPLORATORY",
+        "source_kind": "CHAOS",
+        "priority": "LOW",
+        "automation": {
+          "suitability": "EXPLORATORY",
+          "readiness": "NOT_READY",
+          "readiness_blockers": [],
+          "layer": "API",
+          "tool_hint": null
+        },
+        "question_refs": [],
+        "trace_refs": {},
+        "preconditions": [],
+        "test_data": [],
+        "cleanup": [],
+        "execution": {
+          "request_contract": {
+            "method": "POST",
+            "endpoint": "/api/loans",
+            "body": {
+              "isbn": "9780000000024"
+            }
+          }
+        },
+        "steps": [
+          {
+            "action": "Send two loan requests concurrently.",
+            "expected_result": "Observe behavior."
+          }
+        ],
+        "tags": []
+      },
+      "fields": {
+        "System.Title": "[EXPLORATORY] CH-001 — Exploratory concurrent loan attempt",
+        "Microsoft.VSTS.Common.Priority": 4,
+        "Microsoft.VSTS.TCM.Steps": "<steps id=\"0\" last=\"2\"><step id=\"2\" type=\"ValidateStep\"><parameterizedString isformatted=\"true\">Send two loan requests concurrently.</parameterizedString><parameterizedString isformatted=\"true\">Observe behavior.</parameterizedString><description/></step></steps>",
+        "System.Description": "<h3>FTD execution status</h3><ul><li>Status: EXPLORATORY</li><li>Source: CHAOS</li><li>Automation suitability: EXPLORATORY</li><li>Automation readiness: NOT_READY</li><li>Automation layer: API</li></ul><h3>Request contract</h3><ul><li>method: POST</li><li>endpoint: /api/loans</li><li>body: {&quot;isbn&quot;: &quot;9780000000024&quot;}</li></ul><h3>FTD metadata</h3><pre>FTD_METADATA_V1 {&quot;automation&quot;:{&quot;layer&quot;:&quot;API&quot;,&quot;readiness&quot;:&quot;NOT_READY&quot;,&quot;readiness_blockers&quot;:[],&quot;suitability&quot;:&quot;EXPLORATORY&quot;,&quot;tool_hint&quot;:null},&quot;export_key&quot;:&quot;chaos:run-7:CH-001&quot;,&quot;question_refs&quot;:[],&quot;related_test_cases&quot;:[],&quot;request_contract&quot;:{&quot;body&quot;:{&quot;isbn&quot;:&quot;9780000000024&quot;},&quot;endpoint&quot;:&quot;/api/loans&quot;,&quot;method&quot;:&quot;POST&quot;},&quot;requirement_refs&quot;:[],&quot;schema&quot;:&quot;FTD_METADATA_V1&quot;,&quot;source_kind&quot;:&quot;CHAOS&quot;,&quot;status&quot;:&quot;EXPLORATORY&quot;}</pre>",
+        "System.Tags": "ftd-managed; ftd-key:chaos:run-7:CH-001; FTD_STATUS:EXPLORATORY; FTD_READINESS:NOT_READY; FTD_SUITABILITY:EXPLORATORY; FTD_LAYER:API"
+      }
+    }
+  ]
+}

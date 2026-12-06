@@ -29,6 +29,12 @@ TEST_CASE_FIELDS = [
     "System.Rev",
 ]
 
+SHARED_STEP_FIELDS = ["System.Title", "System.Rev", "Microsoft.VSTS.TCM.Steps"]
+SHARED_PARAMETER_FIELDS = ["System.Title", "System.Rev", "Microsoft.VSTS.TCM.Parameters"]
+# FTD producer statuses (v2.6). Anything else is reported, never treated as READY.
+FTD_KNOWN_STATUS = ("READY", "NEEDS_REVIEW", "EXPLORATORY")
+FTD_SUPPORTED_METADATA = ("FTD_METADATA_V1",)
+
 STATUS_TO_AZURE = {
     "PASS": "Passed",
     "FAIL": "Failed",
@@ -286,6 +292,21 @@ class AzureReadClient:
             },
         )
 
+    def get_work_items(self, ids: list[int], fields: list[str]) -> dict[str, dict[str, Any]]:
+        """GET exact Work Items (Shared Steps / Shared Parameters) by id, 200 per request."""
+        items: dict[str, dict[str, Any]] = {}
+        unique = sorted(set(ids))
+        for start in range(0, len(unique), 200):
+            chunk = unique[start:start + 200]
+            payload, _ = self._get("wit/workitems", {
+                "ids": ",".join(str(i) for i in chunk), "fields": ",".join(fields),
+                "errorPolicy": "omit", "api-version": API_VERSION})
+            for item in (payload or {}).get("value") or []:
+                if isinstance(item, dict) and item.get("id") is not None:
+                    items[str(item["id"])] = {"id": item["id"], "rev": item.get("rev"),
+                                              "fields": item.get("fields") or {}}
+        return items
+
     def read_plan(self, plan_id: int, suite_id: int | None = None) -> dict[str, Any]:
         """Raw GET responses for a whole plan, or for one explicit suite."""
         plan = self.get_plan(plan_id)
@@ -296,7 +317,7 @@ class AzureReadClient:
                 raise AzureDevOpsError(
                     f"Suite {suite_id} was not found in Test Plan {plan_id}"
                 )
-        return {
+        raw = {
             "project": self.project,
             "organization_url": self.organization_url,
             "plan": plan,
@@ -307,6 +328,11 @@ class AzureReadClient:
                 for s in suites
             },
         }
+        shared_steps, shared_parameters = referenced_work_items(raw)
+        raw["shared_steps"] = self.get_work_items(shared_steps, SHARED_STEP_FIELDS) if shared_steps else {}
+        raw["shared_parameters"] = (self.get_work_items(shared_parameters, SHARED_PARAMETER_FIELDS)
+                                    if shared_parameters else {})
+        return raw
 
     def fetch_cases(self, plan_id: int, suite_id: int | None = None) -> dict[str, Any]:
         return build_cases_document(self.read_plan(plan_id, suite_id))
@@ -395,11 +421,12 @@ def build_cases_document(raw_plan: dict[str, Any]) -> dict[str, Any]:
     suites = raw_plan.get("suites") or []
     cases: dict[int, dict[str, Any]] = {}
 
+    shared = {"steps": raw_plan.get("shared_steps"), "parameters": raw_plan.get("shared_parameters")}
     for suite in suites:
         suite_id = _as_int(suite.get("id"))
         entries = (raw_plan.get("suite_test_cases") or {}).get(str(suite_id), [])
         for entry in entries:
-            case = normalize_case(entry, plan_id=plan_id, suite=suite)
+            case = normalize_case(entry, plan_id=plan_id, suite=suite, shared=shared)
             existing = cases.get(case["id"])
             if existing is None:
                 cases[case["id"]] = case
@@ -431,8 +458,112 @@ def build_cases_document(raw_plan: dict[str, Any]) -> dict[str, Any]:
     }
 
 
+def referenced_work_items(raw_plan: dict[str, Any]) -> tuple[list[int], list[int]]:
+    """Shared Step and Shared Parameter Work Item ids referenced by the fetched cases."""
+    steps: set[int] = set()
+    parameters: set[int] = set()
+    for entries in (raw_plan.get("suite_test_cases") or {}).values():
+        for entry in entries or []:
+            fields = normalize_work_item_fields((entry.get("workItem") or {}).get("workItemFields"))
+            for step in parse_steps(fields.get("Microsoft.VSTS.TCM.Steps")):
+                if step.get("kind") == "shared_steps" and step.get("shared_steps_id"):
+                    steps.add(step["shared_steps_id"])
+            mapping = parse_shared_parameter_mapping(fields.get("Microsoft.VSTS.TCM.LocalDataSource"))
+            parameters.update(mapping.get("dataset_ids") or [])
+    return sorted(steps), sorted(parameters)
+
+
+def resolve_shared_steps(steps: list[dict[str, Any]], shared: dict[str, Any] | None
+                         ) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
+    """Expand fetched Shared Steps in place, keeping their Work Item id and revision.
+
+    An unfetched reference stays an explicit unresolved placeholder; no text is guessed.
+    """
+    resolved: list[dict[str, Any]] = []
+    used: list[dict[str, Any]] = []
+    for step in steps:
+        item = (shared or {}).get(str(step.get("shared_steps_id"))) if step.get("kind") == "shared_steps" else None
+        if not item:
+            resolved.append(dict(step, index=len(resolved) + 1))
+            continue
+        fields = item.get("fields") or {}
+        revision = _as_int(fields.get("System.Rev") or item.get("rev"))
+        used.append({"id": step["shared_steps_id"], "revision": revision,
+                     "title": clean_text(fields.get("System.Title")), "reference_step_id": step.get("step_id")})
+        inner = parse_steps(fields.get("Microsoft.VSTS.TCM.Steps"))
+        if not inner or any(s.get("kind") != "step" for s in inner):
+            resolved.append(dict(step, index=len(resolved) + 1, unresolved_reason="EMPTY_OR_NESTED_SHARED_STEPS"))
+            continue
+        for position, child in enumerate(inner, 1):
+            resolved.append({"index": len(resolved) + 1, "step_id": child.get("step_id"), "kind": "step",
+                             "action": child["action"], "expected": child["expected"],
+                             "shared_steps_id": step["shared_steps_id"], "shared_steps_revision": revision,
+                             "shared_step_reference_id": step.get("step_id"), "shared_step_position": position})
+    return resolved, used
+
+
+def parse_shared_parameter_mapping(value: Any) -> dict[str, Any]:
+    """LocalDataSource holds JSON instead of XML when a case uses Shared Parameters."""
+    text = str(value or "").strip()
+    if not text.startswith("{"):
+        return {}
+    try:
+        data = json.loads(text)
+    except ValueError:
+        return {"invalid": True}
+    if not isinstance(data, dict):
+        return {"invalid": True}
+    rows = [{"local": m.get("localParamName"), "shared": m.get("sharedParameterName"),
+             "dataset_id": _as_int(m.get("sharedParameterDataSetId"))}
+            for m in data.get("parameterMap") or [] if isinstance(m, dict)]
+    ids = [i for i in (_as_int(x) for x in data.get("sharedParameterDataSetIds") or []) if i is not None]
+    return {"parameter_map": rows, "dataset_ids": sorted(set(ids) | {r["dataset_id"] for r in rows if r["dataset_id"]}),
+            "row_mapping_type": data.get("rowMappingType")}
+
+
+def parse_shared_parameter_set(value: Any) -> list[dict[str, str]]:
+    """Rows of <parameterSet><paramData><dataRow><kvp key value/></dataRow></paramData>."""
+    if not value:
+        return []
+    try:
+        root = ET.fromstring(str(value).strip())
+    except ET.ParseError:
+        return []
+    return [{kvp.get("key", ""): kvp.get("value", "") for kvp in row.iter("kvp")} for row in root.iter("dataRow")]
+
+
+def case_iterations(fields: dict[str, Any], shared: dict[str, Any] | None) -> tuple[list[dict[str, Any]], list[str]]:
+    """Explicit parameter iterations (1-based, Azure iteration order) and resolution issues."""
+    source = fields.get("Microsoft.VSTS.TCM.LocalDataSource")
+    mapping = parse_shared_parameter_mapping(source)
+    if mapping.get("invalid"):
+        return [], ["SHARED_PARAMETER_MAPPING_INVALID"]
+    if not mapping:
+        rows = parse_local_data_source(source)
+        return [{"iteration": n, "values": row, "source": "local"} for n, row in enumerate(rows, 1)], []
+    issues: list[str] = []
+    datasets = []
+    for dataset_id in mapping["dataset_ids"]:
+        item = (shared or {}).get(str(dataset_id))
+        if not item:
+            issues.append(f"SHARED_PARAMETERS_NOT_RESOLVED:{dataset_id}")
+            continue
+        item_fields = item.get("fields") or {}
+        datasets.append((dataset_id, _as_int(item_fields.get("System.Rev") or item.get("rev")),
+                         parse_shared_parameter_set(item_fields.get("Microsoft.VSTS.TCM.Parameters"))))
+    if issues:
+        return [], issues
+    if len(datasets) != 1:
+        return [], ["SHARED_PARAMETERS_MULTIPLE_DATASETS_UNSUPPORTED"]
+    dataset_id, revision, rows = datasets[0]
+    names = {m["shared"]: m["local"] for m in mapping["parameter_map"] if m.get("shared") and m.get("local")}
+    return [{"iteration": n, "values": {names.get(k, k): v for k, v in row.items()},
+             "source": f"shared:{dataset_id}@{revision}"} for n, row in enumerate(rows, 1)], []
+
+
 def normalize_case(
-    raw: dict[str, Any], *, plan_id: int | None, suite: dict[str, Any]
+    raw: dict[str, Any], *, plan_id: int | None, suite: dict[str, Any],
+    shared: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
     """One suite entry -> {normalized fields..., "raw": Azure field values}.
 
@@ -472,6 +603,9 @@ def normalize_case(
     sections = parse_description_sections(fields.get("System.Description"))
     identity = parse_ftd_identity(tags)
     metadata, metadata_issues = parse_ftd_metadata(fields.get("System.Description"), tags, identity)
+    steps, shared_steps = resolve_shared_steps(
+        parse_steps(fields.get("Microsoft.VSTS.TCM.Steps")), (shared or {}).get("steps"))
+    iterations, parameter_issues = case_iterations(fields, (shared or {}).get("parameters"))
 
     return {
         "id": case_id,
@@ -501,7 +635,10 @@ def normalize_case(
         "parameter_values": parse_local_data_source(
             fields.get("Microsoft.VSTS.TCM.LocalDataSource")
         ),
-        "steps": parse_steps(fields.get("Microsoft.VSTS.TCM.Steps")),
+        "iterations": iterations,
+        "parameter_issues": parameter_issues,
+        "steps": steps,
+        "shared_steps": shared_steps,
         "suites": [
             {
                 "suite_id": suite_id,
@@ -522,8 +659,13 @@ def normalize_case(
 def parse_ftd_metadata(description: Any, tags: list[str], identity: dict[str, Any]) -> tuple[dict[str, Any] | None, list[str]]:
     """Parse the producer's versioned wire format, never infer semantics."""
     html = str(description or "")
-    blocks = re.findall(r"<pre\b[^>]*>\s*FTD_METADATA_V1\s+(.*?)</pre\s*>", html, re.I | re.S)
+    found = re.findall(r"<pre\b[^>]*>\s*(FTD_METADATA_V\d+)\b\s*(.*?)</pre\s*>", html, re.I | re.S)
+    blocks = [body for version, body in found if version.upper() == "FTD_METADATA_V1"]
+    others = sorted({version.upper() for version, _ in found if version.upper() not in FTD_SUPPORTED_METADATA})
     if not blocks:
+        if others:
+            # A newer producer contract is not silently downgraded or treated as READY.
+            return None, [f"FTD_METADATA_UNKNOWN_VERSION:{v}" for v in others]
         return None, ["FTD_METADATA_MISSING"] if identity.get("managed") else []
     if len(blocks) != 1:
         return None, ["FTD_METADATA_AMBIGUOUS"]
@@ -533,7 +675,13 @@ def parse_ftd_metadata(description: Any, tags: list[str], identity: dict[str, An
         return None, ["FTD_METADATA_INVALID_JSON"]
     if not isinstance(data, dict) or data.get("schema") != "FTD_METADATA_V1":
         return None, ["FTD_METADATA_INVALID_SCHEMA"]
-    issues = []
+    issues = [f"FTD_METADATA_UNKNOWN_VERSION_IGNORED:{v}" for v in others]
+    status = data.get("status")
+    if not isinstance(status, str) or not (status in FTD_KNOWN_STATUS or status.startswith("BLOCKED")):
+        issues.append("FTD_METADATA_UNKNOWN_STATUS")
+    for key in ("question_refs", "requirement_refs", "related_test_cases"):
+        if key in data and not isinstance(data[key], list):
+            issues.append(f"FTD_METADATA_INVALID_FIELD:{key}")
     if not identity.get("ftd_key") or data.get("export_key") != identity["ftd_key"]:
         issues.append("FTD_METADATA_IDENTITY_CONFLICT")
     if identity.get("source_kind") and data.get("source_kind") != identity["source_kind"]:
