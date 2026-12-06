@@ -80,16 +80,20 @@ def build_report(cases_doc, results_doc, verified=None):
 
 
 def ctrf(doc):
-    """CTRF-shaped export. Statuses without a CTRF equivalent are 'other' with the FTE status kept."""
+    """CTRF 0.3.0 export. Statuses without a CTRF equivalent are 'other'; rawStatus and extra keep the FTE status."""
     tests = []
     for row in doc["instances"]:
         status = CTRF_STATUS.get(row["status"], "other")
-        tests.append({"name": f"TC {row['case_id']} / point {row['point_id']} / {row['configuration'] or 'local'}",
-                      "status": status, "duration": int(row["duration_ms"] or 0),
-                      "extra": {"fte_status": row["status"], "claimed_status": row["claimed_status"],
-                                "verification_level": row["verification_level"], "revision": row["revision"]}})
+        test = {"name": f"TC {row['case_id']} / point {row['point_id']} / {row['configuration'] or 'local'}",
+                "status": status, "duration": int(row["duration_ms"] or 0),
+                "extra": {"fte_status": row["status"], "claimed_status": row["claimed_status"],
+                          "verification_level": row["verification_level"], "revision": row["revision"]}}
+        if row["status"] not in ("PASS", "FAIL", "SKIPPED"):
+            test["rawStatus"] = row["status"]
+        tests.append(test)
     summary = Counter(t["status"] for t in tests)
-    return {"results": {"tool": {"name": "functional-test-executor", "version": "0.2.0-dev"},
+    return {"reportFormat": "CTRF", "specVersion": "0.3.0",
+            "results": {"tool": {"name": "functional-test-executor", "version": "0.2.0-dev"},
                         "summary": {"tests": len(tests), **{k: summary.get(k, 0) for k in
                                                             ("passed", "failed", "skipped", "pending", "other")},
                                     "start": 0, "stop": 0},

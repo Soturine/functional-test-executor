@@ -33,8 +33,14 @@ class ReportingTests(unittest.TestCase):
         self.assertEqual(("INCONCLUSIVE", "FAIL"), (by_point[11]["status"], by_point[11]["claimed_status"]))
         self.assertEqual((1, 1, 3, 1), (doc["verified_instances"], doc["unverified_claims"],
                                         doc["attempted_instances"], doc["retried_instances"]))
-        exported = {t["extra"]["fte_status"]: t["status"] for t in reporting.ctrf(doc)["results"]["tests"]}
+        exported_doc = reporting.ctrf(doc)
+        self.assertEqual(("CTRF", "0.3.0"), (exported_doc["reportFormat"], exported_doc["specVersion"]))
+        tests = exported_doc["results"]["tests"]
+        exported = {t["extra"]["fte_status"]: t["status"] for t in tests}
         self.assertEqual({"PASS": "passed", "INCONCLUSIVE": "other", "BLOCKED": "other"}, exported)
+        self.assertEqual({"INCONCLUSIVE", "BLOCKED"}, {t["rawStatus"] for t in tests if "rawStatus" in t})
+        allowed = {"passed", "failed", "skipped", "pending", "other"}
+        self.assertTrue(all(t["status"] in allowed for t in tests))
 
     def test_local_case_without_point(self):
         doc = reporting.build_report({"test_cases": [{"id": 1}]}, {"results": []})
