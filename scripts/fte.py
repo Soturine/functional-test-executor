@@ -19,6 +19,7 @@ from ado import (
 import fidelity
 import evidence
 import native_evidence
+import publication
 import reporting
 
 VALID_STATUSES = {"PASS", "FAIL", "BLOCKED", "ERROR", "MANUAL_REQUIRED", "NOT_RUN", "SKIPPED", "INCONCLUSIVE", "ABORTED"}
@@ -427,76 +428,12 @@ def cmd_publish(args: argparse.Namespace) -> int:
             raise ValueError(f"TC {case['id']}: stale or missing revision; fetch again")
         if evidence.case_digest(current) != evidence.case_digest(case):
             raise ValueError(f"TC {case['id']}: remote case changed; fetch again")
-    # Reserve before the first mutation; an ambiguous network failure requires reconciliation.
-    args.summary_out.parent.mkdir(parents=True, exist_ok=True)
-    receipt = {"run_id": None, "plan_sha256": plan_hash, "completed": False, "confirmed_points": []}
+    # Durable journal + read-back reconciliation: a retry adopts existing remote state, never duplicates.
     try:
-        with args.summary_out.open("x", encoding="utf-8") as lock:
-            json.dump(receipt, lock)
-    except FileExistsError:
-        raise ValueError("Publication receipt exists; reconcile or select a new receipt for a distinct run")
-    run_id = client.create_run(plan_id, title)
-    receipt["run_id"] = run_id
-    save_json(args.summary_out, receipt)
-    published = 0
-    attachments = 0
-
-    for enriched, rows in prepared:
-        azure_rows = client.add_results(
-            run_id, [body for _, body in rows]
-        )
-
-        by_point: dict[int, int] = {}
-        for index, item in enumerate(azure_rows):
-            try:
-                result_id = int(item.get("id"))
-            except (TypeError, ValueError):
-                continue
-
-            raw_point_id = (item.get("testPoint") or {}).get("id")
-            try:
-                point_id = int(raw_point_id)
-            except (TypeError, ValueError):
-                point_id = -1
-
-            if point_id >= 0:
-                by_point[point_id] = result_id
-
-        for point_id, _ in rows:
-            result_id = by_point.get(point_id)
-            if result_id is None:
-                raise AzureDevOpsError(f"Azure did not confirm Test Point {point_id}; see incomplete receipt")
-
-            for artifact in result_artifacts(enriched):
-                path = artifact["path"]
-                path = evidence.safe_file(args.evidence_root, path)
-                client.attach_result_file(
-                    run_id,
-                    result_id,
-                    path,
-                    comment=f"Functional Test Executor {artifact['kind']} evidence",
-                )
-                attachments += 1
-
-        receipt["confirmed_points"].extend(by_point)
-        save_json(args.summary_out, receipt)
-        published += 1
-
-    if bool(publish_cfg.get("complete_run", True)):
-        client.complete_run(run_id)
-
-    summary = {
-        "confirmed_points": receipt["confirmed_points"],
-        "plan_sha256": plan_hash,
-        "run_id": run_id,
-        "published_test_cases": published,
-        "uploaded_attachments": attachments,
-        "completed": bool(publish_cfg.get("complete_run", True)),
-    }
-
-    if args.summary_out:
-        save_json(args.summary_out, summary)
-
+        summary = publication.publish(client, plan, plan_hash, plan["rows"], args.summary_out,
+                                      evidence.safe_file, args.evidence_root)
+    except publication.ReconciliationRequired as exc:
+        raise ValueError(f"Reconciliation required: {exc}") from exc
     print(json.dumps(summary, ensure_ascii=False))
     return 0
 

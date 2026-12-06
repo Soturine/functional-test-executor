@@ -337,6 +337,21 @@ class AzureReadClient:
     def fetch_cases(self, plan_id: int, suite_id: int | None = None) -> dict[str, Any]:
         return build_cases_document(self.read_plan(plan_id, suite_id))
 
+    # Read-back used by publication reconciliation (GET only).
+    def list_runs(self, plan_id: int) -> list[dict[str, Any]]:
+        return self._get_all("test/runs", {"planId": plan_id, "includeRunDetails": "true", "api-version": API_VERSION})
+
+    def get_run(self, run_id: int) -> dict[str, Any]:
+        payload, _ = self._get(f"test/runs/{run_id}", {"api-version": API_VERSION})
+        return payload or {}
+
+    def list_run_results(self, run_id: int) -> list[dict[str, Any]]:
+        return self._get_all(f"test/Runs/{run_id}/results", {"api-version": API_VERSION, "$top": 1000})
+
+    def list_result_attachments(self, run_id: int, result_id: int) -> list[dict[str, Any]]:
+        payload, _ = self._get(f"test/Runs/{run_id}/Results/{result_id}/attachments", {"api-version": API_VERSION})
+        return list((payload or {}).get("value", [])) if isinstance(payload, dict) else list(payload or [])
+
 
 class AzureWriteClient(AzureReadClient):
     """Adds the publishing writes. Never used by fetch or inspect."""
