@@ -487,8 +487,10 @@ def cmd_report(args: argparse.Namespace) -> int:
     errors, _ = validate_results(cases_doc, results_doc)
     if errors:
         raise ValueError("; ".join(errors))
-    reporting.write_report(cases_doc, results_doc, args.out)
-    print(f"Local report -> {args.out}")
+    verified = evidence.verified_instances(args.cases, results_doc, args.root) if args.root else {}
+    doc = reporting.write_report(cases_doc, results_doc, args.out, verified)
+    print(f"Local report -> {args.out}: selected {doc['selected_instances']}, attempted {doc['attempted_instances']}, "
+          f"verified {doc['verified_instances']}, unverified claims {doc['unverified_claims']}")
     return 0
 
 
@@ -625,6 +627,7 @@ def build_parser() -> argparse.ArgumentParser:
     report.add_argument("--cases", type=Path, default=Path(".fte/cases.json"))
     report.add_argument("--results", type=Path, default=Path(".fte/results.json"))
     report.add_argument("--out", type=Path, default=Path(".fte/report"))
+    report.add_argument("--root", type=Path, help="Evidence root; re-derives assertion-verified PASS/FAIL from v2 receipts")
     report.set_defaults(func=cmd_report)
     return parser
 

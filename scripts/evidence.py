@@ -149,6 +149,33 @@ def import_playwright(cases_path: Path, mapping_path: Path, report_path: Path | 
                                "report_sha256": hashlib.sha256(report_path.read_bytes()).hexdigest()}}
 
 
+def verified_instances(cases_path: Path, results: dict, root: Path) -> dict:
+    """Rows whose PASS/FAIL is reproduced from the bound v2 native evidence, keyed by (case, point).
+
+    Empty when there is no v2 receipt or regeneration fails: nothing is verified by assertion.
+    """
+    receipt = results.get("native_receipt") or {}
+    if receipt.get("schema") != native_evidence.BINDING_SCHEMA:
+        return {}
+    at = lambda key: (root / receipt[key]) if receipt.get(key) else None  # noqa: E731
+    try:
+        regenerated = import_playwright(cases_path, at("mapping"), at("report"), root,
+                                        evidence_path=at("evidence"), review_path=at("review"))
+    except (ValueError, OSError, KeyError, TypeError):
+        return {}
+    if regenerated["native_receipt"] != receipt:
+        return {}
+    claimed = {(r["test_case_id"], r.get("test_point_id")): r for r in results.get("results") or []}
+    verified = {}
+    for row in regenerated["results"]:
+        key = (row["test_case_id"], row["test_point_id"])
+        mine = claimed.get(key)
+        if (row["status"] in ("PASS", "FAIL") and row["verification"]["level"] == "ASSERTION_VERIFIED" and mine
+                and all(mine.get(k) == row.get(k) for k in row if k != "artifacts")):
+            verified[key] = row
+    return verified
+
+
 def verify_for_publication(cases_path: Path, results: dict, root: Path) -> None:
     """Fail closed on unbound outcomes. A receipt verifies native report consistency, not oracle quality."""
     cases = {c["id"]: c for c in read(cases_path)["test_cases"]}

@@ -22,6 +22,20 @@ class ReportingTests(unittest.TestCase):
             self.assertTrue((Path(tmp) / "report.json").exists())
             self.assertTrue((Path(tmp) / "report.md").exists())
 
+    def test_only_re_derived_verdicts_are_verified_and_ctrf_keeps_status(self):
+        cases = {"test_cases": [{"id": 1, "point_assignments": [{"id": 10}, {"id": 11}, {"id": 12}]}]}
+        results = {"results": [{"test_case_id": 1, "test_point_id": 10, "status": "PASS"},
+                               {"test_case_id": 1, "test_point_id": 11, "status": "FAIL"},
+                               {"test_case_id": 1, "test_point_id": 12, "status": "BLOCKED", "attempt_statuses": ["failed", "failed"]}]}
+        doc = reporting.build_report(cases, results, verified={(1, 10): {}})
+        by_point = {r["point_id"]: r for r in doc["instances"]}
+        self.assertEqual(("PASS", True), (by_point[10]["status"], by_point[10]["verified"]))
+        self.assertEqual(("INCONCLUSIVE", "FAIL"), (by_point[11]["status"], by_point[11]["claimed_status"]))
+        self.assertEqual((1, 1, 3, 1), (doc["verified_instances"], doc["unverified_claims"],
+                                        doc["attempted_instances"], doc["retried_instances"]))
+        exported = {t["extra"]["fte_status"]: t["status"] for t in reporting.ctrf(doc)["results"]["tests"]}
+        self.assertEqual({"PASS": "passed", "INCONCLUSIVE": "other", "BLOCKED": "other"}, exported)
+
     def test_local_case_without_point(self):
         doc = reporting.build_report({"test_cases": [{"id": 1}]}, {"results": []})
         self.assertEqual({"NOT_RUN": 1}, doc["counts"])
