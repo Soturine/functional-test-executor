@@ -20,6 +20,7 @@ import urllib.request
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
+DOGFOOD = HERE
 ROOT = HERE.parents[1]
 OUT = ROOT / ".fte" / "dogfood"
 FTE = [sys.executable, str(ROOT / "scripts" / "fte.py")]
@@ -56,6 +57,10 @@ SCENARIOS = {
     "S11-flaky-retry": {"faults": ["flaky-login-once"], "tests": ["tc2002"], "retries": 1},
     "S12-failed-cleanup": {"faults": [], "tests": ["tc2009"], "env": {"FTE_DOGFOOD_FAIL_CLEANUP": "1"}},
 }
+ORIGIN = "http://127.0.0.1:4310"
+BUILD_PREFIX = "shelfwise-"
+SERVICES = [("app/notifier.js", "http://127.0.0.1:4320/"), ("app/server.js", "http://127.0.0.1:4310/__build")]
+PLAN_BUILDER = "plan/build_plan.py"
 CONTROL_POINTS = {"c01": 6001, "c02": 6001, "c03": 6001, "c07": 6001, "c08": 6001, "c04": 6004, "c06": 6005,
                   "c09": 6008, "c05-1": 6006, "c05-2": 6006}
 
@@ -101,16 +106,16 @@ def mapping_for(name, scenario, src, cases):
                              "title": item["title"], "project": project,
                              "automation_sha256": sha256(HERE / "automation" / item["file"]), "steps": steps})
     return {"schema": "fte.binding.v2", "configurations": src["configurations"],
-            "environment": {"base_url_origin": "http://127.0.0.1:4310",
-                            "build": "shelfwise-" + ("+".join(sorted(scenario["faults"])) or "correct")},
+            "environment": {"base_url_origin": ORIGIN,
+                            "build": BUILD_PREFIX + ("+".join(sorted(scenario["faults"])) or "correct")},
             "bindings": bindings}
 
 
 def run(names):
     src = load_bindings()
     if not (OUT / "inspection" / "cases.json").exists():
-        subprocess.run([sys.executable, str(HERE / "plan" / "build_plan.py")], check=True)
-        subprocess.run(FTE + ["inspect", "--raw", str(HERE / "plan" / "azure-raw.json"), "--out", str(OUT / "inspection")], check=True)
+        subprocess.run([sys.executable, str(HERE / PLAN_BUILDER)], check=True)
+        subprocess.run(FTE + ["inspect", "--raw", str((HERE / PLAN_BUILDER).parent / "azure-raw.json"), "--out", str(OUT / "inspection")], check=True)
     cases = {c["id"]: c for c in cases_doc()["test_cases"]}
     node = shutil.which("node")
     npx = shutil.which("npx")
@@ -120,12 +125,11 @@ def run(names):
         shutil.rmtree(target, ignore_errors=True)
         target.mkdir(parents=True)
         env = dict(os.environ, FAULTS=",".join(scenario["faults"]), NOTIFY_URL="http://127.0.0.1:4320",
-                   PORT="4310", **scenario.get("env", {}))
-        procs = [subprocess.Popen([node, str(HERE / "app" / "notifier.js")], env=env, stdout=subprocess.DEVNULL),
-                 subprocess.Popen([node, str(HERE / "app" / "server.js")], env=env, stdout=subprocess.DEVNULL)]
+                   PORT=ORIGIN.rsplit(":", 1)[1], **scenario.get("env", {}))
+        procs = [subprocess.Popen([node, str(HERE / script)], env=env, stdout=subprocess.DEVNULL) for script, _ in SERVICES]
         try:
-            wait_http("http://127.0.0.1:4320/")
-            wait_http("http://127.0.0.1:4310/__build")
+            for _, url in SERVICES:
+                wait_http(url)
             mapping = mapping_for(name, scenario, src, cases)
             (target / "mapping.json").write_text(json.dumps(mapping, indent=2), encoding="utf-8")
             files = sorted({b["file"] for b in mapping["bindings"]})
@@ -135,10 +139,11 @@ def run(names):
             run_env = dict(env, FTE_EVIDENCE_FILE=str(target / "evidence.json"),
                            PLAYWRIGHT_JSON_OUTPUT_NAME=str(target / "report.json"),
                            FTE_DOGFOOD_RETRIES=str(scenario.get("retries", 0)))
-            command = [npx, "playwright", "test", *["automation/" + f for f in files], "--grep", grep,
+            command = [npx, "playwright", "test", "--config", str(HERE / "playwright.config.js"),
+                       *[(HERE / "automation" / f).relative_to(DOGFOOD).as_posix() for f in files], "--grep", grep,
                        *[f"--project={p}" for p in projects], f"--reporter=list,json,{REPORTER.as_posix()}"]
             started = time.time()
-            completed = subprocess.run(command, cwd=HERE, env=run_env, capture_output=True, text=True)
+            completed = subprocess.run(command, cwd=DOGFOOD, env=run_env, capture_output=True, text=True)
             (target / "runner.log").write_text(completed.stdout[-20000:] + completed.stderr[-5000:], encoding="utf-8")
             meta = {"scenario": name, "faults": scenario["faults"], "exit_code": completed.returncode,
                     "elapsed_s": round(time.time() - started, 2), "command": " ".join(command[1:])}

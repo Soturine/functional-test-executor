@@ -1,0 +1,23 @@
+{"schema":"fte.review.v1",
+ "reviewer":{"kind":"agent","identity":"independent-reviewer-subagent","independent_of_author":true,
+             "limitations":"Same model family as the automation author; reviewed static source and recorded native evidence only; no live re-execution."},
+ "items":[
+  {"test_case_id":3003,"test_point_id":7003,"iteration":null,
+   "case_digest":"a547c31da64a6864524b1f91cf8ffc3809dfaef3c726e8e4bc617130532271a1",
+   "automation_sha256":"019c9b764d3e19d54de130e8528d839c9373e14113d5ac15af4701178e5cfb49",
+   "evidence_sha256":"2953016469f9763a606841278ed4604eaf9172fc9eb55e5121aeb657f5b8c99a",
+   "verdict":"FAIL",
+   "steps":{
+    "1":{"verdict":"FAITHFUL","rationale":"signIn(page,'REC_DANA') fills REC_DANA credentials (rec.dana) in the real sign-in form and submits."},
+    "2":{"verdict":"FAITHFUL","rationale":"Clicks the 'Cancel 10:00' button in the UI as the signed-in receptionist."},
+    "3":{"verdict":"FAITHFUL","rationale":"page.goto('/schedule') freshly loads the schedule from the server, equivalent to reloading it."}},
+   "assertions":{
+    "A1.1":{"verdict":"FAITHFUL","rationale":"Asserts the exact identity label 'Dana (reception)' is visible after sign-in."},
+    "A2.1":{"verdict":"FAITHFUL","rationale":"Asserts the status region has exactly 'Cancelled 10:00.'."},
+    "A3.1":{"verdict":"FAITHFUL","rationale":"After a fresh load of the schedule, asserts the 10:00 row contains 'AVAILABLE', observing the persisted slot state on the real system."}},
+   "interception":"NONE",
+   "diagnosis":{"classification":"PRODUCT_DEFECT","failed_step":3,
+    "expected":"10:00 shows AVAILABLE.",
+    "actual":"After the UI confirmed 'Cancelled 10:00.' (A2.1 passed), the reloaded schedule's 10:00 row read '10:00BOOKEDCancel 10:00' (BOOKED) across 20 polls within the 2000ms timeout.",
+    "rationale":"Faithful assertion A3.1 on the uniquely resolved 10:00 row observed BOOKED instead of AVAILABLE after a confirmed cancellation; the cancellation did not persist (or was not reflected) in the application. No interception, no environment errors; earlier steps passed. Root cause inside the application not determinable from evidence."}}
+ ]}

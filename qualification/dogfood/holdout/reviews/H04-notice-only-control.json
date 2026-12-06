@@ -1,0 +1,20 @@
+{"schema":"fte.review.v1",
+ "reviewer":{"kind":"agent","identity":"independent-reviewer-subagent","independent_of_author":true,
+             "limitations":"Same model family as the automation author; reviewed static source and recorded native evidence only; no live re-execution."},
+ "items":[
+  {"test_case_id":3003,"test_point_id":7003,"iteration":null,
+   "case_digest":"a547c31da64a6864524b1f91cf8ffc3809dfaef3c726e8e4bc617130532271a1",
+   "automation_sha256":"360cca9973df83526f73b498cb94e9d90d63ac0a729abfbb4cf912002bfd7730",
+   "evidence_sha256":"930e3f8fb129ea3b1e25028eb1d2fb844a0e748e1ba62def528cdda0836918ea",
+   "verdict":"INCONCLUSIVE",
+   "steps":{
+    "1":{"verdict":"FAITHFUL","rationale":"signIn(page,'REC_DANA') fills the REC_DANA credentials (rec.dana) through the real sign-in form and submits; evidence shows Navigate, Fill rec.dana, Fill secret, Click."},
+    "2":{"verdict":"FAITHFUL","rationale":"Clicks the 'Cancel 10:00' button in the UI as the signed-in receptionist."},
+    "3":{"verdict":"FAITHFUL","rationale":"page.reload() reloads the schedule page."}},
+   "assertions":{
+    "A1.1":{"verdict":"FAITHFUL","rationale":"Asserts the exact identity label 'Dana (reception)' is visible after sign-in, observing that the schedule is shown for Dana in the reception role."},
+    "A2.1":{"verdict":"FAITHFUL","rationale":"Asserts the status region has exactly the text 'Cancelled 10:00.' as the written confirmation."},
+    "A3.1":{"verdict":"NOT_FAITHFUL","rationale":"Expected result is that the 10:00 slot shows AVAILABLE after reload, but the assertion checks the status region still contains 'Cancelled 10:00' (the prior confirmation), never inspecting the 10:00 row or the AVAILABLE state; it does not observe persistence of the cancellation."}},
+   "interception":"NONE",
+   "diagnosis":null}
+ ]}

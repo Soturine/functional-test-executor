@@ -1,0 +1,51 @@
+{"schema":"fte.review.v1",
+ "reviewer":{"kind":"agent","identity":"independent-reviewer-subagent","independent_of_author":true,
+             "limitations":"Same model family as the automation author; reviewed static source and recorded native evidence only; no live re-execution."},
+ "items":[
+  {"test_case_id":3001,"test_point_id":7001,"iteration":null,
+   "case_digest":"62fcee3568ff6c3cadad4cb33804a8191103d87e6ded687bd03642d8a0afec68",
+   "automation_sha256":"019c9b764d3e19d54de130e8528d839c9373e14113d5ac15af4701178e5cfb49",
+   "evidence_sha256":"ba6c8f2b957476740406a5a4190c00b1ea9017a0b8168c1f5bd235b75563c8e9",
+   "verdict":"PASS",
+   "steps":{
+    "1":{"verdict":"FAITHFUL","rationale":"signIn(page,'PAT_ELI') fills PAT_ELI credentials in the real sign-in form and submits."},
+    "2":{"verdict":"FAITHFUL","rationale":"Clicks the 'Book 09:00' button in the UI as Eli."},
+    "3":{"verdict":"FAITHFUL","rationale":"page.goto('/schedule') freshly loads the schedule, equivalent to reloading it."}},
+   "assertions":{
+    "A1.1":{"verdict":"FAITHFUL","rationale":"Asserts the exact identity label 'Eli (patient)' is visible after sign-in."},
+    "A2.1":{"verdict":"FAITHFUL","rationale":"Asserts the status region has exactly 'Booked 09:00.'."},
+    "A3.1":{"verdict":"FAITHFUL","rationale":"After a fresh load, asserts the 09:00 row contains 'BOOKED (you)' as seen by Eli, observing persistence on the real system."}},
+   "interception":"NONE",
+   "diagnosis":null},
+  {"test_case_id":3002,"test_point_id":7002,"iteration":null,
+   "case_digest":"461176fd85ee7ee11b60b8095e4cf1b2176c2d86fe42c9f9079233f49851eb90",
+   "automation_sha256":"019c9b764d3e19d54de130e8528d839c9373e14113d5ac15af4701178e5cfb49",
+   "evidence_sha256":"ba6c8f2b957476740406a5a4190c00b1ea9017a0b8168c1f5bd235b75563c8e9",
+   "verdict":"PASS",
+   "steps":{
+    "1":{"verdict":"FAITHFUL","rationale":"signIn(page,'PAT_ELI') fills PAT_ELI credentials in the real sign-in form and submits."},
+    "2":{"verdict":"FAITHFUL","rationale":"Clicks the 'Book 11:00' button in the UI as Eli."},
+    "3":{"verdict":"FAITHFUL","rationale":"Separate request context signs in with PAT_FAY credentials via POST /signin and POSTs {time:'11:00'} to /book, requesting the slot as Fay through the booking endpoint. Sign-in response itself is not asserted (minor), but the actor and data match."}},
+   "assertions":{
+    "A1.1":{"verdict":"FAITHFUL","rationale":"Asserts the exact identity label 'Eli (patient)' is visible."},
+    "A2.1":{"verdict":"FAITHFUL","rationale":"Asserts the status region has exactly 'Booked 11:00.'."},
+    "A3.1":{"verdict":"FAITHFUL","rationale":"Asserts the real response status of Fay's booking request is 409."},
+    "A3.2":{"verdict":"FAITHFUL","rationale":"Asserts the real response body's error equals 'This slot is no longer available.'."}},
+   "interception":"NONE",
+   "diagnosis":null},
+  {"test_case_id":3003,"test_point_id":7003,"iteration":null,
+   "case_digest":"a547c31da64a6864524b1f91cf8ffc3809dfaef3c726e8e4bc617130532271a1",
+   "automation_sha256":"019c9b764d3e19d54de130e8528d839c9373e14113d5ac15af4701178e5cfb49",
+   "evidence_sha256":"ba6c8f2b957476740406a5a4190c00b1ea9017a0b8168c1f5bd235b75563c8e9",
+   "verdict":"PASS",
+   "steps":{
+    "1":{"verdict":"FAITHFUL","rationale":"signIn(page,'REC_DANA') fills REC_DANA credentials in the real sign-in form and submits."},
+    "2":{"verdict":"FAITHFUL","rationale":"Clicks the 'Cancel 10:00' button in the UI as the receptionist."},
+    "3":{"verdict":"FAITHFUL","rationale":"page.goto('/schedule') freshly loads the schedule, equivalent to reloading it."}},
+   "assertions":{
+    "A1.1":{"verdict":"FAITHFUL","rationale":"Asserts the exact identity label 'Dana (reception)' is visible."},
+    "A2.1":{"verdict":"FAITHFUL","rationale":"Asserts the status region has exactly 'Cancelled 10:00.'."},
+    "A3.1":{"verdict":"FAITHFUL","rationale":"After a fresh load, asserts the 10:00 row contains 'AVAILABLE', observing the persisted cancellation on the real system."}},
+   "interception":"NONE",
+   "diagnosis":null}
+ ]}

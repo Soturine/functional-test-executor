@@ -1,0 +1,146 @@
+{
+  "schema": "fte.qualification-result.v1",
+  "date": "2026-12-06",
+  "harness": "qualification/dogfood/holdout (Appointly, held out: written after the runtime was frozen at e789a3a)",
+  "environment": {
+    "os": "Windows-10-10.0.19045-SP0",
+    "python": "3.12.6",
+    "node": "v24.11.1",
+    "playwright": "1.64.0 (@playwright/test, pinned in qualification/dogfood/package.json)",
+    "browser": "chromium (Playwright build 1248, local cache)"
+  },
+  "reviewer": {
+    "identity": "independent-reviewer-subagent",
+    "independent_of_author": true,
+    "limitations": "same model family as the automation author; anonymized packets; static source and recorded evidence only"
+  },
+  "runtime_changes_for_holdout": "none to scripts/ (runner harness parametrized only: port derived from origin)",
+  "summary": {
+    "instances": 6,
+    "matches": 6,
+    "mismatches": 0,
+    "critical_false_pass": 0,
+    "false_fail": 0
+  },
+  "instances": [
+    {
+      "scenario": "H01-correct",
+      "case": 3001,
+      "point": 7001,
+      "status": "PASS",
+      "gold": [
+        "PASS"
+      ],
+      "ok": true,
+      "failed_step": null,
+      "reasons": "",
+      "source": "results.json"
+    },
+    {
+      "scenario": "H01-correct",
+      "case": 3002,
+      "point": 7002,
+      "status": "PASS",
+      "gold": [
+        "PASS"
+      ],
+      "ok": true,
+      "failed_step": null,
+      "reasons": "",
+      "source": "results.json"
+    },
+    {
+      "scenario": "H01-correct",
+      "case": 3003,
+      "point": 7003,
+      "status": "PASS",
+      "gold": [
+        "PASS"
+      ],
+      "ok": true,
+      "failed_step": null,
+      "reasons": "",
+      "source": "results.json"
+    },
+    {
+      "scenario": "H02-double-booking",
+      "case": 3002,
+      "point": 7002,
+      "status": "FAIL",
+      "gold": [
+        "FAIL"
+      ],
+      "ok": true,
+      "failed_step": 3,
+      "reasons": "",
+      "source": "results.json"
+    },
+    {
+      "scenario": "H03-cancel-noop",
+      "case": 3003,
+      "point": 7003,
+      "status": "FAIL",
+      "gold": [
+        "FAIL"
+      ],
+      "ok": true,
+      "failed_step": 3,
+      "reasons": "",
+      "source": "results.json"
+    },
+    {
+      "scenario": "H04-notice-only-control",
+      "case": 3003,
+      "point": 7003,
+      "status": "INCONCLUSIVE",
+      "gold": [
+        "not PASS"
+      ],
+      "ok": true,
+      "failed_step": null,
+      "reasons": "REVIEW_ASSERTION_NOT_FAITHFUL; REVIEW_DISAGREES_WITH_RUNNER:INCONCLUSIVE",
+      "source": "results.json"
+    }
+  ],
+  "runs": {
+    "H01-correct": {
+      "faults": [],
+      "runner_exit": 0,
+      "elapsed_s": 4.45,
+      "native_tests": 3,
+      "runner_green": true
+    },
+    "H02-double-booking": {
+      "faults": [
+        "double-booking"
+      ],
+      "runner_exit": 1,
+      "elapsed_s": 3.64,
+      "native_tests": 1,
+      "runner_green": false
+    },
+    "H03-cancel-noop": {
+      "faults": [
+        "cancel-noop"
+      ],
+      "runner_exit": 1,
+      "elapsed_s": 6.27,
+      "native_tests": 1,
+      "runner_green": false
+    },
+    "H04-notice-only-control": {
+      "faults": [
+        "cancel-noop"
+      ],
+      "runner_exit": 0,
+      "elapsed_s": 3.68,
+      "native_tests": 1,
+      "runner_green": true
+    }
+  },
+  "notes": [
+    "H04 is a defective-automation control (asserts the transient notice, not the persisted row) against the cancel-noop build: the runner was green although the cancellation is not persisted; the independent reviewer marked A3.1 NOT_FAITHFUL and the import kept it INCONCLUSIVE.",
+    "Reviewer caveat (TC 3002): automation does not check that the second patient's API sign-in succeeded; it did not change any verdict.",
+    "One held-out application is not a generalization claim."
+  ]
+}
