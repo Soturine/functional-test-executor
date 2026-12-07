@@ -17,6 +17,7 @@ from ado import (
     build_cases_document,
 )
 import fidelity
+import ftd_handoff
 import evidence
 import journal
 import maintenance
@@ -227,6 +228,15 @@ def cmd_plan_reexecution(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_handoff(args: argparse.Namespace) -> int:
+    document = ftd_handoff.plan(ftd_handoff.load(args.handoff), load_json(args.cases) if args.cases else None)
+    save_json(args.out, document)
+    counts = ", ".join(f"{k} {v}" for k, v in sorted(document["counts"].items()))
+    print(f"{len(document['cases'])} handoff case(s): {counts}; {len(document['discrepancies'])} definition "
+          f"discrepancy(ies) -> {args.out}")
+    return 0
+
+
 def cmd_review_template(args: argparse.Namespace) -> int:
     cases = case_map(load_json(args.cases))
     mapping = load_json(evidence.safe_file(args.root, args.mapping))
@@ -342,6 +352,12 @@ def diagnose_readiness(case: dict[str, Any]) -> dict[str, Any]:
         signals.append(f"SHARED_STEPS_RESOLVED:{shared['id']}@{shared['revision']}")
     if metadata.get("question_refs"):
         signals.append("OPEN_QUESTION_REFS:" + ",".join(map(str, metadata["question_refs"])))
+    blocking_questions = metadata.get("blocking_question_refs")
+    if isinstance(blocking_questions, list):
+        # A blocking Question is a contract gap even on a READY case (FTD v2.7.0 declares them in V1).
+        gaps.extend(f"BLOCKING_QUESTION:{q}" for q in blocking_questions)
+    if isinstance(metadata.get("maintenance"), dict) and metadata["maintenance"]:
+        signals.append("FTD_LINEAGE:" + json.dumps(metadata["maintenance"], sort_keys=True, separators=(",", ":")))
     blockers = (metadata.get("automation") or {}).get("readiness_blockers") if isinstance(metadata.get("automation"), dict) else None
     if blockers:
         signals.append("READINESS_BLOCKERS:" + ",".join(map(str, blockers)))
@@ -623,6 +639,11 @@ def build_parser() -> argparse.ArgumentParser:
     reex.add_argument("--results", type=Path)
     reex.add_argument("--out", type=Path, default=Path(".fte/reexecution-plan.json"))
     reex.set_defaults(func=cmd_plan_reexecution)
+    hand = sub.add_parser("handoff", help="Read an FTD execution handoff (ftd-execution-handoff/1); offline")
+    hand.add_argument("--handoff", type=Path, required=True)
+    hand.add_argument("--cases", type=Path, help="Azure snapshot from fetch/inspect, joined by ftd-key")
+    hand.add_argument("--out", type=Path, default=Path(".fte/handoff-plan.json"))
+    hand.set_defaults(func=cmd_handoff)
     report = sub.add_parser("report", help="Render offline selected-scope execution report")
     report.add_argument("--cases", type=Path, default=Path(".fte/cases.json"))
     report.add_argument("--results", type=Path, default=Path(".fte/results.json"))

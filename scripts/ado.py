@@ -694,9 +694,12 @@ def parse_ftd_metadata(description: Any, tags: list[str], identity: dict[str, An
     status = data.get("status")
     if not isinstance(status, str) or not (status in FTD_KNOWN_STATUS or status.startswith("BLOCKED")):
         issues.append("FTD_METADATA_UNKNOWN_STATUS")
-    for key in ("question_refs", "requirement_refs", "related_test_cases"):
+    for key in ("question_refs", "requirement_refs", "related_test_cases", "blocking_question_refs"):
         if key in data and not isinstance(data[key], list):
             issues.append(f"FTD_METADATA_INVALID_FIELD:{key}")
+    # FTD v2.7.0 adds `maintenance` (lineage) within V1; absent means no lineage claimed.
+    if "maintenance" in data and not isinstance(data["maintenance"], dict):
+        issues.append("FTD_METADATA_INVALID_FIELD:maintenance")
     if not identity.get("ftd_key") or data.get("export_key") != identity["ftd_key"]:
         issues.append("FTD_METADATA_IDENTITY_CONFLICT")
     if identity.get("source_kind") and data.get("source_kind") != identity["source_kind"]:
