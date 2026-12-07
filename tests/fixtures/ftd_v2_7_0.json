@@ -1,10 +1,10 @@
 {
  "provenance": {
   "producer": "functional-test-designer",
-  "branch": "feat/v2.7.0-maintenance-integrity",
-  "commit": "5a26669dbf1bef3ef448605eea5a5b69889850e6",
-  "released": false,
-  "producer_reports_release": "2.6.0",
+  "tag": "v2.7.0",
+  "commit": "ca67230b4aad6dcbbba1ccc795172c81b55b31ba",
+  "released": true,
+  "producer_reports_release": "2.7.0",
   "functions": [
    "scripts/handoff.py:build_handoff",
    "scripts/integrations/azure_devops.py:work_item_fields",
@@ -16,17 +16,17 @@
  "handoff_canonical": {
   "schema": "ftd-execution-handoff/1",
   "producer": {
-   "release": "2.6.0",
-   "generator": "functional-test-designer/2.6.0",
+   "release": "2.7.0",
+   "generator": "functional-test-designer/2.7.0",
    "public_schema_version": "2.2",
    "internal_schema_version": "2",
    "skill_commit": null
   },
   "source": {
    "run_id": "saas-accounts",
-   "canonical_digest": "0eb03b29ec5c9c581f1e4b5ca17e151b3622d6efac5b754220074963baba3758",
+   "canonical_digest": "4fb8a28412bd5e94272111f6a653cf272a6d2c4b5a2874ad6d35d969e12d8412",
    "adr_run_id": null,
-   "effective_digest": "5188d351e027356b8ecb8fd1d9f2a6b3888c5f2a4714b3d1dbbaef1e1a404fd6"
+   "effective_digest": "500c450d2cba3a453f3966d130ca532f23f9e04eb9936a78e3fb4f624dd08e4b"
   },
   "output_locale": "en",
   "rules": [
@@ -1069,22 +1069,22 @@
     }
    }
   ],
-  "package_digest": "ad33c95cae56b9fa2a7790a0e12be3c0ae7e8904ceddb689b0d0c7d43b73b616"
+  "package_digest": "568fd6b17db06f5ec21ea4a5c390e06c6fe319d171b6aabe9de3f6f5aa87268f"
  },
  "handoff_consolidated": {
   "schema": "ftd-execution-handoff/1",
   "producer": {
-   "release": "2.6.0",
-   "generator": "functional-test-designer/2.6.0",
+   "release": "2.7.0",
+   "generator": "functional-test-designer/2.7.0",
    "public_schema_version": "2.2",
    "internal_schema_version": "2",
    "skill_commit": null
   },
   "source": {
    "run_id": "saas-accounts",
-   "canonical_digest": "bc33217c590a039c84e20f23969590d959c5d5384d76055426b05f198f21fad5",
+   "canonical_digest": "219088c2baed2d8d8bc08868c3a7b81203f2081ac09ea18042f972963a145482",
    "adr_run_id": "adr-002",
-   "effective_digest": "d025bdaeb4ec9d1a73ec7d7117c8553083b9e3d75fc2289c6425f404e45e8b3d"
+   "effective_digest": "f88d460ef8f3039a8d6ae5125b742852183a26d240d6efb370834eb4054e8338"
   },
   "output_locale": "en",
   "rules": [
@@ -2252,7 +2252,7 @@
     }
    }
   ],
-  "package_digest": "0cb58275ed0825a727312e01abbac16ff605961b25a01c36865fe440809ad7cd"
+  "package_digest": "799364224cb6db3e56913b18ef1deda174e3616d119b17ea056aa0f80defd91e"
  },
  "wire": {
   "question_plain": {
@@ -2292,6 +2292,35 @@
     "Microsoft.VSTS.TCM.Steps": "<steps id=\"0\" last=\"3\"><step id=\"2\" type=\"ValidateStep\"><parameterizedString isformatted=\"true\">Open the invitation link received by EMAIL_LEGACY.</parameterizedString><parameterizedString isformatted=\"true\">The invitation page loads.</parameterizedString><description/></step><step id=\"3\" type=\"ValidateStep\"><parameterizedString isformatted=\"true\">Check the invitation status shown.</parameterizedString><parameterizedString isformatted=\"true\">The invitation status is valid because the 7-day window still applies.</parameterizedString><description/></step></steps>",
     "System.Description": "<h3>FTD execution status</h3><ul><li>Status: READY</li><li>Source: CANONICAL</li><li>Automation suitability: MEDIUM</li><li>Automation readiness: NEEDS_FIXTURE</li><li>Automation layer: UI</li><li>Tool hint: NONE</li><li>Readiness blockers: MISSING_FIXTURE</li></ul><h3>Preconditions</h3><ul><li>An invitation for EMAIL_LEGACY was sent to ACCOUNT_A four days ago, before the decision.</li></ul><h3>Test data</h3><ul><li>EMAIL_LEGACY: invited address whose invitation predates the decision</li><li>ACCOUNT_A: account with free seats below its seat limit</li></ul><h3>State contract</h3><ul><li>REQUIRES_FIXTURE_RESET</li></ul><h3>FTD metadata</h3><pre>FTD_METADATA_V1 {&quot;automation&quot;:{&quot;layer&quot;:&quot;UI&quot;,&quot;readiness&quot;:&quot;NEEDS_FIXTURE&quot;,&quot;readiness_blockers&quot;:[&quot;MISSING_FIXTURE&quot;],&quot;suitability&quot;:&quot;MEDIUM&quot;,&quot;tool_hint&quot;:&quot;NONE&quot;},&quot;export_key&quot;:&quot;adr:TC-013&quot;,&quot;maintenance&quot;:{&quot;change_kind&quot;:&quot;CREATE&quot;},&quot;question_refs&quot;:[],&quot;related_test_cases&quot;:[],&quot;request_contract&quot;:null,&quot;requirement_refs&quot;:[&quot;FR-01&quot;],&quot;schema&quot;:&quot;FTD_METADATA_V1&quot;,&quot;source_kind&quot;:&quot;CANONICAL&quot;,&quot;status&quot;:&quot;READY&quot;}</pre><h3>FTD ADR metadata</h3><pre>FTD_ADR_METADATA_V1 {&quot;action&quot;:&quot;CREATE&quot;,&quot;adr_run_id&quot;:&quot;adr-001&quot;,&quot;decision_refs&quot;:[&quot;ADR-007&quot;],&quot;effective_definition_digest&quot;:&quot;e57dbf73dc7310aec2e821038a213e0ff5128b184d379ad07754d07faaac937f&quot;,&quot;export_key&quot;:&quot;adr:TC-013&quot;,&quot;previous_definition_digest&quot;:null,&quot;schema&quot;:&quot;FTD_ADR_METADATA_V1&quot;,&quot;source_refs&quot;:[{&quot;reference&quot;:&quot;Decision paragraph&quot;,&quot;source&quot;:&quot;adr-007-invitation-window.md&quot;},{&quot;reference&quot;:&quot;Last paragraph&quot;,&quot;source&quot;:&quot;adr-007-invitation-window.md&quot;}],&quot;supersedes&quot;:null}</pre>",
     "System.Tags": "ftd-managed; ftd-key:adr:TC-013; FTD_STATUS:READY; FTD_READINESS:NEEDS_FIXTURE; FTD_SUITABILITY:MEDIUM; FTD_LAYER:UI; FTD_TOOL:NONE; FR-01"
+   }
+  },
+  "consolidation_rounds": {
+   "adr-001": {
+    "adr:TC-013": {
+     "System.Title": "TC-013 — Expired invitation is refused at acceptance",
+     "Microsoft.VSTS.Common.Priority": 2,
+     "Microsoft.VSTS.TCM.Steps": "<steps id=\"0\" last=\"3\"><step id=\"2\" type=\"ValidateStep\"><parameterizedString isformatted=\"true\">Open the invitation link received by EMAIL_OLD.</parameterizedString><parameterizedString isformatted=\"true\">The invitation page loads.</parameterizedString><description/></step><step id=\"3\" type=\"ValidateStep\"><parameterizedString isformatted=\"true\">Accept the invitation.</parameterizedString><parameterizedString isformatted=\"true\">The acceptance is refused and the user is not added as a member.</parameterizedString><description/></step></steps>",
+     "System.Description": "<h3>FTD execution status</h3><ul><li>Status: READY</li><li>Source: CANONICAL</li><li>Automation suitability: MEDIUM</li><li>Automation readiness: NEEDS_FIXTURE</li><li>Automation layer: UI</li><li>Tool hint: NONE</li><li>Readiness blockers: MISSING_FIXTURE</li></ul><h3>Preconditions</h3><ul><li>The invitation of EMAIL_OLD to ACCOUNT_A has expired.</li></ul><h3>Test data</h3><ul><li>EMAIL_OLD: invited address with an expired invitation</li><li>ACCOUNT_A: account with free seats</li></ul><h3>State contract</h3><ul><li>REQUIRES_FIXTURE_RESET</li></ul><h3>FTD metadata</h3><pre>FTD_METADATA_V1 {&quot;automation&quot;:{&quot;layer&quot;:&quot;UI&quot;,&quot;readiness&quot;:&quot;NEEDS_FIXTURE&quot;,&quot;readiness_blockers&quot;:[&quot;MISSING_FIXTURE&quot;],&quot;suitability&quot;:&quot;MEDIUM&quot;,&quot;tool_hint&quot;:&quot;NONE&quot;},&quot;export_key&quot;:&quot;adr:TC-013&quot;,&quot;maintenance&quot;:{&quot;change_kind&quot;:&quot;CREATE&quot;},&quot;question_refs&quot;:[],&quot;related_test_cases&quot;:[],&quot;request_contract&quot;:null,&quot;requirement_refs&quot;:[&quot;FR-02&quot;,&quot;FR-01&quot;],&quot;schema&quot;:&quot;FTD_METADATA_V1&quot;,&quot;source_kind&quot;:&quot;CANONICAL&quot;,&quot;status&quot;:&quot;READY&quot;}</pre><h3>FTD ADR metadata</h3><pre>FTD_ADR_METADATA_V1 {&quot;action&quot;:&quot;CREATE&quot;,&quot;adr_run_id&quot;:&quot;adr-001&quot;,&quot;decision_refs&quot;:[&quot;ADR-010&quot;],&quot;effective_definition_digest&quot;:&quot;5690b9b426788b1a57978d5d302dfabc3502d83ed741e62dded496acb63efaf8&quot;,&quot;export_key&quot;:&quot;adr:TC-013&quot;,&quot;previous_definition_digest&quot;:null,&quot;schema&quot;:&quot;FTD_ADR_METADATA_V1&quot;,&quot;source_refs&quot;:[{&quot;reference&quot;:&quot;body&quot;,&quot;source&quot;:&quot;adr-010-expired-refusal.md&quot;}],&quot;supersedes&quot;:null}</pre>",
+     "System.Tags": "ftd-managed; ftd-key:adr:TC-013; FTD_STATUS:READY; FTD_READINESS:NEEDS_FIXTURE; FTD_SUITABILITY:MEDIUM; FTD_LAYER:UI; FTD_TOOL:NONE; FR-02; FR-01"
+    }
+   },
+   "adr-002": {
+    "canonical:TC-004": {
+     "System.Title": "TC-004 — Expired invitation cannot be accepted",
+     "Microsoft.VSTS.Common.Priority": 2,
+     "Microsoft.VSTS.TCM.Steps": "<steps id=\"0\" last=\"3\"><step id=\"2\" type=\"ValidateStep\"><parameterizedString isformatted=\"true\">Open the invitation link as EMAIL_OLD.</parameterizedString><parameterizedString isformatted=\"true\">The invitation page loads.</parameterizedString><description/></step><step id=\"3\" type=\"ValidateStep\"><parameterizedString isformatted=\"true\">Accept the invitation.</parameterizedString><parameterizedString isformatted=\"true\">The page shows &quot;Invitation expired&quot; and no membership is created for EMAIL_OLD.</parameterizedString><description/></step></steps>",
+     "System.Description": "<h3>FTD execution status</h3><ul><li>Status: READY</li><li>Source: CANONICAL</li><li>Automation suitability: HIGH</li><li>Automation readiness: READY</li><li>Automation layer: UI</li><li>Tool hint: NONE</li></ul><h3>Preconditions</h3><ul><li>An expired invitation exists for EMAIL_OLD in ACCOUNT_A.</li></ul><h3>Test data</h3><ul><li>EMAIL_OLD: invited address whose invitation expired</li><li>ACCOUNT_A: account owned by USER_OWNER_A with free seats below its seat limit</li></ul><h3>State contract</h3><ul><li>REQUIRES_FIXTURE_RESET</li></ul><h3>FTD metadata</h3><pre>FTD_METADATA_V1 {&quot;automation&quot;:{&quot;layer&quot;:&quot;UI&quot;,&quot;readiness&quot;:&quot;READY&quot;,&quot;readiness_blockers&quot;:[],&quot;suitability&quot;:&quot;HIGH&quot;,&quot;tool_hint&quot;:&quot;NONE&quot;},&quot;export_key&quot;:&quot;canonical:TC-004&quot;,&quot;maintenance&quot;:{&quot;change_kind&quot;:&quot;ABSORB&quot;,&quot;retired_aliases&quot;:[&quot;adr:TC-013&quot;]},&quot;question_refs&quot;:[],&quot;related_test_cases&quot;:[],&quot;request_contract&quot;:null,&quot;requirement_refs&quot;:[&quot;FR-02&quot;,&quot;FR-01&quot;],&quot;schema&quot;:&quot;FTD_METADATA_V1&quot;,&quot;source_kind&quot;:&quot;CANONICAL&quot;,&quot;status&quot;:&quot;READY&quot;}</pre><h3>FTD ADR metadata</h3><pre>FTD_ADR_METADATA_V1 {&quot;action&quot;:&quot;ABSORB&quot;,&quot;adr_run_id&quot;:&quot;adr-002&quot;,&quot;decision_refs&quot;:[&quot;ADR-DEC-001&quot;],&quot;effective_definition_digest&quot;:&quot;4f1be38979879ec1d1968d2fb8bdbc6c2a66afd8703e06d3b7a7707213062514&quot;,&quot;export_key&quot;:&quot;canonical:TC-004&quot;,&quot;previous_definition_digest&quot;:&quot;66ba63da2603294a8de7ea0c292dbb4f66275ca9caf4ae0cd18b99d1c79580ed&quot;,&quot;schema&quot;:&quot;FTD_ADR_METADATA_V1&quot;,&quot;source_refs&quot;:[{&quot;reference&quot;:&quot;body&quot;,&quot;source&quot;:&quot;qa-review-duplicates.md&quot;}],&quot;supersedes&quot;:null}</pre>",
+     "System.Tags": "ftd-managed; ftd-key:canonical:TC-004; FTD_STATUS:READY; FTD_READINESS:READY; FTD_SUITABILITY:HIGH; FTD_LAYER:UI; FTD_TOOL:NONE; FR-02; FR-01"
+    }
+   }
+  },
+  "before_consolidation": {
+   "canonical:TC-004": {
+    "System.Title": "TC-004 — Expired invitation cannot be accepted",
+    "Microsoft.VSTS.Common.Priority": 2,
+    "Microsoft.VSTS.TCM.Steps": "<steps id=\"0\" last=\"3\"><step id=\"2\" type=\"ValidateStep\"><parameterizedString isformatted=\"true\">Open the invitation link as EMAIL_OLD.</parameterizedString><parameterizedString isformatted=\"true\">The invitation page loads.</parameterizedString><description/></step><step id=\"3\" type=\"ValidateStep\"><parameterizedString isformatted=\"true\">Accept the invitation.</parameterizedString><parameterizedString isformatted=\"true\">The page shows &quot;Invitation expired&quot; and no membership is created for EMAIL_OLD.</parameterizedString><description/></step></steps>",
+    "System.Description": "<h3>FTD execution status</h3><ul><li>Status: READY</li><li>Source: CANONICAL</li><li>Automation suitability: HIGH</li><li>Automation readiness: READY</li><li>Automation layer: UI</li><li>Tool hint: NONE</li></ul><h3>Preconditions</h3><ul><li>An expired invitation exists for EMAIL_OLD in ACCOUNT_A.</li></ul><h3>Test data</h3><ul><li>EMAIL_OLD: invited address whose invitation expired</li><li>ACCOUNT_A: account owned by USER_OWNER_A with free seats below its seat limit</li></ul><h3>State contract</h3><ul><li>REQUIRES_FIXTURE_RESET</li></ul><h3>FTD metadata</h3><pre>FTD_METADATA_V1 {&quot;automation&quot;:{&quot;layer&quot;:&quot;UI&quot;,&quot;readiness&quot;:&quot;READY&quot;,&quot;readiness_blockers&quot;:[],&quot;suitability&quot;:&quot;HIGH&quot;,&quot;tool_hint&quot;:&quot;NONE&quot;},&quot;export_key&quot;:&quot;canonical:TC-004&quot;,&quot;question_refs&quot;:[],&quot;related_test_cases&quot;:[],&quot;request_contract&quot;:null,&quot;requirement_refs&quot;:[&quot;FR-02&quot;],&quot;schema&quot;:&quot;FTD_METADATA_V1&quot;,&quot;source_kind&quot;:&quot;CANONICAL&quot;,&quot;status&quot;:&quot;READY&quot;}</pre>",
+    "System.Tags": "ftd-managed; ftd-key:canonical:TC-004; FTD_STATUS:READY; FTD_READINESS:READY; FTD_SUITABILITY:HIGH; FTD_LAYER:UI; FTD_TOOL:NONE; FR-02"
    }
   }
  }

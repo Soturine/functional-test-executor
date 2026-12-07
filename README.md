@@ -49,7 +49,7 @@ Qualified locally:
 - Held-out Appointly app: 6/6 instances matched, run without runtime changes.
 - Baselines on the same corpus: v0.1.0 had 10 critical false PASS out of 36; the candidate had none.
 - Suite on Windows 10 and Linux (Python 3.11, 3.12); mutation testing of the decision module.
-- FTD v2.6.0 metadata and the FTD v2.7.0 candidate execution handoff.
+- FTD v2.6.0 and FTD v2.7.0, including the v2.7.0 execution handoff.
 
 Not qualified:
 

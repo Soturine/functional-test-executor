@@ -44,7 +44,7 @@ branch and by the records under `qualification/results/`.
 | I05 publication recovery | **PARTIAL** | reconciliation implemented and tested against a REST double; no live Azure |
 | I06 fixtures/isolation/cleanup | **PARTIAL** | per-test fixture reset in the dogfood; S12 cleanup failure becomes ERROR. The TC 2010 fixture gap is a harness finding. There is no declarative fixture contract. |
 | I07 artifact safety | **PARTIAL** | path confinement, `..` traversal and symlink escape (symlink half executed on Linux), digests and reviewed flags; reporter redaction. Content-type validation is not implemented. |
-| I08 producer/consumer fixtures | **DONE** for v2.6.0; candidate-level for v2.7.0 | producer-generated fixtures for v2.6.0 (tag) and the unreleased v2.7.0 candidate `5a26669` (handoff, blocking Questions, lineage) |
+| I08 producer/consumer fixtures | **DONE** for v2.6.0 and v2.7.0 | producer-generated fixtures from the v2.6.0 and v2.7.0 tags (handoff, blocking Questions, lineage, `adr:` identity, consolidation) |
 
 ## FTE-E01..E10 (PR #2)
 

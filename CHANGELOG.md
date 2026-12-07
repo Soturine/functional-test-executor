@@ -21,12 +21,15 @@ Qualified for local execution. Normative PASS/FAIL publication to Azure stays bl
 
 ### Qualification round (branch `feat/v0.2.0-qualification`)
 
-FTD v2.7.0 interoperability (candidate `5a26669`, unreleased):
+FTD v2.7.0 interoperability (release tag `v2.7.0`):
 - `fte.py handoff` reads `ftd-execution-handoff/1`: re-derives `package_digest`, validates identity
   (`export_key` + `definition_digest`), maps eligibility to readiness, never executes a retired alias, and joins
   Azure cases by `ftd-key`. Definition drift is a DEFINITION_MISMATCH for review; neither side silently wins.
 - FTD_METADATA_V1 additive keys: `blocking_question_refs` block execution (BLOCKING_QUESTION); `maintenance`
   lineage is surfaced as a signal. Malformed values are metadata issues.
+- `ftd-key:adr:TC-NNN` (cases created by ADR rounds) is a valid Azure identity; it was reported as malformed.
+- Consolidation on real FTD round output: the survivor is re-executed, the retired alias is not, and earlier
+  results stay historical.
 - v2.6.0 and plain manual cases are unaffected.
 
 Interoperability:

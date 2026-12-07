@@ -1,9 +1,9 @@
-"""FTD v2.7.0 candidate interoperability: the `ftd-execution-handoff/1` package and the additive
-FTD_METADATA_V1 keys (`blocking_question_refs`, `maintenance`), from real producer output.
+"""FTD v2.7.0 interoperability: the `ftd-execution-handoff/1` package and the additive FTD_METADATA_V1
+keys (`blocking_question_refs`, `maintenance`), from real producer output.
 
-tests/fixtures/ftd_v2_7_0_candidate.json was written by qualification/ftd-compat/generate_handoff_fixture.py
-running FTD's own code and synthetic scenarios at the recorded (unreleased) commit. v2.6.0 compatibility stays
-pinned by tests/test_ftd_compat.py.
+tests/fixtures/ftd_v2_7_0.json was written by qualification/ftd-compat/generate_handoff_fixture.py running
+FTD's own code and synthetic scenarios at the v2.7.0 release tag. v2.6.0 compatibility stays pinned by
+tests/test_ftd_compat.py.
 """
 from __future__ import annotations
 
@@ -24,7 +24,7 @@ import ftd_handoff  # noqa: E402
 import maintenance  # noqa: E402
 from test_ftd_compat import entry, plan  # noqa: E402
 
-FIXTURE = json.loads((ROOT / "tests" / "fixtures" / "ftd_v2_7_0_candidate.json").read_text(encoding="utf-8"))
+FIXTURE = json.loads((ROOT / "tests" / "fixtures" / "ftd_v2_7_0.json").read_text(encoding="utf-8"))
 
 
 def resealed(package):
@@ -40,8 +40,12 @@ def azure(*records, rev=1):
 class HandoffContractTests(unittest.TestCase):
     def test_provenance(self):
         provenance = FIXTURE["provenance"]
-        self.assertEqual((False, "functional-test-designer"), (provenance["released"], provenance["producer"]))
-        self.assertTrue(provenance["commit"].startswith("5a26669"))
+        self.assertEqual((True, "v2.7.0", "2.7.0", "functional-test-designer"),
+                         (provenance["released"], provenance["tag"], provenance["producer_reports_release"],
+                          provenance["producer"]))
+        self.assertTrue(provenance["commit"].startswith("ca67230"))
+        for name in ("handoff_canonical", "handoff_consolidated"):
+            self.assertEqual("2.7.0", FIXTURE[name]["producer"]["release"])
 
     def test_producer_packages_validate_and_ftds_digest_is_reproduced(self):
         for name in ("handoff_canonical", "handoff_consolidated"):
@@ -180,6 +184,23 @@ class MetadataV1AdditiveKeyTests(unittest.TestCase):
         self.assertEqual({"ftd_key": "adr:TC-013", "ftd_id": "TC-013", "source_kind": "CANONICAL", "diagnostics": []},
                          {k: case["ftd"][k] for k in ("ftd_key", "ftd_id", "source_kind", "diagnostics")})
         self.assertEqual(([], "NEEDS_AGENT_REVIEW"), (case["ftd_metadata_issues"], item["classification"]))
+
+    def test_consolidation_round_reexecutes_the_survivor_only(self):
+        wire = FIXTURE["wire"]
+        alias = wire["consolidation_rounds"]["adr-001"]["adr:TC-013"]  # created by the first ADR round
+        before = azure(wire["before_consolidation"]["canonical:TC-004"], alias)
+        after = azure(wire["consolidation_rounds"]["adr-002"]["canonical:TC-004"], alias, rev=2)
+        results = {"results": [{"test_case_id": 1000, "test_point_id": 5000, "status": "PASS", "test_case_revision": 1},
+                               {"test_case_id": 1001, "test_point_id": 5001, "status": "PASS", "test_case_revision": 1}]}
+        planned = maintenance.plan(before, after, results)
+        decisions = {d["test_case_id"]: d for d in planned["decisions"]}
+        self.assertEqual(("REVISED_REEXECUTE", "ABSORB"), (decisions[1000]["decision"], decisions[1000]["declared_change_kind"]))
+        self.assertEqual(("RETIRED_ALIAS_DO_NOT_EXECUTE", "canonical:TC-004", []),
+                         (decisions[1001]["decision"], decisions[1001]["canonical"], decisions[1001]["points"]))
+        self.assertEqual([{"test_case_id": 1000, "test_point_id": 5000}], planned["execute"])
+        self.assertEqual({"HISTORICAL_ONLY_NOT_INHERITED"}, {h["use"] for h in planned["historical_results"]})
+        for case in after["test_cases"]:
+            self.assertEqual(([], []), (case["ftd"]["diagnostics"], case["ftd_metadata_issues"]), case["ftd"]["ftd_key"])
 
     def test_reexecution_after_a_real_adr_update_round(self):
         before = azure(FIXTURE["wire"]["before_adr_round"]["canonical:TC-002"])

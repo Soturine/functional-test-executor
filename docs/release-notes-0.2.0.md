@@ -21,9 +21,9 @@ stays blocked until a live, authorized qualification. Live Azure was not exercis
   Earliest-failure diagnosis separates product FAIL from harness ERROR and BLOCKED.
 - **Azure test identity.** Shared Steps and Shared Parameters are resolved by revision into the case digest.
   Parameter iterations are separate instances. Exact Test Point and configuration checks.
-- **FTD interoperability.** FTD v2.6.0 metadata is pinned by a producer fixture. The FTD v2.7.0 candidate's
-  `ftd-execution-handoff/1` is consumed by `fte.py handoff`: digest and identity checks, eligibility,
-  blocking Questions, retired aliases, and an Azure join that reports definition drift instead of picking a winner.
+- **FTD interoperability.** FTD v2.6.0 and v2.7.0 are pinned by fixtures generated from their release tags.
+  FTD v2.7.0's `ftd-execution-handoff/1` is consumed by `fte.py handoff`: digest and identity checks, eligibility,
+  blocking Questions, retired aliases, `adr:` identities of ADR-created cases, and an Azure join that reports definition drift instead of picking a winner.
 - **Resumable execution and maintenance.** A hash-chained journal decides safe restarts. `plan-reexecution`
   selects cases to re-run after maintenance, by facet and FTD lineage.
 - **Publication safety (still blocked for functional verdicts).** An operation journal and read-back
@@ -51,7 +51,6 @@ The candidate was developed on the Shelfwise corpus; the held-out app is the les
 - Live Azure fetch and publication are not qualified; functional PASS/FAIL publication is disabled.
 - The semantic reviewer was a subagent of the same model family as the automation author.
 - Fresh-session activation and unassisted-agent baselines were not run.
-- The FTD v2.7.0 handoff comes from an unreleased FTD commit (`5a26669`).
 - Only Playwright is qualified. Mobile, IoT and physical devices are procedures only.
 
 ## Upgrading from 0.1.0

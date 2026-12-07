@@ -21,9 +21,9 @@ DevOps continua bloqueada até uma qualificação real e autorizada. O Azure ao 
   vinculada. O diagnóstico da falha mais antiga separa FAIL de produto de ERROR e BLOCKED do harness.
 - **Identidade de teste no Azure.** Shared Steps e Shared Parameters são resolvidos por revisão no digest do
   caso. Iterações de parâmetros são instâncias separadas. Verificação exata de Test Point e configuração.
-- **Interoperabilidade com o FTD.** Os metadados do FTD v2.6.0 são fixados por um fixture gerado pelo
-  produtor. O `ftd-execution-handoff/1` do candidato FTD v2.7.0 é lido por `fte.py handoff`: verificação de
-  digest e identidade, elegibilidade, Questions bloqueantes, aliases aposentados e junção com o Azure que
+- **Interoperabilidade com o FTD.** O FTD v2.6.0 e o v2.7.0 são fixados por fixtures geradas a partir das
+  tags de release. O `ftd-execution-handoff/1` do FTD v2.7.0 é lido por `fte.py handoff`: verificação de
+  digest e identidade, elegibilidade, Questions bloqueantes, aliases aposentados, identidades `adr:` de casos criados em rodadas ADR e junção com o Azure que
   relata divergência de definição em vez de escolher um vencedor.
 - **Execução retomável e manutenção.** Um journal encadeado por hash decide reinícios seguros. O
   `plan-reexecution` escolhe os casos a reexecutar após manutenção, por faceta e linhagem do FTD.
@@ -52,7 +52,6 @@ O candidato foi desenvolvido sobre o corpus Shelfwise; a aplicação reservada �
 - Leitura e publicação ao vivo no Azure não foram qualificadas; a publicação de PASS/FAIL funcional está desativada.
 - O revisor semântico foi um subagente da mesma família de modelo do autor da automação.
 - Ativação em sessão nova e linhas de base com agente sem o FTE não foram executadas.
-- O handoff do FTD v2.7.0 vem de um commit ainda não lançado do FTD (`5a26669`).
 - Só o Playwright está qualificado. Mobile, IoT e dispositivos físicos têm apenas procedimentos.
 
 ## Atualizando a partir da 0.1.0

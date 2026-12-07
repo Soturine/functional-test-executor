@@ -8,7 +8,10 @@ the commit is enough; nothing is installed and nothing contacts a service):
 - Azure wire fields (`work_item_fields`, `adr_fields`) carrying the additive FTD_METADATA_V1 keys
   `blocking_question_refs` and `maintenance`, plus the same case without them.
 
-Usage: python -I qualification/ftd-compat/generate_handoff_fixture.py FTD_CHECKOUT OUT.json COMMIT
+Usage: python -I qualification/ftd-compat/generate_handoff_fixture.py FTD_CHECKOUT OUT.json COMMIT [TAG]
+
+Give TAG only for a published FTD release tag whose commit is COMMIT; without it the fixture is
+recorded as unreleased.
 """
 from __future__ import annotations
 
@@ -19,6 +22,7 @@ from pathlib import Path
 
 def main() -> int:
     checkout, out, commit = Path(sys.argv[1]).resolve(), Path(sys.argv[2]), sys.argv[3]
+    tag = sys.argv[4] if len(sys.argv) > 4 else None
     sys.path[:0] = [str(checkout / "scripts"), str(checkout / "tests")]
     import adr  # type: ignore
     import adr_azure  # type: ignore
@@ -50,11 +54,28 @@ def main() -> int:
     try:
         case.create_duplicate()
         case.corpus({maintenance.DUP_FILE: maintenance.DUP_TEXT, maintenance.MERGE_FILE: maintenance.MERGE_TEXT})
+        # The survivor as published before the consolidation (FTD's local export of the current suite).
+        exported = json.loads(Path(az.convert_run(case.run.run_dir)["package"]).read_text(encoding="utf-8"))
+        wire_pre_consolidation = {
+            item["export_key"]: ado.work_item_fields(ado.map_test_case(
+                {**item, "id": item["export_key"], "tags": item["execution_tags"]}), item["export_key"])
+            for item in exported["test_cases"] if item["export_key"] == "canonical:TC-004"}
         adr_id = adr.start_adr(case.run.run_dir, case.run.corpus)["adr_run_id"]
         adr.submit_analysis(case.run.run_dir, adr_id, case.merge([case.entry()]))
         adr.submit_procedures(case.run.run_dir, adr_id, {"procedures": []})
         adr.finalize_adr(case.run.run_dir, adr_id)
         consolidated = handoff.build_handoff(case.run.run_dir, adr_id)
+        # Azure wire of both rounds: the one that created the duplicate, then the consolidation.
+        wire_consolidation = {}
+        for round_dir in sorted((case.run.artifacts / "output" / "adr").iterdir()):
+            package_path = round_dir / "azure" / "azure-adr-export-package.json"
+            if not package_path.is_file():
+                continue
+            round_package = json.loads(package_path.read_text(encoding="utf-8"))
+            wire_consolidation[round_dir.name] = {
+                item["export_key"]: adr_azure.adr_fields(item, ado.map_test_case(
+                    {**item, "id": item["export_key"], "tags": item["execution_tags"]}))
+                for item in round_package["test_cases"]}
     finally:
         case.tearDown()
 
@@ -89,8 +110,8 @@ def main() -> int:
         payload = ado.map_test_case({**item, "id": item["export_key"], "tags": item["execution_tags"]})
         wire_adr[item["export_key"]] = adr_azure.adr_fields(item, payload)
 
-    document = {"provenance": {"producer": "functional-test-designer", "branch": "feat/v2.7.0-maintenance-integrity",
-                               "commit": commit, "released": False,
+    document = {"provenance": {"producer": "functional-test-designer", "tag": tag,
+                               "commit": commit, "released": tag is not None,
                                "producer_reports_release": canonical["producer"]["release"],
                                "functions": ["scripts/handoff.py:build_handoff",
                                              "scripts/integrations/azure_devops.py:work_item_fields",
@@ -99,7 +120,9 @@ def main() -> int:
                                "note": "Synthetic FTD test scenarios; regenerate with this script, never hand-edit."},
                 "handoff_canonical": canonical, "handoff_consolidated": consolidated,
                 "wire": {"question_plain": plain, "question_blocking": blocking,
-                         "before_adr_round": wire_before, "adr_round": wire_adr}}
+                         "before_adr_round": wire_before, "adr_round": wire_adr,
+                         "consolidation_rounds": wire_consolidation,
+                         "before_consolidation": wire_pre_consolidation}}
     out.write_text(json.dumps(document, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
     return 0
 

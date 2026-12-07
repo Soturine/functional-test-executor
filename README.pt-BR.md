@@ -12,7 +12,7 @@ Qualificado localmente (dados sintéticos):
 - Aplicação reservada Appointly: 6/6, sem mudanças no runtime.
 - Linhas de base no mesmo corpus: a v0.1.0 teve 10 falsos PASS críticos em 36; o candidato, nenhum.
 - Suíte em Windows 10 e Linux (Python 3.11 e 3.12); teste de mutação do módulo de decisão.
-- Metadados FTD v2.6.0 e o handoff de execução do candidato FTD v2.7.0.
+- FTD v2.6.0 e FTD v2.7.0, incluindo o handoff de execução da v2.7.0.
 
 Não qualificado: Azure ao vivo (publicação PASS/FAIL bloqueada), mobile e dispositivos físicos, ativação em sessão nova e linhas de base sem o FTE.
 

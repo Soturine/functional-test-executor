@@ -21,7 +21,7 @@ repository; nothing depends on a private workspace.
 | Arms C/D/E | `qualification/results/comparison-2026-12-06.json` | `qualification/comparison/run_arms.py` |
 | Assertiva audit | `qualification/results/assertiva-2026-12-07.json` | Assertiva installed in a throwaway venv |
 | Mutation | `qualification/results/mutation-2026-12-07.json` | `qualification/mutation/run_parallel.py` (Cosmic Ray in a throwaway venv) |
-| FTD v2.7.0 fixture | `tests/fixtures/ftd_v2_7_0_candidate.json` | `qualification/ftd-compat/generate_handoff_fixture.py` on a `git archive` of FTD `5a26669` |
+| FTD v2.7.0 fixture | `tests/fixtures/ftd_v2_7_0.json` | `qualification/ftd-compat/generate_handoff_fixture.py CHECKOUT OUT ca67230… v2.7.0` on an archive of the FTD `v2.7.0` tag |
 
 Mutation runs bind to the committed module and tests; the driver refuses a dirty tree. On Windows, Cosmic Ray
 restores files with CRLF, so compare content modulo line endings.
@@ -33,8 +33,8 @@ restores files with CRLF, so compare content modulo line endings.
 2. **Fresh-session activation** (M1) and **arms A and B** (agent without FTE, runner-only gate). These are
    token-heavy agentic runs and need authorization first.
 3. **Independent reviewer diversity**: a reviewer outside the author's model family, or a human (arm F).
-4. **FTD v2.7.0 release**: when FTD releases the handoff, regenerate the fixture from the release tag and
-   update the [matrix](../references/ftd-compatibility.md).
+4. **FTD releases after v2.7.0**: regenerate the fixture from each new tag and update the
+   [matrix](../references/ftd-compatibility.md).
 5. Mutation: all survivors are classified equivalent; re-run the full campaign only when `native_evidence.py` changes.
 6. Mobile, IoT and devices, only when the tools exist in the environment.
 
