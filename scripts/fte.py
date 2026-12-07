@@ -8,7 +8,10 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
-from ado import (
+# Sibling modules are imported explicitly so the CLI also works under `python -I` and from any directory.
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+from ado import (  # noqa: E402
     AUTH_TYPES,
     AzureDevOpsError,
     AzureReadClient,
