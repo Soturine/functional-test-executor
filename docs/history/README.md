@@ -11,3 +11,6 @@ directly. They record intent at the time; current behaviour is in `SKILL.md`, `r
 
 PR #1 (`docs/qe-lessons-agent-boundaries-20261125`, commit fee4e33) was cherry-picked as 8b62e23
 (`SKILL.md`, `procedures/execution.md`); its content is live, not historical.
+
+The traceability document links to `ECOSYSTEM_EVOLUTION_PROPOSAL.md`, its original name; here that file is
+`ecosystem-evolution-proposal-20261127.md`. The texts are not edited.

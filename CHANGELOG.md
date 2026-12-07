@@ -1,6 +1,11 @@
 # Changelog
 
-## 0.2.0-dev (unreleased)
+## 0.2.0 (2026-12-07)
+
+Qualified for local execution. Normative PASS/FAIL publication to Azure stays blocked. See
+`docs/release-readiness.md` and `docs/release-notes-0.2.0.md`.
+
+### Development candidate
 - Agent-led/native-first/tool-native procedure; semantic keyword routing removed.
 - FTD_METADATA_V1 initial readback support and structured request contract.
 - Exact Test Point selection, stricter publication and evidence paths/digests.
@@ -15,6 +20,14 @@
 - Offline execution report with selected point accounting; claimed outcomes distinguished from verified results.
 
 ### Qualification round (branch `feat/v0.2.0-qualification`)
+
+FTD v2.7.0 interoperability (candidate `5a26669`, unreleased):
+- `fte.py handoff` reads `ftd-execution-handoff/1`: re-derives `package_digest`, validates identity
+  (`export_key` + `definition_digest`), maps eligibility to readiness, never executes a retired alias, and joins
+  Azure cases by `ftd-key`. Definition drift is a DEFINITION_MISMATCH for review; neither side silently wins.
+- FTD_METADATA_V1 additive keys: `blocking_question_refs` block execution (BLOCKING_QUESTION); `maintenance`
+  lineage is surfaced as a signal. Malformed values are metadata issues.
+- v2.6.0 and plain manual cases are unaffected.
 
 Interoperability:
 - Shared Steps and Shared Parameters are fetched with GET and bound by revision into the case digest.
@@ -46,10 +59,21 @@ Reports:
 Fixes:
 - A cleanup failure is never reported as BLOCKED.
 - The CTRF export now has its required root fields.
+- A review whose diagnosis is a string no longer crashes the decision.
+- `fte.py` runs under `python -I` (isolated mode).
+- `fte --version`; the version comes from one `VERSION` file (reporter, CTRF, SKILL).
 
 Qualification:
 - Real Playwright dogfood (Shelfwise): 36/36 instances matched frozen gold, 0 critical false PASS, 0 false FAIL.
 - Held-out app (Appointly): 6/6 matched.
 - Arms C/D/E compared on the same corpus.
-- Assertiva 0.10.1 audit, plus Cosmic Ray mutation testing of the decision module.
+- Deterministic replay of the committed evidence (2026-12-07).
+- Assertiva 0.10.1 audit; its two unittest adapter limits are fixed in Assertiva 1.2.0 (verified).
+- Cosmic Ray mutation testing of the decision module, with targeted tests for the gaps found.
+- Suite on Windows 10 and Linux (Python 3.11, 3.12).
+- Not run: live Azure, fresh-session activation, arms A/B/F, mobile and devices.
 - See `docs/qualification-ledger.md`.
+
+Documentation:
+- Qualification ledger, release readiness, resumable handoff, security notes, reconciliation of PRs #1 and #2
+  (PR #2 kept verbatim in `docs/history/`), and release notes in English and Portuguese.
