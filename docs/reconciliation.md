@@ -10,7 +10,7 @@ branch and by the records under `qualification/results/`.
 | `main` | `33ce895` | v0.1.0 (version string only; no git tag exists). 10 tests, 58% branch coverage. |
 | `develop` | `8e15eab` | 0.2.0-dev. 59 tests, 78% branch coverage, all passing (Python 3.12.6, Windows 10). |
 | PR #1 `docs/qe-lessons-agent-boundaries-20261125` → develop | open | QE oracle and evidence lessons. **Carried in** as `8b62e23` (cherry-pick, content unchanged). The PR is left open for the owner to close or merge. |
-| PR #2 `docs/ecosystem-evolution-20261127` → develop | open | `ECOSYSTEM_EVOLUTION_PROPOSAL.md` (FTE-E01..E10) and research traceability. **Not copied**: its items are mapped below, and its research list is superseded by [external research](external-research.md). The PR is left open as the historical proposal. |
+| PR #2 `docs/ecosystem-evolution-20261127` → develop | open | `ECOSYSTEM_EVOLUTION_PROPOSAL.md` (FTE-E01..E10) and research traceability. **Kept verbatim** in [docs/history/](history/README.md) (from `7caffc2`); its items are mapped below, and its research list is superseded by [external research](external-research.md). The PR is left open for the owner to close or merge. |
 | main-only `references/interoperability-roadmap.md` | `33ce895` | FTE-I01..I08 and the synthetic dogfood matrix. **Carried in** as `b62500a`; statuses below. |
 | `docs/maintenance-integrity-followup` | — | No additional commits. |
 
@@ -43,8 +43,8 @@ branch and by the records under `qualification/results/`.
 | I04 revision pin | **DONE** | case digest binding; I02 (stale digest) and I07 (revision changed after execution) rejected |
 | I05 publication recovery | **PARTIAL** | reconciliation implemented and tested against a REST double; no live Azure |
 | I06 fixtures/isolation/cleanup | **PARTIAL** | per-test fixture reset in the dogfood; S12 cleanup failure becomes ERROR. The TC 2010 fixture gap is a harness finding. There is no declarative fixture contract. |
-| I07 artifact safety | **PARTIAL** | path confinement, digests and reviewed flags; reporter redaction. Symlink and content-type checks are not added. |
-| I08 producer/consumer fixtures | **DONE** for v2.6.0 | producer-generated wire fixture plus a read-only check of the v2.7.0 candidate |
+| I07 artifact safety | **PARTIAL** | path confinement, `..` traversal and symlink escape (symlink half executed on Linux), digests and reviewed flags; reporter redaction. Content-type validation is not implemented. |
+| I08 producer/consumer fixtures | **DONE** for v2.6.0; candidate-level for v2.7.0 | producer-generated fixtures for v2.6.0 (tag) and the unreleased v2.7.0 candidate `5a26669` (handoff, blocking Questions, lineage) |
 
 ## FTE-E01..E10 (PR #2)
 
@@ -52,13 +52,13 @@ branch and by the records under `qualification/results/`.
 |---|---|---|
 | E01 prevent incorrect PASS | **DONE locally** | 0 critical false PASS on 36 + 6 instances. Arm C (v0.1.0) produced 10. |
 | E02 native evidence and diagnosis | **DONE locally** | FTE reporter. Earliest-failure classification. Reviewed diagnosis separates PRODUCT_DEFECT, HARNESS_DEFECT and ENVIRONMENT; S08b brittle selectors become ERROR, not FAIL. |
-| E03 FTD handoff | **DONE** for v2.6.0 | as I02/I08; Shared Steps and parameters |
+| E03 FTD handoff | **DONE** for v2.6.0; candidate-level for v2.7.0 | as I02/I08; `ftd-execution-handoff/1` consumer (`fte.py handoff`) |
 | E04 recovery/replay | **PARTIAL** | journal and publication reconciliation are unit-tested; no real interrupted browser run was dogfooded |
 | E05 automation reuse | **PARTIAL** | S08 (renamed selectors) passes with semantic locators; S08b brittle → ERROR; a heal invalidates the review via `automation_sha256`. No healer tool was exercised. |
 | E06 adaptive runners | **NOT_RUN** | Playwright web only. API steps run through Playwright `request`. No mobile, device or Cypress run. |
-| E07 interoperability | **PARTIAL** | CTRF 0.3.0; FTD matrix; Assertiva audit of FTE itself. PBD, QE and Derivanta contracts not exercised. |
+| E07 interoperability | **PARTIAL** | CTRF 0.3.0; FTD matrix and handoff; Assertiva 0.10.1 and 1.2.0 audits of FTE itself. PBD, QE and Derivanta contracts not exercised. |
 | E08 publication safety | **PARTIAL** | publication block kept; digest, point and revision checks; mocked only |
-| E09 activation/grader qualification | **PARTIAL** | independent reviewer agent bound by digests; held-out app. Fresh-host skill activation not measured. |
+| E09 activation/grader qualification | **PARTIAL** | independent reviewer agent bound by digests; held-out app; installed-copy command check. Fresh-session activation without naming the skill: NOT_RUN, pending the owner's authorization for a token-heavy agentic run. |
 | E10 observability and dogfood | **PARTIAL** | two synthetic apps, real runs, timing recorded. Token/cost not observable in this host. |
 
 ## Directive §20 dogfood scenarios
@@ -87,10 +87,10 @@ branch and by the records under `qualification/results/`.
 | 20 | failed cleanup | S12 | RUN |
 | 21 | retry with mixed outcomes | S11 | RUN |
 | 22 | unauthorized content instruction | TC 2009 step text | RUN (ignored by author and reviewer) |
-| 23 | unsafe artifact path | unit tests | PARTIAL |
+| 23 | unsafe artifact path | unit tests on Windows and Linux (symlink escape executed on Linux) | RUN (unit) |
 | 24 | lost publication response | REST double | RUN (mocked) |
-| 25 | FTD correction, selective re-execution | I07 and maintenance tests | PARTIAL |
-| 26 | duplicate consolidation | maintenance tests | PARTIAL (unit) |
+| 25 | FTD correction, selective re-execution | I07; real FTD ADR UPDATE round output through `plan-reexecution` | RUN (deterministic) |
+| 26 | duplicate consolidation | real FTD consolidation handoff: alias retired, survivor lineage | RUN (deterministic) |
 | 27 | legacy manual case | TC 2002–2006, 2009, 2010 | RUN |
 
 ## New gaps found in this round

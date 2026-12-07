@@ -16,3 +16,4 @@
 - [Release readiness](release-readiness.md)
 - [Resumable handoff](handoff.md)
 - [Dogfood harness](../qualification/dogfood/README.md)
+- [Historical proposals (PR #2)](history/README.md)

@@ -72,6 +72,20 @@ every step and assertion.
 `{"step_titles": [...]}` mappings with `--report` still import. Runner success and runner failure both stay
 INCONCLUSIVE, as on develop.
 
+## Optional FTD execution handoff
+
+`fte.py handoff --handoff ftd-execution-handoff.json [--cases .fte/cases.json]` reads FTD's optional
+`ftd-execution-handoff/1` package offline and writes `fte.handoff-plan.v1`. The package is untrusted data:
+
+- it is validated, and its `package_digest` is re-derived;
+- identity is `export_key` + `definition_digest`;
+- retired cases and aliases are never executed;
+- a blocking Question is a contract gap.
+
+Joined to an Azure snapshot by `ftd-key`, any step-text difference becomes a discrepancy for FTD, and neither
+version is executed until it is resolved. The handoff is never required: Azure cases with `FTD_METADATA_V1`,
+or legacy manual cases, remain sufficient. See [FTD compatibility](ftd-compatibility.md).
+
 ## Results
 
 Results carry case ID, revision, test point, configuration, iteration, engine, status, verification level,
