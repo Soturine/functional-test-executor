@@ -515,6 +515,7 @@ def build_parser() -> argparse.ArgumentParser:
         prog="fte",
         description="Functional Test Executor helper",
     )
+    parser.add_argument("--version", action="version", version=f"fte {reporting.VERSION}")
     sub = parser.add_subparsers(dest="command", required=True)
 
     fetch = sub.add_parser(

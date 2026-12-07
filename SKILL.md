@@ -3,7 +3,7 @@ name: functional-test-executor
 description: Execute approved functional Test Cases using the host agent and native tools. Read Azure Test Plans or explicitly selected local cases, interpret each step, discover suitable tools, execute directly or author and run reusable automation, preserve oracles, collect evidence and publish verified results only with approval. Use for functional QA, regression, automation generation and execution evidence.
 metadata:
   author: Soturine
-  version: "0.2.0-dev"
+  version: "0.2.0"
 ---
 
 # Functional Test Executor

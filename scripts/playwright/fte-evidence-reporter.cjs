@@ -16,7 +16,7 @@ const path = require('path');
 const crypto = require('crypto');
 
 const SCHEMA = 'fte.native-evidence.v1';
-const REPORTER_VERSION = '0.2.0-dev';
+const REPORTER_VERSION = '0.2.0';
 const MAX_MESSAGE = 2000;
 
 const os = require('os');

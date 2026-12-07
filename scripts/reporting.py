@@ -8,6 +8,9 @@ from pathlib import Path
 
 from ado import resolve_point_assignments
 
+_VERSION_FILE = Path(__file__).resolve().parents[1] / "VERSION"
+VERSION = _VERSION_FILE.read_text(encoding="utf-8").strip() if _VERSION_FILE.is_file() else "unknown"
+
 ATTEMPTED = {"PASS", "FAIL", "BLOCKED", "ERROR", "INCONCLUSIVE", "ABORTED", "MANUAL_REQUIRED"}
 CTRF_STATUS = {"PASS": "passed", "FAIL": "failed", "SKIPPED": "skipped", "NOT_RUN": "skipped"}
 
@@ -93,7 +96,7 @@ def ctrf(doc):
         tests.append(test)
     summary = Counter(t["status"] for t in tests)
     return {"reportFormat": "CTRF", "specVersion": "0.3.0",
-            "results": {"tool": {"name": "functional-test-executor", "version": "0.2.0-dev"},
+            "results": {"tool": {"name": "functional-test-executor", "version": VERSION},
                         "summary": {"tests": len(tests), **{k: summary.get(k, 0) for k in
                                                             ("passed", "failed", "skipped", "pending", "other")},
                                     "start": 0, "stop": 0},

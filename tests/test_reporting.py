@@ -42,6 +42,14 @@ class ReportingTests(unittest.TestCase):
         allowed = {"passed", "failed", "skipped", "pending", "other"}
         self.assertTrue(all(t["status"] in allowed for t in tests))
 
+    def test_version_comes_from_the_version_file(self):
+        expected = (Path(__file__).resolve().parents[1] / "VERSION").read_text(encoding="utf-8").strip()
+        self.assertEqual(expected, reporting.VERSION)
+        doc = reporting.build_report({"test_cases": [{"id": 1}]}, {"results": []})
+        self.assertEqual(expected, reporting.ctrf(doc)["results"]["tool"]["version"])
+        skill = (Path(__file__).resolve().parents[1] / "SKILL.md").read_text(encoding="utf-8")
+        self.assertIn(f'version: "{expected}"', skill)
+
     def test_local_case_without_point(self):
         doc = reporting.build_report({"test_cases": [{"id": 1}]}, {"results": []})
         self.assertEqual({"NOT_RUN": 1}, doc["counts"])
