@@ -61,7 +61,8 @@
  "notes": [
   "Cosmic Ray restores the module with CRLF on Windows; the driver compares content modulo line endings (fixed in 6459c98; 38b33f4 was unparseable).",
   "Mutant counts differ between 83c5de7 and later commits because the module changed.",
-  "CLOSED_VOCABULARY_ORDER and REMAINING_GAP entries are not claimed killed or equivalent."
+  "CLOSED_VOCABULARY_ORDER and REMAINING_GAP entries are not claimed killed or equivalent.",
+  "No mutation-score target is set; the review prioritises survivors by what they could compromise."
  ],
  "survivors": [
   {
@@ -254,7 +255,11 @@
    "operator": "ReplaceComparisonOperator_NotEq_IsNot",
    "mutated": "if any(not isinstance(t, str) or not t.strip() for t in titles) or len(set(titles)) is not len(titles):",
    "category": "IS_LITERAL",
-   "rationale": "identity on interned strings or small ints in fixtures"
+   "rationale": "identity on interned strings or small ints in fixtures",
+   "review": {
+    "outcome": "EQUIVALENT_ACCEPTED",
+    "reason": "set size never exceeds list size; small ints"
+   }
   },
   {
    "line": 75,
@@ -270,7 +275,11 @@
    "operator": "ReplaceComparisonOperator_Eq_LtE",
    "mutated": "if written.get(\"kind\") <= \"shared_steps\":",
    "category": "CLOSED_VOCABULARY_ORDER",
-   "rationale": "order comparison over a closed set of status/category/kind values; likely equivalent, not proven"
+   "rationale": "order comparison over a closed set of status/category/kind values; likely equivalent, not proven",
+   "review": {
+    "outcome": "EQUIVALENT_ACCEPTED",
+    "reason": "case step kinds are {step, shared_steps}; 'step' <= 'shared_steps' is false"
+   }
   },
   {
    "line": 84,
@@ -278,7 +287,11 @@
    "operator": "ReplaceComparisonOperator_NotEq_IsNot",
    "mutated": "if seen_ids & set(ids) or len(set(ids)) is not len(ids):",
    "category": "IS_LITERAL",
-   "rationale": "identity on interned strings or small ints in fixtures"
+   "rationale": "identity on interned strings or small ints in fixtures",
+   "review": {
+    "outcome": "EQUIVALENT_ACCEPTED",
+    "reason": "set size never exceeds list size; small ints"
+   }
   },
   {
    "line": 84,
@@ -294,7 +307,11 @@
    "operator": "ReplaceAndWithOr",
    "mutated": "while parent is not None or parent in by_seq:",
    "category": "REMAINING_GAP",
-   "rationale": "dangling parent_seq not exercised"
+   "rationale": "dangling parent_seq not exercised",
+   "review": {
+    "outcome": "KILLED",
+    "by": "67275bb"
+   }
   },
   {
    "line": 103,
@@ -302,7 +319,11 @@
    "operator": "NumberReplacer",
    "mutated": "return chain[- 0] if chain else step",
    "category": "REMAINING_GAP",
-   "rationale": "nested test.step chains not exercised"
+   "rationale": "nested test.step chains not exercised",
+   "review": {
+    "outcome": "KILLED",
+    "by": "67275bb"
+   }
   },
   {
    "line": 103,
@@ -310,7 +331,11 @@
    "operator": "ReplaceUnaryOperator_USub_Not",
    "mutated": "return chain[not 1] if chain else step",
    "category": "REMAINING_GAP",
-   "rationale": "nested test.step chains not exercised"
+   "rationale": "nested test.step chains not exercised",
+   "review": {
+    "outcome": "KILLED",
+    "by": "67275bb"
+   }
   },
   {
    "line": 106,
@@ -406,7 +431,11 @@
    "operator": "ReplaceComparisonOperator_Eq_GtE",
    "mutated": "return \"TEST_TIMEOUT\" if attempt.get(\"status\") >= \"timedOut\" else \"UNCLASSIFIED_ERROR\"",
    "category": "CLOSED_VOCABULARY_ORDER",
-   "rationale": "order comparison over a closed set of status/category/kind values; likely equivalent, not proven"
+   "rationale": "order comparison over a closed set of status/category/kind values; likely equivalent, not proven",
+   "review": {
+    "outcome": "EQUIVALENT_ACCEPTED",
+    "reason": "Playwright statuses: only 'timedOut' sorts at or above 'timedOut'"
+   }
   },
   {
    "line": 111,
@@ -414,7 +443,11 @@
    "operator": "ReplaceBinaryOperator_BitOr_BitXor",
    "mutated": "categories = {step.get(\"category\")} ^ {a.get(\"category\") for a in _ancestors(step, by_seq)}",
    "category": "REMAINING_GAP",
-   "rationale": "set union vs xor differs only when an ancestor repeats the step's own category"
+   "rationale": "set union vs xor differs only when an ancestor repeats the step's own category",
+   "review": {
+    "outcome": "KILLED",
+    "by": "67275bb"
+   }
   },
   {
    "line": 114,
@@ -422,7 +455,11 @@
    "operator": "ReplaceBinaryOperator_BitOr_BitXor",
    "mutated": "titles = {step.get(\"title\")} ^ {a.get(\"title\") for a in _ancestors(step, by_seq)}",
    "category": "REMAINING_GAP",
-   "rationale": "same, for titles"
+   "rationale": "same, for titles",
+   "review": {
+    "outcome": "EQUIVALENT_ACCEPTED",
+    "reason": "union vs xor differs only if a step repeats an ancestor's title; the reporter never nests 'After Hooks' in itself"
+   }
   },
   {
    "line": 120,
@@ -430,7 +467,11 @@
    "operator": "ReplaceComparisonOperator_Eq_LtE",
    "mutated": "if step.get(\"category\") <= \"expect\":",
    "category": "CLOSED_VOCABULARY_ORDER",
-   "rationale": "order comparison over a closed set of status/category/kind values; likely equivalent, not proven"
+   "rationale": "order comparison over a closed set of status/category/kind values; likely equivalent, not proven",
+   "review": {
+    "outcome": "EQUIVALENT_ACCEPTED",
+    "reason": "reporter categories: only 'expect' sorts at or below 'expect'"
+   }
   },
   {
    "line": 122,
@@ -438,7 +479,11 @@
    "operator": "ReplaceComparisonOperator_Eq_LtE",
    "mutated": "if step.get(\"category\") <= \"pw:api\":",
    "category": "CLOSED_VOCABULARY_ORDER",
-   "rationale": "order comparison over a closed set of status/category/kind values; likely equivalent, not proven"
+   "rationale": "order comparison over a closed set of status/category/kind values; likely equivalent, not proven",
+   "review": {
+    "outcome": "EQUIVALENT_ACCEPTED",
+    "reason": "hook/fixture and expect return earlier; only 'pw:api' remains at or below 'pw:api'"
+   }
   },
   {
    "line": 134,
@@ -446,7 +491,11 @@
    "operator": "ReplaceComparisonOperator_Eq_GtE",
    "mutated": "top_steps = [s for s in steps if s.get(\"category\") >= \"test.step\" and s.get(\"parent_seq\") is None]",
    "category": "CLOSED_VOCABULARY_ORDER",
-   "rationale": "order comparison over a closed set of status/category/kind values; likely equivalent, not proven"
+   "rationale": "order comparison over a closed set of status/category/kind values; likely equivalent, not proven",
+   "review": {
+    "outcome": "EQUIVALENT_ACCEPTED",
+    "reason": "reporter categories: only 'test.step' sorts at or above 'test.step'"
+   }
   },
   {
    "line": 146,
@@ -478,7 +527,11 @@
    "operator": "ReplaceComparisonOperator_Eq_GtE",
    "mutated": "expects = [s for s in steps if s.get(\"category\") >= \"expect\"]",
    "category": "REMAINING_GAP",
-   "rationale": "expect filter order mutant not observable in current fixtures"
+   "rationale": "expect filter order mutant not observable in current fixtures",
+   "review": {
+    "outcome": "KILLED",
+    "by": "67275bb"
+   }
   },
   {
    "line": 168,
@@ -486,7 +539,11 @@
    "operator": "ReplaceComparisonOperator_Eq_IsNot",
    "mutated": "expects = [s for s in steps if s.get(\"category\") is not \"expect\"]",
    "category": "IS_LITERAL",
-   "rationale": "identity on interned strings or small ints in fixtures"
+   "rationale": "identity on interned strings or small ints in fixtures",
+   "review": {
+    "outcome": "KILLED",
+    "by": "67275bb"
+   }
   },
   {
    "line": 168,
@@ -494,7 +551,11 @@
    "operator": "ReplaceComparisonOperator_Eq_LtE",
    "mutated": "expects = [s for s in steps if s.get(\"category\") <= \"expect\"]",
    "category": "REMAINING_GAP",
-   "rationale": "expect filter order mutant not observable in current fixtures"
+   "rationale": "expect filter order mutant not observable in current fixtures",
+   "review": {
+    "outcome": "EQUIVALENT_ACCEPTED",
+    "reason": "reporter categories: none sorts below 'expect'"
+   }
   },
   {
    "line": 188,
@@ -502,7 +563,11 @@
    "operator": "ReplaceComparisonOperator_NotEq_Gt",
    "mutated": "if top.get(\"title\") != bound[\"native_step\"] or top.get(\"category\") > \"test.step\" or in_setup:",
    "category": "REMAINING_GAP",
-   "rationale": "top-level step category checks not separated in fixtures"
+   "rationale": "top-level step category checks not separated in fixtures",
+   "review": {
+    "outcome": "KILLED",
+    "by": "67275bb"
+   }
   },
   {
    "line": 188,
@@ -510,7 +575,11 @@
    "operator": "ReplaceComparisonOperator_NotEq_Is",
    "mutated": "if top.get(\"title\") != bound[\"native_step\"] or top.get(\"category\") is \"test.step\" or in_setup:",
    "category": "IS_LITERAL",
-   "rationale": "identity on interned strings or small ints in fixtures"
+   "rationale": "identity on interned strings or small ints in fixtures",
+   "review": {
+    "outcome": "KILLED",
+    "by": "67275bb"
+   }
   },
   {
    "line": 188,
@@ -518,7 +587,11 @@
    "operator": "ReplaceComparisonOperator_NotEq_Lt",
    "mutated": "if top.get(\"title\") != bound[\"native_step\"] or top.get(\"category\") < \"test.step\" or in_setup:",
    "category": "REMAINING_GAP",
-   "rationale": "top-level step category checks not separated in fixtures"
+   "rationale": "top-level step category checks not separated in fixtures",
+   "review": {
+    "outcome": "EQUIVALENT_ACCEPTED",
+    "reason": "every non-test.step category sorts below 'test.step', so '<' equals '!='"
+   }
   },
   {
    "line": 188,
@@ -526,7 +599,11 @@
    "operator": "ReplaceOrWithAnd",
    "mutated": "if top.get(\"title\") != bound[\"native_step\"] or top.get(\"category\") != \"test.step\" and in_setup:",
    "category": "REMAINING_GAP",
-   "rationale": "top-level step category checks not separated in fixtures"
+   "rationale": "top-level step category checks not separated in fixtures",
+   "review": {
+    "outcome": "KILLED",
+    "by": "67275bb"
+   }
   },
   {
    "line": 196,
@@ -534,7 +611,11 @@
    "operator": "ReplaceBinaryOperator_Sub_BitXor",
    "mutated": "for aid in sorted(set(by_id) ^ bound_ids):",
    "category": "REMAINING_GAP",
-   "rationale": "bound assertion ids absent from evidence not separately pinned"
+   "rationale": "bound assertion ids absent from evidence not separately pinned",
+   "review": {
+    "outcome": "KILLED",
+    "by": "67275bb"
+   }
   },
   {
    "line": 201,
@@ -542,7 +623,11 @@
    "operator": "ReplaceBinaryOperator_BitOr_BitXor",
    "mutated": "phase = {item.get(\"title\")} ^ {a.get(\"title\") for a in _ancestors(item, by_seq)}",
    "category": "REMAINING_GAP",
-   "rationale": "same, for phase titles"
+   "rationale": "same, for phase titles",
+   "review": {
+    "outcome": "EQUIVALENT_ACCEPTED",
+    "reason": "same as line 114, for hook error phases"
+   }
   },
   {
    "line": 217,
@@ -550,7 +635,11 @@
    "operator": "ReplaceComparisonOperator_Eq_GtE",
    "mutated": "\"step\": title_to_index.get((top or {}).get(\"title\")) if top and top.get(\"category\") >= \"test.step\" else None,",
    "category": "CLOSED_VOCABULARY_ORDER",
-   "rationale": "order comparison over a closed set of status/category/kind values; likely equivalent, not proven"
+   "rationale": "order comparison over a closed set of status/category/kind values; likely equivalent, not proven",
+   "review": {
+    "outcome": "EQUIVALENT_ACCEPTED",
+    "reason": "step attribution differs only for a non-step top with a bound title, which line 188 already flags as blocking before any FAIL"
+   }
   },
   {
    "line": 217,
@@ -558,7 +647,11 @@
    "operator": "ReplaceComparisonOperator_Eq_IsNot",
    "mutated": "\"step\": title_to_index.get((top or {}).get(\"title\")) if top and top.get(\"category\") is not \"test.step\" else None,",
    "category": "IS_LITERAL",
-   "rationale": "identity on interned strings or small ints in fixtures"
+   "rationale": "identity on interned strings or small ints in fixtures",
+   "review": {
+    "outcome": "EQUIVALENT_ACCEPTED",
+    "reason": "step attribution differs only for a non-step top with a bound title, which line 188 already flags as blocking before any FAIL"
+   }
   },
   {
    "line": 217,
@@ -566,7 +659,11 @@
    "operator": "ReplaceComparisonOperator_Eq_LtE",
    "mutated": "\"step\": title_to_index.get((top or {}).get(\"title\")) if top and top.get(\"category\") <= \"test.step\" else None,",
    "category": "CLOSED_VOCABULARY_ORDER",
-   "rationale": "order comparison over a closed set of status/category/kind values; likely equivalent, not proven"
+   "rationale": "order comparison over a closed set of status/category/kind values; likely equivalent, not proven",
+   "review": {
+    "outcome": "EQUIVALENT_ACCEPTED",
+    "reason": "step attribution differs only for a non-step top with a bound title, which line 188 already flags as blocking before any FAIL"
+   }
   },
   {
    "line": 232,
@@ -1102,7 +1199,11 @@
    "operator": "ReplaceComparisonOperator_Eq_GtE",
    "mutated": "if objective >= \"SKIPPED\":",
    "category": "CLOSED_VOCABULARY_ORDER",
-   "rationale": "order comparison over a closed set of status/category/kind values; likely equivalent, not proven"
+   "rationale": "order comparison over a closed set of status/category/kind values; likely equivalent, not proven",
+   "review": {
+    "outcome": "EQUIVALENT_ACCEPTED",
+    "reason": "objective is internal: {SKIPPED, INTERRUPTED, COMPLETE, INCOMPLETE, FAILED}; order and identity of interned constants coincide"
+   }
   },
   {
    "line": 296,
@@ -1110,7 +1211,11 @@
    "operator": "ReplaceComparisonOperator_Eq_Is",
    "mutated": "if objective is \"SKIPPED\":",
    "category": "IS_LITERAL",
-   "rationale": "identity on interned strings or small ints in fixtures"
+   "rationale": "identity on interned strings or small ints in fixtures",
+   "review": {
+    "outcome": "EQUIVALENT_ACCEPTED",
+    "reason": "objective is internal: {SKIPPED, INTERRUPTED, COMPLETE, INCOMPLETE, FAILED}; order and identity of interned constants coincide"
+   }
   },
   {
    "line": 298,
@@ -1118,7 +1223,11 @@
    "operator": "ReplaceComparisonOperator_Eq_GtE",
    "mutated": "if objective >= \"INTERRUPTED\":",
    "category": "CLOSED_VOCABULARY_ORDER",
-   "rationale": "order comparison over a closed set of status/category/kind values; likely equivalent, not proven"
+   "rationale": "order comparison over a closed set of status/category/kind values; likely equivalent, not proven",
+   "review": {
+    "outcome": "EQUIVALENT_ACCEPTED",
+    "reason": "same internal objective vocabulary"
+   }
   },
   {
    "line": 298,
@@ -1126,7 +1235,11 @@
    "operator": "ReplaceComparisonOperator_Eq_Is",
    "mutated": "if objective is \"INTERRUPTED\":",
    "category": "IS_LITERAL",
-   "rationale": "identity on interned strings or small ints in fixtures"
+   "rationale": "identity on interned strings or small ints in fixtures",
+   "review": {
+    "outcome": "EQUIVALENT_ACCEPTED",
+    "reason": "same internal objective vocabulary"
+   }
   },
   {
    "line": 300,
@@ -1134,7 +1247,11 @@
    "operator": "ReplaceComparisonOperator_Eq_Is",
    "mutated": "if objective is \"COMPLETE\":",
    "category": "IS_LITERAL",
-   "rationale": "identity on interned strings or small ints in fixtures"
+   "rationale": "identity on interned strings or small ints in fixtures",
+   "review": {
+    "outcome": "EQUIVALENT_ACCEPTED",
+    "reason": "same internal objective vocabulary"
+   }
   },
   {
    "line": 300,
@@ -1142,7 +1259,11 @@
    "operator": "ReplaceComparisonOperator_Eq_LtE",
    "mutated": "if objective <= \"COMPLETE\":",
    "category": "CLOSED_VOCABULARY_ORDER",
-   "rationale": "order comparison over a closed set of status/category/kind values; likely equivalent, not proven"
+   "rationale": "order comparison over a closed set of status/category/kind values; likely equivalent, not proven",
+   "review": {
+    "outcome": "EQUIVALENT_ACCEPTED",
+    "reason": "same internal objective vocabulary"
+   }
   },
   {
    "line": 304,
@@ -1150,7 +1271,11 @@
    "operator": "ReplaceComparisonOperator_NotEq_Lt",
    "mutated": "if verdict and verdict < \"PASS\":",
    "category": "CLOSED_VOCABULARY_ORDER",
-   "rationale": "order comparison over a closed set of status/category/kind values; likely equivalent, not proven"
+   "rationale": "order comparison over a closed set of status/category/kind values; likely equivalent, not proven",
+   "review": {
+    "outcome": "KILLED",
+    "by": "67275bb"
+   }
   },
   {
    "line": 307,
@@ -1158,7 +1283,11 @@
    "operator": "ReplaceComparisonOperator_Eq_GtE",
    "mutated": "if objective >= \"INCOMPLETE\":",
    "category": "CLOSED_VOCABULARY_ORDER",
-   "rationale": "order comparison over a closed set of status/category/kind values; likely equivalent, not proven"
+   "rationale": "order comparison over a closed set of status/category/kind values; likely equivalent, not proven",
+   "review": {
+    "outcome": "EQUIVALENT_ACCEPTED",
+    "reason": "same internal objective vocabulary"
+   }
   },
   {
    "line": 307,
@@ -1166,7 +1295,11 @@
    "operator": "ReplaceComparisonOperator_Eq_Is",
    "mutated": "if objective is \"INCOMPLETE\":",
    "category": "IS_LITERAL",
-   "rationale": "identity on interned strings or small ints in fixtures"
+   "rationale": "identity on interned strings or small ints in fixtures",
+   "review": {
+    "outcome": "EQUIVALENT_ACCEPTED",
+    "reason": "same internal objective vocabulary"
+   }
   },
   {
    "line": 320,
@@ -1182,7 +1315,11 @@
    "operator": "ReplaceComparisonOperator_Eq_Is",
    "mutated": "and not (f[\"code\"] is \"ASSERTION_NOT_EXECUTED\" and f.get(\"step\") == failed_step)]",
    "category": "IS_LITERAL",
-   "rationale": "identity on interned strings or small ints in fixtures"
+   "rationale": "identity on interned strings or small ints in fixtures",
+   "review": {
+    "outcome": "EQUIVALENT_ACCEPTED",
+    "reason": "flag codes are internal interned constants; step indices are small ints"
+   }
   },
   {
    "line": 320,
@@ -1190,7 +1327,11 @@
    "operator": "ReplaceComparisonOperator_Eq_Is",
    "mutated": "and not (f[\"code\"] == \"ASSERTION_NOT_EXECUTED\" and f.get(\"step\") is failed_step)]",
    "category": "IS_LITERAL",
-   "rationale": "identity on interned strings or small ints in fixtures"
+   "rationale": "identity on interned strings or small ints in fixtures",
+   "review": {
+    "outcome": "EQUIVALENT_ACCEPTED",
+    "reason": "flag codes are internal interned constants; step indices are small ints"
+   }
   },
   {
    "line": 341,
@@ -1382,7 +1523,11 @@
    "operator": "ReplaceComparisonOperator_Eq_GtE",
    "mutated": "project = next((p for p in evidence.get(\"projects\") or [] if p.get(\"name\") >= binding[\"project\"]), {})",
    "category": "REMAINING_GAP",
-   "rationale": "project lookup order across differently named projects"
+   "rationale": "project lookup order across differently named projects",
+   "review": {
+    "outcome": "KILLED",
+    "by": "67275bb"
+   }
   },
   {
    "line": 370,
@@ -1390,7 +1535,11 @@
    "operator": "ReplaceComparisonOperator_Eq_GtE",
    "mutated": "if final.get(\"status\") >= \"passed\" and any(s != \"passed\" for s in statuses[:-1]):",
    "category": "REMAINING_GAP",
-   "rationale": "final status ordering (skipped/timedOut after retries)"
+   "rationale": "final status ordering (skipped/timedOut after retries)",
+   "review": {
+    "outcome": "KILLED",
+    "by": "67275bb"
+   }
   },
   {
    "line": 370,
@@ -1398,7 +1547,11 @@
    "operator": "ReplaceComparisonOperator_Eq_IsNot",
    "mutated": "if final.get(\"status\") is not \"passed\" and any(s != \"passed\" for s in statuses[:-1]):",
    "category": "IS_LITERAL",
-   "rationale": "identity on interned strings or small ints in fixtures"
+   "rationale": "identity on interned strings or small ints in fixtures",
+   "review": {
+    "outcome": "KILLED",
+    "by": "67275bb"
+   }
   },
   {
    "line": 370,
@@ -1406,7 +1559,11 @@
    "operator": "ReplaceComparisonOperator_Eq_LtE",
    "mutated": "if final.get(\"status\") <= \"passed\" and any(s != \"passed\" for s in statuses[:-1]):",
    "category": "REMAINING_GAP",
-   "rationale": "final status ordering (skipped/timedOut after retries)"
+   "rationale": "final status ordering (skipped/timedOut after retries)",
+   "review": {
+    "outcome": "KILLED",
+    "by": "67275bb"
+   }
   },
   {
    "line": 370,
@@ -1414,7 +1571,11 @@
    "operator": "ReplaceComparisonOperator_NotEq_IsNot",
    "mutated": "if final.get(\"status\") == \"passed\" and any(s is not \"passed\" for s in statuses[:-1]):",
    "category": "IS_LITERAL",
-   "rationale": "identity on interned strings or small ints in fixtures"
+   "rationale": "identity on interned strings or small ints in fixtures",
+   "review": {
+    "outcome": "EQUIVALENT_ACCEPTED",
+    "reason": "Playwright retries only after a failed attempt, so no earlier attempt is 'passed' (identity and slice mutants)"
+   }
   },
   {
    "line": 370,
@@ -1454,7 +1615,11 @@
    "operator": "ReplaceComparisonOperator_Eq_Is",
    "mutated": "written = next((s for s in case[\"steps\"] if s[\"index\"] is earliest[\"step\"]), {})",
    "category": "IS_LITERAL",
-   "rationale": "identity on interned strings or small ints in fixtures"
+   "rationale": "identity on interned strings or small ints in fixtures",
+   "review": {
+    "outcome": "EQUIVALENT_ACCEPTED",
+    "reason": "step indices are ordered small ints"
+   }
   },
   {
    "line": 418,
@@ -1742,7 +1907,11 @@
    "operator": "ReplaceComparisonOperator_Eq_Is",
    "mutated": "point_record = next(p for p in case.get(\"point_assignments\") or [] if p[\"id\"] is point)",
    "category": "IS_LITERAL",
-   "rationale": "identity on interned strings or small ints in fixtures"
+   "rationale": "identity on interned strings or small ints in fixtures",
+   "review": {
+    "outcome": "EQUIVALENT_ACCEPTED",
+    "reason": "unique_point returns the id object from the same assignment list: identity holds"
+   }
   },
   {
    "line": 456,
@@ -1758,7 +1927,11 @@
    "operator": "ReplaceComparisonOperator_NotEq_IsNot",
    "mutated": "if (iteration is None) is not (not declared) or (iteration is not None and iteration not in declared):",
    "category": "IS_LITERAL",
-   "rationale": "identity on interned strings or small ints in fixtures"
+   "rationale": "identity on interned strings or small ints in fixtures",
+   "review": {
+    "outcome": "EQUIVALENT_ACCEPTED",
+    "reason": "booleans are singletons"
+   }
   },
   {
    "line": 459,
@@ -1790,7 +1963,11 @@
    "operator": "ReplaceComparisonOperator_NotEq_IsNot",
    "mutated": "if len(set(map(str, iterations))) is not len(iterations):",
    "category": "IS_LITERAL",
-   "rationale": "identity on interned strings or small ints in fixtures"
+   "rationale": "identity on interned strings or small ints in fixtures",
+   "review": {
+    "outcome": "EQUIVALENT_ACCEPTED",
+    "reason": "set size never exceeds list size; small ints"
+   }
   },
   {
    "line": 471,
@@ -1822,7 +1999,11 @@
    "operator": "ReplaceComparisonOperator_IsNot_Is",
    "mutated": "rows.sort(key=lambda r: (r[\"iteration\"] is None, r[\"iteration\"] or 0))",
    "category": "IS_LITERAL",
-   "rationale": "identity on interned strings or small ints in fixtures"
+   "rationale": "identity on interned strings or small ints in fixtures",
+   "review": {
+    "outcome": "EQUIVALENT_ACCEPTED",
+    "reason": "a None iteration only occurs alone"
+   }
   },
   {
    "line": 473,
@@ -1870,7 +2051,11 @@
    "operator": "ReplaceComparisonOperator_Eq_Is",
    "mutated": "head = rows[0] if len(rows) == 1 else next((r for r in rows if r[\"status\"] is status), rows[0])",
    "category": "IS_LITERAL",
-   "rationale": "identity on interned strings or small ints in fixtures"
+   "rationale": "identity on interned strings or small ints in fixtures",
+   "review": {
+    "outcome": "EQUIVALENT_ACCEPTED",
+    "reason": "statuses are internal interned constants; head choice coincides"
+   }
   },
   {
    "line": 475,
@@ -1910,7 +2095,11 @@
    "operator": "ReplaceComparisonOperator_Eq_Is",
    "mutated": "point_record = next(p for p in case[\"point_assignments\"] if p[\"id\"] is point)",
    "category": "IS_LITERAL",
-   "rationale": "identity on interned strings or small ints in fixtures"
+   "rationale": "identity on interned strings or small ints in fixtures",
+   "review": {
+    "outcome": "EQUIVALENT_ACCEPTED",
+    "reason": "unique_point returns the id object from the same assignment list: identity holds"
+   }
   },
   {
    "line": 476,
@@ -1926,7 +2115,11 @@
    "operator": "ReplaceComparisonOperator_Eq_Is",
    "mutated": "\"verification\": {\"level\": \"ASSERTION_VERIFIED\" if all(r[\"level\"] is \"ASSERTION_VERIFIED\" for r in rows)",
    "category": "IS_LITERAL",
-   "rationale": "identity on interned strings or small ints in fixtures"
+   "rationale": "identity on interned strings or small ints in fixtures",
+   "review": {
+    "outcome": "EQUIVALENT_ACCEPTED",
+    "reason": "levels are internal: {ASSERTION_VERIFIED, RUNNER_ONLY}"
+   }
   },
   {
    "line": 482,
@@ -1934,7 +2127,23 @@
    "operator": "ReplaceComparisonOperator_Eq_LtE",
    "mutated": "\"verification\": {\"level\": \"ASSERTION_VERIFIED\" if all(r[\"level\"] <= \"ASSERTION_VERIFIED\" for r in rows)",
    "category": "CLOSED_VOCABULARY_ORDER",
-   "rationale": "order comparison over a closed set of status/category/kind values; likely equivalent, not proven"
+   "rationale": "order comparison over a closed set of status/category/kind values; likely equivalent, not proven",
+   "review": {
+    "outcome": "EQUIVALENT_ACCEPTED",
+    "reason": "levels are internal: {ASSERTION_VERIFIED, RUNNER_ONLY}"
+   }
   }
- ]
+ ],
+ "targeted_review": {
+  "date": "2026-12-07",
+  "scope": "the 15 REMAINING_GAP, 13 CLOSED_VOCABULARY_ORDER and 21 IS_LITERAL survivors (49)",
+  "priority": "identity, evidence integrity, mandatory assertions, Test Point selection, configuration, retries, result classification",
+  "method": "each mutant re-applied to a git archive copy of HEAD with the new tests; baseline suite verified green first; no full re-run",
+  "tests_commit": "67275bb",
+  "killed": 15,
+  "equivalent_accepted": 34,
+  "runtime_defects_found": 0,
+  "gates_changed": false,
+  "residual_risk": "Equivalences over the reporter's category and Playwright's status vocabularies assume those vocabularies; forged evidence with other values stays non-PASS but may be classified as UNCLASSIFIED_ERROR or TEST_TIMEOUT."
+ }
 }

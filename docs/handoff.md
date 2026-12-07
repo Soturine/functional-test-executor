@@ -35,7 +35,7 @@ restores files with CRLF, so compare content modulo line endings.
 3. **Independent reviewer diversity**: a reviewer outside the author's model family, or a human (arm F).
 4. **FTD v2.7.0 release**: when FTD releases the handoff, regenerate the fixture from the release tag and
    update the [matrix](../references/ftd-compatibility.md).
-5. Remaining surviving mutants that are not equivalent (listed in the mutation record).
+5. Mutation: all survivors are classified equivalent; re-run the full campaign only when `native_evidence.py` changes.
 6. Mobile, IoT and devices, only when the tools exist in the environment.
 
 ## Rules that carry over

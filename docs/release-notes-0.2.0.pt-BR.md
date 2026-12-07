@@ -41,7 +41,7 @@ DevOps continua bloqueada até uma qualificação real e autorizada. O Azure ao 
 | Mesmo corpus, v0.1.0 (`main`) | 21/36; 10 falsos PASS críticos; 4 falsos FAIL |
 | Mesmo corpus, `develop` anterior | 13/36; nunca PASS nem FAIL |
 | Replay determinístico (2026-12-07) | Reservada 6/6, controles de identidade 9/9; Shelfwise 34/36, com 2 pontos recusados como REVIEW_STALE (falha fechada) |
-| Teste de mutação, módulo de decisão | 1069 mutantes, 78,1 % eliminados; todo sobrevivente classificado (198 equivalentes ou `is`-literal, 8 eliminados depois por testes direcionados, 13 provavelmente equivalentes, 15 lacunas abertas) |
+| Teste de mutação, módulo de decisão | 1069 mutantes, 835 eliminados na execução completa; mais 23 eliminados por testes direcionados; os outros 211 revisados e classificados como equivalentes, sem lacunas abertas e sem defeito de runtime encontrado |
 | Plataformas | Windows 10 (Python 3.12); contêineres Linux (Python 3.11 e 3.12) |
 | Assertiva | Auditoria 0.10.1 aprovada; as limitações do adaptador unittest foram corrigidas na 1.2.0 (verificado) |
 

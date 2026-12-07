@@ -40,7 +40,7 @@ stays blocked until a live, authorized qualification. Live Azure was not exercis
 | Same corpus, v0.1.0 (`main`) | 21/36; 10 critical false PASS; 4 false FAIL |
 | Same corpus, previous `develop` | 13/36; never PASS or FAIL |
 | Deterministic replay (2026-12-07) | Holdout 6/6, identity controls 9/9; Shelfwise 34/36 with 2 points refused as REVIEW_STALE (fail-closed) |
-| Mutation testing, decision module | 1069 mutants, 78.1 % killed; every survivor classified (198 equivalent or `is`-literal, 8 killed by later targeted tests, 13 likely equivalent, 15 open gaps) |
+| Mutation testing, decision module | 1069 mutants, 835 killed in the full run; 23 more killed by targeted tests; the other 211 reviewed and classified equivalent, with no open gaps and no runtime defect found |
 | Platforms | Windows 10 (Python 3.12); Linux containers (Python 3.11, 3.12) |
 | Assertiva | 0.10.1 audit passed; its unittest adapter limits are fixed in 1.2.0 (verified) |
 

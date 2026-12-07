@@ -42,12 +42,17 @@ Cosmic Ray 8.7.0, full run on `8c5c002` (record `mutation-2026-12-07.json`): 106
 | Equivalent: postponed type annotations | 155 |
 | Equivalent by construction (single-element lists, set vs list size, ordering facts) | 22 |
 | `is` on interned strings and small ints | 21 |
-| Order comparison over a closed vocabulary (likely equivalent, not proven) | 13 |
 | Killed afterwards by targeted tests in `59ff308` (re-applied, not a full re-run) | 8 |
-| Remaining gaps (listed in the record) | 15 |
+| Reviewed (open gaps, closed-vocabulary order, `is` identity: 49): killed by targeted tests in `67275bb` | 15 |
+| Reviewed: accepted as equivalent, each with its reason in the record | 34 |
+
+The targeted review prioritised survivors that could affect identity, evidence integrity, mandatory assertions,
+Test Point selection, configuration, retries or result classification. It found no runtime defect and changed no
+gate. No mutation-score target is set. Residual assumption: equivalences over the reporter's category and
+Playwright's status vocabularies; forged evidence outside them stays non-PASS.
 
 History: 1090/478 survivors on `83c5de7` → 377 after new tests → 1069/307 after the `decide()` refactor →
-1069/234.
+1069/234 → 211 survivors, all classified equivalent.
 
 ## Platforms
 
