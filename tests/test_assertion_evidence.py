@@ -73,29 +73,38 @@ class AssertionEvidenceTests(unittest.TestCase):
                             "assertions": {"A1.1": {"verdict": "FAITHFUL"}, "A2.1": {"verdict": "FAITHFUL"}}}
         self.independent = True
         self.review = True
+        self.projects = [{"name": "standard", "base_url_origin": "http://127.0.0.1:4310"},
+                         {"name": "compact", "base_url_origin": "http://127.0.0.1:4310"}]
+        self.extra = []  # (binding, attempts, review_item) for additional native tests
 
     def write(self):
-        self.binding["case_digest"] = evidence.case_digest(self.case)
+        entries = [(self.binding, self.attempts, self.review_item)] + list(self.extra)
+        for binding, _, _ in entries:
+            binding.setdefault("case_digest", None)
+            if not binding.get("keep_digest"):
+                binding["case_digest"] = evidence.case_digest(self.case)
         cases = self.root / "cases.json"
         cases.write_text(json.dumps({"test_cases": [self.case]}), encoding="utf-8")
-        mapping = {"schema": "fte.binding.v2", "bindings": [self.binding], **self.mapping_extra}
+        bindings = [{k: v for k, v in b.items() if k != "keep_digest"} for b, _, _ in entries]
+        mapping = {"schema": "fte.binding.v2", "bindings": bindings, **self.mapping_extra}
         (self.root / "mapping.json").write_text(json.dumps(mapping), encoding="utf-8")
         doc = {"schema": "fte.native-evidence.v1", "reporter_version": "0.2.0-dev", "playwright_version": "1.64.0",
-               "run_nonce": "n", "started_at": "t", "projects": [{"name": "standard", "base_url_origin": "http://127.0.0.1:4310"},
-                                                                  {"name": "compact", "base_url_origin": "http://127.0.0.1:4310"}],
+               "run_nonce": "n", "started_at": "t", "projects": self.projects,
                "sources": {SPEC: SPEC_SHA}, "source_signals": {SPEC: self.signals}, "global_errors": [],
-               "tests": [{"file": SPEC, "title": "TC-7", "project": "standard", "attempts": self.attempts}]}
+               "tests": [{"file": SPEC, "title": b["title"], "project": b["project"], "attempts": a}
+                         for b, a, _ in entries]}
         ev = self.root / "evidence.json"
         ev.write_text(json.dumps(doc), encoding="utf-8")
         review_path = None
         if self.review:
-            item = dict(self.review_item, test_case_id=7, test_point_id=self.binding["test_point_id"],
-                        iteration=self.binding.get("iteration"), case_digest=evidence.case_digest(self.case),
-                        automation_sha256=SPEC_SHA, evidence_sha256=hashlib.sha256(ev.read_bytes()).hexdigest())
+            items = [dict(r, test_case_id=7, test_point_id=b["test_point_id"], iteration=b.get("iteration"),
+                          case_digest=evidence.case_digest(self.case), automation_sha256=SPEC_SHA,
+                          evidence_sha256=hashlib.sha256(ev.read_bytes()).hexdigest())
+                     for b, _, r in entries if r is not None]
             review_path = self.root / "review.json"
             review_path.write_text(json.dumps({"schema": "fte.review.v1", "reviewer": {
                 "kind": "agent", "identity": "reviewer", "independent_of_author": self.independent},
-                "items": [item]}), encoding="utf-8")
+                "items": items}), encoding="utf-8")
         return cases, review_path
 
     def run_import(self):
@@ -314,6 +323,169 @@ class AssertionEvidenceTests(unittest.TestCase):
         self.assertEqual(("FAIL", []), native_evidence.aggregate(case, rows))
         self.assertEqual(("ERROR", []), native_evidence.aggregate(case, [{"iteration": 1, "status": "PASS"},
                                                                          {"iteration": 2, "status": "ERROR"}]))
+
+    # --- identity and integrity edges found by mutation testing ---------------------------------
+    def second(self, iteration, attempts=None, review=True, title="TC-7 #2"):
+        binding = copy.deepcopy(self.binding)
+        binding.update(title=title, iteration=iteration)
+        self.extra.append((binding, attempts or copy.deepcopy(self.attempts),
+                           copy.deepcopy(self.review_item) if review else None))
+        return binding
+
+    def test_automation_edited_after_the_run_is_detected(self):
+        global SPEC_SHA
+        original = SPEC_SHA
+        self.addCleanup(lambda: globals().__setitem__("SPEC_SHA", original))
+        source = self.root / "automation" / SPEC
+        source.parent.mkdir()
+        source.write_text("test('TC-7', async () => {});", encoding="utf-8")
+        SPEC_SHA = hashlib.sha256(source.read_bytes()).hexdigest()
+        self.binding["automation_sha256"] = SPEC_SHA
+        cases, review = self.write()
+
+        def run():
+            return evidence.import_playwright(cases, self.root / "mapping.json", None, self.root,
+                                              evidence_path=self.root / "evidence.json", review_path=review,
+                                              automation_root=self.root / "automation")["results"][0]
+        self.assertEqual("PASS", run()["status"])
+        source.write_text("test('TC-7', async () => { /* weakened */ });", encoding="utf-8")
+        row = run()
+        self.assertEqual("INCONCLUSIVE", row["status"])
+        self.assertIn("AUTOMATION_CHANGED_AFTER_RUN", self.codes(row))
+
+    def test_stale_automation_digest_in_either_direction(self):
+        for value in ("0" * 64, "f" * 64):
+            self.binding["automation_sha256"] = value
+            status, row = self.status()
+            self.assertEqual("INCONCLUSIVE", status, value)
+            self.assertIn("STALE_AUTOMATION", self.codes(row))
+
+    def test_target_and_build_are_compared_exactly(self):
+        self.projects = [{"name": "compact", "base_url_origin": "http://127.0.0.1:9"},
+                         {"name": "standard", "base_url_origin": "http://127.0.0.1:4310"}]
+        self.attempts[0]["annotations"] += [{"type": "a-note", "description": "zzz"},
+                                            {"type": "zz-note", "description": "aaa"}]
+        self.signals = [{"kind": "A_SIGNAL"}, {"kind": "ZZ_SIGNAL"}]
+        self.assertEqual("PASS", self.status()[0])
+        for origin in ("http://127.0.0.1:1", "http://127.0.0.1:9"):
+            self.mapping_extra["environment"]["base_url_origin"] = origin
+            status, row = self.status()
+            self.assertIn("WRONG_TARGET", self.codes(row), origin)
+        self.mapping_extra["environment"]["base_url_origin"] = "http://127.0.0.1:4310"
+        for build in ("build-0", "build-9"):
+            self.mapping_extra["environment"]["build"] = build
+            self.assertIn("WRONG_BUILD", self.codes(self.status()[1]), build)
+
+    def test_retry_after_timeout_and_final_timeout(self):
+        self.attempts = [dict(self.attempts[0], status="timedOut", retry=0), dict(self.attempts[0], retry=1)]
+        status, row = self.status()
+        self.assertEqual("INCONCLUSIVE", status)
+        self.assertIn("FLAKY_RETRY_PASS", self.codes(row))
+        self.attempts = [dict(self.attempts[0], status="timedOut", duration_ms=0)]
+        status, row = self.status()
+        self.assertNotIn(status, ("PASS", "SKIPPED"))
+        self.assertEqual(0, row["duration_ms"])
+
+    def test_evidence_schema_and_native_test_identity(self):
+        cases, review = self.write()
+        bad = json.loads((self.root / "evidence.json").read_text(encoding="utf-8"))
+        bad["schema"] = "fte.native-evidence.v0"
+        (self.root / "evidence.json").write_text(json.dumps(bad), encoding="utf-8")
+        with self.assertRaisesRegex(ValueError, "evidence"):
+            evidence.import_playwright(cases, self.root / "mapping.json", None, self.root,
+                                       evidence_path=self.root / "evidence.json", review_path=review)
+        cases, review = self.write()
+        mapping = json.loads((self.root / "mapping.json").read_text(encoding="utf-8"))
+        mapping["bindings"][0]["title"] = "TC-7 renamed"  # no such native test
+        (self.root / "mapping.json").write_text(json.dumps(mapping), encoding="utf-8")
+        with self.assertRaisesRegex(ValueError, "native test"):
+            evidence.import_playwright(cases, self.root / "mapping.json", None, self.root,
+                                       evidence_path=self.root / "evidence.json", review_path=review)
+        self.second(None, title="TC-7")  # two native tests with the same identity
+        with self.assertRaises(ValueError):
+            self.run_import()
+
+    def test_point_order_configuration_and_digest_direction(self):
+        self.case["point_assignments"] = list(reversed(self.case["point_assignments"]))
+        self.assertEqual("PASS", self.status()[0])
+        self.binding["project"] = "compact"  # point 11 is configuration 1 = standard
+        with self.assertRaisesRegex(ValueError, "not mapped to native project"):
+            self.run_import()
+        self.binding["project"] = "standard"
+        for digest in ("0" * 64, "f" * 64):
+            self.binding.update(case_digest=digest, keep_digest=True)
+            with self.assertRaisesRegex(ValueError, "stale case binding", msg=digest):
+                self.run_import()
+
+    def test_iteration_identity(self):
+        self.binding["iteration"] = 1  # the case declares no iterations
+        with self.assertRaisesRegex(ValueError, "iteration"):
+            self.run_import()
+        self.case["iterations"] = [{"iteration": 1}, {"iteration": 2}]
+        self.second(1)
+        with self.assertRaises(ValueError):
+            self.run_import()
+
+    def test_report_disagreement_in_either_direction(self):
+        self.failing()
+        self.review_item.update(verdict="FAIL", diagnosis={"classification": "PRODUCT_DEFECT"})
+        cases, review = self.write()
+        report = self.root / "report.json"
+        report.write_text(json.dumps({"stats": {}, "suites": [{"specs": [], "suites": [{"specs": [{"file": SPEC, "title": "TC-7",
+            "tests": [{"projectName": "standard", "results": [{"status": "passed"}]}]}]}]}]}), encoding="utf-8")
+        with self.assertRaisesRegex(ValueError, "disagrees"):
+            evidence.import_playwright(cases, self.root / "mapping.json", report, self.root,
+                                       evidence_path=self.root / "evidence.json", review_path=review)
+        report.write_text(json.dumps({"stats": {}, "suites": [{"specs": [], "suites": [{"specs": [{"file": SPEC, "title": "TC-7",
+            "tests": [{"projectName": "standard", "results": [{"status": "failed"}]}]}]}]}]}), encoding="utf-8")
+        self.assertEqual("FAIL", evidence.import_playwright(cases, self.root / "mapping.json", report, self.root,
+                                                            evidence_path=self.root / "evidence.json",
+                                                            review_path=review)["results"][0]["status"])
+
+    def test_iterations_aggregate_with_the_deciding_row_first(self):
+        self.case["iterations"] = [{"iteration": 1}, {"iteration": 2}]
+        self.binding["iteration"] = 1
+        self.second(2)
+        status, row = self.status()
+        self.assertEqual(("PASS", "ASSERTION_VERIFIED"), (status, row["verification"]["level"]))
+        self.assertEqual([1, 2], [it["iteration"] for it in row["verification"]["iterations"]])
+        self.extra = []
+        failing_attempts = [{"retry": 0, "status": "failed", "duration_ms": 5, "errors": [],
+                             "annotations": [{"type": "fte:build", "description": "build-1"}],
+                             "steps": steps(a2_error="Error: expect(locator).toHaveCount(expected) failed")}]
+        failing_review = dict(copy.deepcopy(self.review_item), verdict="FAIL",
+                              diagnosis={"classification": "PRODUCT_DEFECT", "failed_step": 2,
+                                         "expected": "Book listed after reload", "actual": "0 rows"})
+        self.second(2, attempts=failing_attempts)
+        self.extra[0] = (self.extra[0][0], failing_attempts, failing_review)
+        status, row = self.status()
+        self.assertEqual(("FAIL", 2), (status, row.get("failed_step")))
+        self.assertEqual("ASSERTION_VERIFIED", row["verification"]["level"])
+        self.extra[0] = (self.extra[0][0], failing_attempts, None)
+        status, row = self.status()
+        self.assertEqual(("INCONCLUSIVE", "RUNNER_ONLY"), (status, row["verification"]["level"]))
+
+    def test_aggregate_missing_iteration_in_any_position(self):
+        case = {"iterations": [{"iteration": 1}, {"iteration": 2}]}
+        for present in ([{"iteration": 1, "status": "PASS"}], [{"iteration": 2, "status": "PASS"}]):
+            status, reasons = native_evidence.aggregate(case, present)
+            self.assertEqual("INCONCLUSIVE", status, present)
+
+    def test_review_template_lists_every_step_and_assertion_unreviewed(self):
+        self.case["iterations"] = [{"iteration": 1}, {"iteration": 2}]
+        self.binding["iteration"] = 1
+        self.second(2)
+        self.write()
+        mapping = json.loads((self.root / "mapping.json").read_text(encoding="utf-8"))
+        template = native_evidence.review_template({7: self.case}, mapping, self.root / "evidence.json",
+                                                   evidence.case_digest)
+        self.assertEqual("fte.review.v1", template["schema"])
+        self.assertIs(False, template["reviewer"]["independent_of_author"])
+        self.assertEqual([1, 2], [i["iteration"] for i in template["items"]])
+        item = template["items"][0]
+        self.assertEqual((SPEC_SHA, evidence.case_digest(self.case)), (item["automation_sha256"], item["case_digest"]))
+        self.assertEqual({"1", "2"}, set(item["steps"]))
+        self.assertEqual({"A1.1", "A2.1"}, set(item["assertions"]))
 
 
 if __name__ == "__main__":
