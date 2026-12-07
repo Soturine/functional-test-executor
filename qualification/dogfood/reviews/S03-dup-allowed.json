@@ -1,0 +1,23 @@
+{"schema":"fte.review.v1",
+ "reviewer":{"kind":"agent","identity":"independent-reviewer-subagent","independent_of_author":true,
+             "limitations":"Same model family as the automation author; reviewed static source and recorded native evidence only; no live re-execution."},
+ "items":[
+  {"test_case_id":2004,"test_point_id":6005,"iteration":null,
+   "case_digest":"180bb8c442ff01a78865da7a999f1489abfd65832f6fedb1e868705e64be11e1",
+   "automation_sha256":"6b4c4060385c8d23527cbad237843a2ddcc0aff23ceb8f848bdb6b1448ba8ea6",
+   "evidence_sha256":"0b9e2eadae8865485eff52221540dadfe79f5f6c437635528d7ec8d3c1c7272e",
+   "verdict":"FAIL",
+   "steps":{
+     "1":{"verdict":"FAITHFUL","rationale":"signIn(page,'LIB_ADA') submits the librarian credentials via the login form."},
+     "2":{"verdict":"FAITHFUL","rationale":"Opens 'Add a book', fills Title 'Copy of Harbors' and ISBN 9780000000024, clicks 'Save book'; all actions succeeded."},
+     "3":{"verdict":"FAITHFUL","rationale":"Source navigates to /catalog; not executed because step 2 failed."}},
+   "assertions":{
+     "A1.1":{"verdict":"FAITHFUL","rationale":"Exact 'Ada (librarian)' text visible; passed."},
+     "A2.1":{"verdict":"FAITHFUL","rationale":"Positive check that an alert containing 'A book with this ISBN already exists.' is shown - the written expected result; not swallowed."},
+     "A3.1":{"verdict":"FAITHFUL","rationale":"Exactly one list item containing 'ISBN 9780000000024' (toHaveCount(1)); not executed."}},
+   "interception":"NONE",
+   "diagnosis":{"classification":"PRODUCT_DEFECT","failed_step":2,
+     "expected":"The form reports 'A book with this ISBN already exists.'",
+     "actual":"After saving 'Copy of Harbors' with the existing ISBN 9780000000024, no element with role 'alert' appeared within 2000ms.",
+     "rationale":"A faithful assertion observed that the duplicate-ISBN error was not reported. The evidence does not show whether the duplicate was accepted (step 3, which would reveal a second listing, did not run)."}}
+ ]}

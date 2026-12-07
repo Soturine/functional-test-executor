@@ -1,0 +1,8 @@
+{
+  "S01-correct": [
+    {"test_case_id": 2008, "test_point_id": 6010, "test_case_revision": 1, "configuration_id": 1,
+     "engine": "manual", "status": "MANUAL_REQUIRED",
+     "reason": "Physical action required: SCANNER_A (handheld barcode scanner) is not available in this environment. FTD metadata reports BLOCKED_BY_RESOURCE / PHYSICAL_SCANNER. No simulated scan was substituted; physical coverage is not claimed.",
+     "artifacts": []}
+  ]
+}

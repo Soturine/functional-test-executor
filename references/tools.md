@@ -1,5 +1,7 @@
 # Tool composition (research catalog, not a dispatch table)
 
+ADOPT/ADAPT/EXPERIMENT/REJECT decisions, licenses and what was actually exercised: [external research](../docs/external-research.md). Exercised in this candidate: Playwright Test 1.64.0 with the FTE evidence reporter (`scripts/playwright/fte-evidence-reporter.cjs`), and Assertiva 0.10.1 as an auditor of FTE's own tests.
+
 Use available host tools natively. No tool in this catalog is mandatory, automatically installed or presumed qualified. Inspect current official docs and local versions; record actual tool use. Prefer the existing project harness.
 
 | Tool | Potential use | Boundary |
@@ -21,7 +23,7 @@ Use available host tools natively. No tool in this catalog is mandatory, automat
 
 Other tools are allowed if justified and authorized. Use HTTP, MQTT, SQL read-only, shell, native device/vision tools where appropriate. Do not invent a framework wrapper just to call a CLI. Thin result normalization is warranted when needed. No paid/cloud dependencies by default; no source or evidence leaves the workspace without permission.
 
-Integration references: [PBD](https://github.com/Soturine/product-backlog-designer), [FTD](https://github.com/Soturine/functional-test-designer), [Assertiva](https://github.com/Soturine/Assertiva), [QE Engineering](https://github.com/Soturine/qe-engineering-skill), [Derivanta](https://github.com/Soturine/derivanta).
+Integration references: [PBD](https://github.com/Soturine/product-backlog-designer), [FTD](https://github.com/Soturine/functional-test-designer), [Assertiva](https://github.com/Soturine/Assertiva), [QE Engineering](https://github.com/Soturine/qe-engineering-skill), Derivanta.
 
 ## Additional upstream candidates (not qualified)
 

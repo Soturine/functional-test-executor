@@ -3,7 +3,7 @@ name: functional-test-executor
 description: Execute approved functional Test Cases using the host agent and native tools. Read Azure Test Plans or explicitly selected local cases, interpret each step, discover suitable tools, execute directly or author and run reusable automation, preserve oracles, collect evidence and publish verified results only with approval. Use for functional QA, regression, automation generation and execution evidence.
 metadata:
   author: Soturine
-  version: "0.2.0-dev"
+  version: "0.2.0"
 ---
 
 # Functional Test Executor
@@ -32,10 +32,14 @@ You are the semantic executor. The runtime is a small verification and transport
 - `python scripts/fte.py fetch --config fte.config.json --plan-id N [--suite-id N]` is read-only.
 - `python scripts/fte.py inspect --config fte.config.json --plan-id N [--ftd-package PATH]` is read-only. Readiness output is structural only; the agent must interpret it.
 - `python scripts/fte.py inspect --raw PATH --out PATH` works offline.
-- `python scripts/fte.py import-playwright --cases PATH --mapping PATH --report PATH --root .fte --out .fte/results.json` imports explicit native JSON report bindings.
+- Assertion-level web path: write one `test.step` per written step and tag each `expect` message with `[A<step>.<n>]`. Run the real runner with `scripts/playwright/fte-evidence-reporter.cjs`. Bind with an `fte.binding.v2` mapping. Get an independent review (`fte.py review-template`, `fte.review.v1`) from someone other than the author. Then run `fte.py import-playwright --cases C --mapping M --evidence E --review R --automation-root DIR --root .fte`. See [contract](references/execution-contract.md).
+- `python scripts/fte.py import-playwright --cases PATH --mapping PATH --report PATH --root .fte` still imports legacy `step_titles` bindings; those stay INCONCLUSIVE.
+- `python scripts/fte.py journal init|record|status` keeps a hash-chained execution journal for safe case-level restart. `python scripts/fte.py plan-reexecution --before OLD --after NEW --results R` plans re-execution after case maintenance.
 - `python scripts/fte.py validate --cases PATH --results PATH` checks the local result shape; it is not proof of semantic correctness.
-- `python scripts/fte.py publish --config PATH --cases PATH --results PATH --dry-run` verifies local prerequisites. Real publication additionally requires `--approve --approved-digest SHA256` from the saved, reviewed plan, current remote revision and exact destination. Native JSON alone never establishes functional PASS or FAIL; both remain INCONCLUSIVE until assertion and diagnosis receipts are qualified. Do not bypass this limitation.
-- `python scripts/fte.py report --cases PATH --results PATH --out DIRECTORY` produces local HTML, Markdown and JSON with full selected-scope accounting and unverified verdicts clearly labelled.
+- `python scripts/fte.py publish --config PATH --cases PATH --results PATH --dry-run` verifies local prerequisites. Real publication additionally requires `--approve --approved-digest SHA256` from the saved, reviewed plan, current remote revision and exact destination. Native JSON alone never establishes functional PASS or FAIL. Even assertion-verified PASS/FAIL is not published while `NORMATIVE_PUBLICATION_ENABLED` is off; that needs live, authorized Azure qualification and separate approval. Do not bypass this limitation.
+- `python scripts/fte.py report --cases PATH --results PATH --out DIRECTORY [--root .fte]` produces local HTML, Markdown, JSON and CTRF 0.3.0 with full selected-scope accounting; only re-derived verdicts count as verified.
 - Keep raw reports, generated code and local evidence in the authorized workspace outside the skill repository. Do not add credentials or private artifacts to Git.
 
-See [contract](references/execution-contract.md), [roadmap](docs/roadmap.md), [boundary audit](docs/agent-runtime-boundaries.md) and [qualification](benchmarks/protocol.md). The candidate has not been qualified against live Azure or an agent-led production-like suite.
+See [contract](references/execution-contract.md), [roadmap](docs/roadmap.md), [boundary audit](docs/agent-runtime-boundaries.md) and [qualification](benchmarks/protocol.md). The candidate is qualified locally on two synthetic web apps (see [qualification ledger](docs/qualification-ledger.md)); it has not been qualified against live Azure, mobile/physical devices or a production-like suite.
+
+For reuse, risk-proportional evidence and oracle review, follow [QE-derived execution lenses](procedures/execution.md#reuse-oracle-fidelity-and-evidence-proportionality-qe-lessons).

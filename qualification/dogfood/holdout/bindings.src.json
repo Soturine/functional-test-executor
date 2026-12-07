@@ -1,0 +1,13 @@
+{
+  "configurations": {"1": "desktop"},
+  "tests": {
+    "h3001": {"file": "h3001-3003.spec.js", "title": "TC-3001 Patient books a slot", "case": 3001,
+      "steps": [["1: Sign in as PAT_ELI", ["A1.1"]], ["2: Book the 09:00 slot", ["A2.1"]], ["3: Reload the schedule", ["A3.1"]]]},
+    "h3002": {"file": "h3001-3003.spec.js", "title": "TC-3002 Double booking is rejected", "case": 3002,
+      "steps": [["1: Sign in as PAT_ELI", ["A1.1"]], ["2: Book the 11:00 slot", ["A2.1"]],
+                ["3: As PAT_FAY, request the 11:00 slot through the booking endpoint", ["A3.1", "A3.2"]]]},
+    "h3003": {"file": "h3001-3003.spec.js", "title": "TC-3003 Receptionist cancels a booking", "case": 3003,
+      "steps": [["1: Sign in as REC_DANA", ["A1.1"]], ["2: Cancel the 10:00 booking", ["A2.1"]], ["3: Reload the schedule", ["A3.1"]]]},
+    "hk01": {"file": "variants/hk01.spec.js", "title": "TC-3003 Receptionist cancels a booking", "case": 3003, "same_steps_as": "h3003"}
+  }
+}

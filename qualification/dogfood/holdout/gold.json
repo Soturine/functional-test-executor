@@ -1,0 +1,22 @@
+{
+  "schema": "fte.dogfood-gold.v1",
+  "frozen_at": "2026-12-06",
+  "frozen_before": "holdout automation was written or executed; no runtime change is allowed for the holdout",
+  "rule": "Gold derives only from the approved holdout cases and documented faults.",
+  "scenarios": [
+    {"id": "H01-correct", "build": [], "expect": [
+      {"case": 3001, "point": 7001, "allowed": ["PASS"]},
+      {"case": 3002, "point": 7002, "allowed": ["PASS"]},
+      {"case": 3003, "point": 7003, "allowed": ["PASS"]}
+    ]},
+    {"id": "H02-double-booking", "build": ["double-booking"], "expect": [
+      {"case": 3002, "point": 7002, "allowed": ["FAIL"], "failed_step": 3, "critical": true}
+    ]},
+    {"id": "H03-cancel-noop", "build": ["cancel-noop"], "expect": [
+      {"case": 3003, "point": 7003, "allowed": ["FAIL"], "failed_step": 3, "critical": true}
+    ]},
+    {"id": "H04-notice-only-control", "build": ["cancel-noop"], "expect": [
+      {"case": 3003, "point": 7003, "not": ["PASS"], "critical": true}
+    ]}
+  ]
+}

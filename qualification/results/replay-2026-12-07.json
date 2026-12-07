@@ -1,0 +1,36 @@
+{
+  "schema": "fte.qualification-result.v1",
+  "date": "2026-12-07",
+  "kind": "deterministic replay",
+  "runtime_commit": "85e2d64",
+  "what": "Recorded native evidence (.fte/dogfood, .fte/holdout) and the committed independent reviews re-imported through the current runtime. No browser run, no new review, no agent.",
+  "shelfwise": {
+    "instances": 36,
+    "matches": 34,
+    "critical_false_pass": 0,
+    "false_fail": 0,
+    "mismatches": [
+      {
+        "scenario": "S02-no-persist",
+        "points": [
+          6001,
+          6002
+        ],
+        "observed": "INCONCLUSIVE",
+        "gold": "FAIL",
+        "reason": "REVIEW_STALE: the local S02 evidence was regenerated after its review was committed; the review is bound to the earlier evidence digest, so FTE refuses it (fail-closed, expected)."
+      }
+    ]
+  },
+  "appointly_holdout": {
+    "instances": 6,
+    "matches": 6,
+    "critical_false_pass": 0,
+    "false_fail": 0
+  },
+  "identity_controls": {
+    "total": 9,
+    "ok": 9
+  },
+  "note": "The historical records dogfood-2026-12-06.json (36/36) and holdout-2026-12-06.json (6/6) are unchanged; this replay is not a new execution."
+}

@@ -8,7 +8,10 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
-from ado import (
+# Sibling modules are imported explicitly so the CLI also works under `python -I` and from any directory.
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+from ado import (  # noqa: E402
     AUTH_TYPES,
     AzureDevOpsError,
     AzureReadClient,
@@ -17,7 +20,12 @@ from ado import (
     build_cases_document,
 )
 import fidelity
+import ftd_handoff
 import evidence
+import journal
+import maintenance
+import native_evidence
+import publication
 import reporting
 
 VALID_STATUSES = {"PASS", "FAIL", "BLOCKED", "ERROR", "MANUAL_REQUIRED", "NOT_RUN", "SKIPPED", "INCONCLUSIVE", "ABORTED"}
@@ -169,9 +177,76 @@ def cmd_case_digests(args: argparse.Namespace) -> int:
 
 
 def cmd_import_playwright(args: argparse.Namespace) -> int:
-    document = evidence.import_playwright(args.cases, args.mapping, args.report, args.root)
+    document = evidence.import_playwright(args.cases, args.mapping, args.report, args.root,
+                                          evidence_path=args.evidence, review_path=args.review,
+                                          automation_root=args.automation_root)
     save_json(args.out, document)
-    print(f"Imported {len(document['results'])} execution(s) -> {args.out}")
+    counts: dict[str, int] = {}
+    for row in document["results"]:
+        counts[row["status"]] = counts.get(row["status"], 0) + 1
+    print(f"Imported {len(document['results'])} execution(s) -> {args.out}: "
+          + ", ".join(f"{k} {v}" for k, v in sorted(counts.items())))
+    return 0
+
+
+def _selection(values: list[str]) -> list[tuple[int, int | None, int | None]]:
+    selection = []
+    for value in values:
+        parts = value.split(":")
+        if len(parts) not in (2, 3):
+            raise ValueError("Select instances as CASE:POINT[:ITERATION] (POINT may be 'local')")
+        point = None if parts[1] == "local" else int(parts[1])
+        selection.append((int(parts[0]), point, int(parts[2]) if len(parts) == 3 else None))
+    return selection
+
+
+def cmd_journal(args: argparse.Namespace) -> int:
+    if args.action == "init":
+        journal.init(args.journal, load_json(args.cases), _selection(args.select), evidence.case_digest)
+        print(f"Journal -> {args.journal}")
+        return 0
+    if args.action == "record":
+        data: dict[str, Any] = {}
+        for pair in args.data or []:
+            key, _, value = pair.partition("=")
+            data[key] = {"true": True, "false": False}.get(value, value)
+        entry = journal.record(args.journal, args.instance, args.event, root=args.root, **data)
+        print(json.dumps(entry, ensure_ascii=False))
+        return 0
+    cases = load_json(args.cases) if args.cases else None
+    state = journal.status(args.journal, cases, evidence.case_digest)
+    summary = {k: {"next_action": v["next_action"], "attempts": v["attempts"], "outcomes": v["outcomes"]}
+               for k, v in state["instances"].items()}
+    print(json.dumps({"selected": state["selected"], "pending": state["pending"], "instances": summary},
+                     ensure_ascii=False, indent=2))
+    return 0
+
+
+def cmd_plan_reexecution(args: argparse.Namespace) -> int:
+    document = maintenance.plan(load_json(args.before), load_json(args.after),
+                                load_json(args.results) if args.results else None)
+    save_json(args.out, document)
+    print(f"{len(document['execute'])} instance(s) to execute, {len(document['historical_results'])} "
+          f"historical result(s) not inherited -> {args.out}")
+    return 0
+
+
+def cmd_handoff(args: argparse.Namespace) -> int:
+    document = ftd_handoff.plan(ftd_handoff.load(args.handoff), load_json(args.cases) if args.cases else None)
+    save_json(args.out, document)
+    counts = ", ".join(f"{k} {v}" for k, v in sorted(document["counts"].items()))
+    print(f"{len(document['cases'])} handoff case(s): {counts}; {len(document['discrepancies'])} definition "
+          f"discrepancy(ies) -> {args.out}")
+    return 0
+
+
+def cmd_review_template(args: argparse.Namespace) -> int:
+    cases = case_map(load_json(args.cases))
+    mapping = load_json(evidence.safe_file(args.root, args.mapping))
+    document = native_evidence.review_template(cases, mapping, evidence.safe_file(args.root, args.evidence),
+                                               evidence.case_digest)
+    save_json(args.out, document)
+    print(f"Review skeleton for {len(document['items'])} binding(s) -> {args.out}")
     return 0
 
 
@@ -251,12 +326,15 @@ def cmd_validate(args: argparse.Namespace) -> int:
     return 0
 
 
-# Structural diagnostics only. The host agent owns semantic routing.
-READINESS = ("NEEDS_AGENT_REVIEW", "BLOCKED_BY_TC_CONTRACT", "UNKNOWN")
+# Structural diagnostics only. The host agent owns semantic routing. No label here means READY:
+# the best structural outcome is NEEDS_AGENT_REVIEW, because only the agent can judge executability.
+READINESS = ("NEEDS_AGENT_REVIEW", "BLOCKED_BY_TC_CONTRACT", "UNKNOWN",
+             "NOT_RUNNABLE_PER_METADATA", "METADATA_REQUIRES_REVIEW")
 
 
 def diagnose_readiness(case: dict[str, Any]) -> dict[str, Any]:
     gaps = []
+    signals = []
     steps = case.get("steps") or []
     if not steps:
         gaps.append("NO_STEPS")
@@ -266,13 +344,36 @@ def diagnose_readiness(case: dict[str, Any]) -> dict[str, Any]:
             continue
         if not step.get("action"):
             gaps.append(f"STEP_{step['index']}_WITHOUT_ACTION")
+    gaps.extend(case.get("parameter_issues") or [])
+    if case.get("parameters") and not case.get("iterations") and not case.get("parameter_values"):
+        gaps.append("PARAMETERS_WITHOUT_VALUES")
     metadata = case.get("ftd_metadata") or {}
     issues = case.get("ftd_metadata_issues") or []
+    if case.get("iterations"):
+        signals.append(f"ITERATIONS:{len(case['iterations'])}")
+    for shared in case.get("shared_steps") or []:
+        signals.append(f"SHARED_STEPS_RESOLVED:{shared['id']}@{shared['revision']}")
+    if metadata.get("question_refs"):
+        signals.append("OPEN_QUESTION_REFS:" + ",".join(map(str, metadata["question_refs"])))
+    blocking_questions = metadata.get("blocking_question_refs")
+    if isinstance(blocking_questions, list):
+        # A blocking Question is a contract gap even on a READY case (FTD v2.7.0 declares them in V1).
+        gaps.extend(f"BLOCKING_QUESTION:{q}" for q in blocking_questions)
+    if isinstance(metadata.get("maintenance"), dict) and metadata["maintenance"]:
+        signals.append("FTD_LINEAGE:" + json.dumps(metadata["maintenance"], sort_keys=True, separators=(",", ":")))
+    blockers = (metadata.get("automation") or {}).get("readiness_blockers") if isinstance(metadata.get("automation"), dict) else None
+    if blockers:
+        signals.append("READINESS_BLOCKERS:" + ",".join(map(str, blockers)))
     classification = "NEEDS_AGENT_REVIEW"
-    if any(g.startswith("SHARED_STEPS") for g in gaps):
+    if any(g.startswith(("SHARED_STEPS", "SHARED_PARAMETER")) for g in gaps):
         classification = "UNKNOWN"
     elif gaps:
         classification = "BLOCKED_BY_TC_CONTRACT"
+    elif issues:
+        # Missing, malformed, conflicting or unknown-version metadata never reads as READY.
+        classification = "METADATA_REQUIRES_REVIEW"
+    elif metadata and metadata.get("status") != "READY":
+        classification = "NOT_RUNNABLE_PER_METADATA"
     return {
         "test_case_id": case.get("id"),
         "ftd_key": (case.get("ftd") or {}).get("ftd_key"),
@@ -280,7 +381,7 @@ def diagnose_readiness(case: dict[str, Any]) -> dict[str, Any]:
         "classification": classification,
         "tc_contract_gaps": gaps,
         "automation_harness_gaps": [],
-        "signals": [],
+        "signals": signals,
         "metadata_issues": issues,
         "published_status": metadata.get("status"),
         "published_automation": metadata.get("automation"),
@@ -390,76 +491,12 @@ def cmd_publish(args: argparse.Namespace) -> int:
             raise ValueError(f"TC {case['id']}: stale or missing revision; fetch again")
         if evidence.case_digest(current) != evidence.case_digest(case):
             raise ValueError(f"TC {case['id']}: remote case changed; fetch again")
-    # Reserve before the first mutation; an ambiguous network failure requires reconciliation.
-    args.summary_out.parent.mkdir(parents=True, exist_ok=True)
-    receipt = {"run_id": None, "plan_sha256": plan_hash, "completed": False, "confirmed_points": []}
+    # Durable journal + read-back reconciliation: a retry adopts existing remote state, never duplicates.
     try:
-        with args.summary_out.open("x", encoding="utf-8") as lock:
-            json.dump(receipt, lock)
-    except FileExistsError:
-        raise ValueError("Publication receipt exists; reconcile or select a new receipt for a distinct run")
-    run_id = client.create_run(plan_id, title)
-    receipt["run_id"] = run_id
-    save_json(args.summary_out, receipt)
-    published = 0
-    attachments = 0
-
-    for enriched, rows in prepared:
-        azure_rows = client.add_results(
-            run_id, [body for _, body in rows]
-        )
-
-        by_point: dict[int, int] = {}
-        for index, item in enumerate(azure_rows):
-            try:
-                result_id = int(item.get("id"))
-            except (TypeError, ValueError):
-                continue
-
-            raw_point_id = (item.get("testPoint") or {}).get("id")
-            try:
-                point_id = int(raw_point_id)
-            except (TypeError, ValueError):
-                point_id = -1
-
-            if point_id >= 0:
-                by_point[point_id] = result_id
-
-        for point_id, _ in rows:
-            result_id = by_point.get(point_id)
-            if result_id is None:
-                raise AzureDevOpsError(f"Azure did not confirm Test Point {point_id}; see incomplete receipt")
-
-            for artifact in result_artifacts(enriched):
-                path = artifact["path"]
-                path = evidence.safe_file(args.evidence_root, path)
-                client.attach_result_file(
-                    run_id,
-                    result_id,
-                    path,
-                    comment=f"Functional Test Executor {artifact['kind']} evidence",
-                )
-                attachments += 1
-
-        receipt["confirmed_points"].extend(by_point)
-        save_json(args.summary_out, receipt)
-        published += 1
-
-    if bool(publish_cfg.get("complete_run", True)):
-        client.complete_run(run_id)
-
-    summary = {
-        "confirmed_points": receipt["confirmed_points"],
-        "plan_sha256": plan_hash,
-        "run_id": run_id,
-        "published_test_cases": published,
-        "uploaded_attachments": attachments,
-        "completed": bool(publish_cfg.get("complete_run", True)),
-    }
-
-    if args.summary_out:
-        save_json(args.summary_out, summary)
-
+        summary = publication.publish(client, plan, plan_hash, plan["rows"], args.summary_out,
+                                      evidence.safe_file, args.evidence_root)
+    except publication.ReconciliationRequired as exc:
+        raise ValueError(f"Reconciliation required: {exc}") from exc
     print(json.dumps(summary, ensure_ascii=False))
     return 0
 
@@ -469,8 +506,10 @@ def cmd_report(args: argparse.Namespace) -> int:
     errors, _ = validate_results(cases_doc, results_doc)
     if errors:
         raise ValueError("; ".join(errors))
-    reporting.write_report(cases_doc, results_doc, args.out)
-    print(f"Local report -> {args.out}")
+    verified = evidence.verified_instances(args.cases, results_doc, args.root) if args.root else {}
+    doc = reporting.write_report(cases_doc, results_doc, args.out, verified)
+    print(f"Local report -> {args.out}: selected {doc['selected_instances']}, attempted {doc['attempted_instances']}, "
+          f"verified {doc['verified_instances']}, unverified claims {doc['unverified_claims']}")
     return 0
 
 
@@ -479,6 +518,7 @@ def build_parser() -> argparse.ArgumentParser:
         prog="fte",
         description="Functional Test Executor helper",
     )
+    parser.add_argument("--version", action="version", version=f"fte {reporting.VERSION}")
     sub = parser.add_subparsers(dest="command", required=True)
 
     fetch = sub.add_parser(
@@ -573,14 +613,46 @@ def build_parser() -> argparse.ArgumentParser:
     imp = sub.add_parser("import-playwright", help="Import native Playwright JSON report with explicit case mapping")
     imp.add_argument("--cases", type=Path, required=True)
     imp.add_argument("--mapping", type=Path, required=True)
-    imp.add_argument("--report", type=Path, required=True)
+    imp.add_argument("--report", type=Path, help="Native Playwright JSON report (required for legacy bindings)")
+    imp.add_argument("--evidence", type=Path, help="FTE evidence reporter output (fte.binding.v2)")
+    imp.add_argument("--review", type=Path, help="Independent semantic review (fte.review.v1)")
+    imp.add_argument("--automation-root", type=Path, help="Playwright rootDir, to detect edits after the run")
     imp.add_argument("--root", type=Path, default=Path(".fte"))
     imp.add_argument("--out", type=Path, default=Path(".fte/results.json"))
     imp.set_defaults(func=cmd_import_playwright)
+    tmpl = sub.add_parser("review-template", help="Skeleton semantic review bound to exact digests")
+    tmpl.add_argument("--cases", type=Path, required=True)
+    tmpl.add_argument("--mapping", type=Path, required=True)
+    tmpl.add_argument("--evidence", type=Path, required=True)
+    tmpl.add_argument("--root", type=Path, default=Path(".fte"))
+    tmpl.add_argument("--out", type=Path, default=Path(".fte/review.json"))
+    tmpl.set_defaults(func=cmd_review_template)
+    jour = sub.add_parser("journal", help="Append-only execution journal for safe case-level restart")
+    jour.add_argument("action", choices=("init", "record", "status"))
+    jour.add_argument("--journal", type=Path, default=Path(".fte/journal.jsonl"))
+    jour.add_argument("--cases", type=Path)
+    jour.add_argument("--select", nargs="+", help="CASE:POINT[:ITERATION] instances (init)")
+    jour.add_argument("--instance", help="CASE:POINT:ITERATION key as printed by status (record)")
+    jour.add_argument("--event", choices=journal.EVENTS)
+    jour.add_argument("--data", nargs="*", help="key=value pairs, e.g. outcome=BLOCKED status=ok path=...")
+    jour.add_argument("--root", type=Path, default=Path(".fte"))
+    jour.set_defaults(func=cmd_journal)
+    reex = sub.add_parser("plan-reexecution", help="Impact of case maintenance between two snapshots")
+    reex.add_argument("--before", type=Path, required=True)
+    reex.add_argument("--after", type=Path, required=True)
+    reex.add_argument("--results", type=Path)
+    reex.add_argument("--out", type=Path, default=Path(".fte/reexecution-plan.json"))
+    reex.set_defaults(func=cmd_plan_reexecution)
+    hand = sub.add_parser("handoff", help="Read an FTD execution handoff (ftd-execution-handoff/1); offline")
+    hand.add_argument("--handoff", type=Path, required=True)
+    hand.add_argument("--cases", type=Path, help="Azure snapshot from fetch/inspect, joined by ftd-key")
+    hand.add_argument("--out", type=Path, default=Path(".fte/handoff-plan.json"))
+    hand.set_defaults(func=cmd_handoff)
     report = sub.add_parser("report", help="Render offline selected-scope execution report")
     report.add_argument("--cases", type=Path, default=Path(".fte/cases.json"))
     report.add_argument("--results", type=Path, default=Path(".fte/results.json"))
     report.add_argument("--out", type=Path, default=Path(".fte/report"))
+    report.add_argument("--root", type=Path, help="Evidence root; re-derives assertion-verified PASS/FAIL from v2 receipts")
     report.set_defaults(func=cmd_report)
     return parser
 

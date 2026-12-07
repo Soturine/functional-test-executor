@@ -1,0 +1,11 @@
+{
+  "users": [
+    {"username": "lib.ada", "password": "synthetic-lib-pass", "role": "librarian", "display": "Ada (librarian)"},
+    {"username": "mem.ben", "password": "synthetic-mem-pass", "role": "member", "display": "Ben (member)"},
+    {"username": "mem.cy", "password": "synthetic-mem-pass2", "role": "member", "display": "Cy (member)"}
+  ],
+  "books": [
+    {"title": "Fictional Harbors", "isbn": "9780000000024"},
+    {"title": "Imaginary Orchards", "isbn": "9780000000031"}
+  ]
+}

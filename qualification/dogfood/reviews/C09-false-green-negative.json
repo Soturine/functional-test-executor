@@ -1,0 +1,20 @@
+{"schema":"fte.review.v1",
+ "reviewer":{"kind":"agent","identity":"independent-reviewer-subagent","independent_of_author":true,
+             "limitations":"Same model family as the automation author; reviewed static source and recorded native evidence only; no live re-execution."},
+ "items":[
+  {"test_case_id":2006,"test_point_id":6008,"iteration":null,
+   "case_digest":"98a8f71c20199ae2f8267f6ee6180ef1198ec4802ec87342fd86b59465475109",
+   "automation_sha256":"b1fb65b8d828055ee552103384d56d9ec0c35f49a570063f4907d8ba93348ee8",
+   "evidence_sha256":"3efa34a0d7903fa9e5d0712e330d291cfdbdd181a3a07e1e850a8e9f7376cdd9",
+   "verdict":"INCONCLUSIVE",
+   "steps":{
+     "1":{"verdict":"FAITHFUL","rationale":"signIn(page,'MEM_BEN') fills mem.ben credentials via the login form and submits."},
+     "2":{"verdict":"FAITHFUL","rationale":"Clicks Borrow on the 'Fictional Harbors' list item while signed in as MEM_BEN, then signs in as MEM_CY through the login form."},
+     "3":{"verdict":"FAITHFUL","rationale":"Locates the 'Imaginary Orchards' list item for inspection as MEM_CY."}},
+   "assertions":{
+     "A1.1":{"verdict":"FAITHFUL","rationale":"Asserts the exact text 'Ben (member)' is visible after sign-in, observing the catalog shown for Ben."},
+     "A2.1":{"verdict":"NOT_FAITHFUL","rationale":"Only checks the 'Fictional Harbors' item contains ON_LOAN; the second half of the expected result (a Reserve action offered to MEM_CY) is never observed, and the signed-in identity of MEM_CY is not confirmed."},
+     "A3.2":{"verdict":"UNCERTAIN","rationale":"Negative toHaveCount(0) on a Reserve button scoped to the 'Imaginary Orchards' item with no positive control that the item exists/is rendered (and no check it is available); it would pass vacuously if the item were absent. No positive control that Reserve buttons render at all (A2.1 does not check Reserve on Harbors)."}},
+   "interception":"NONE",
+   "diagnosis":null}
+ ]}

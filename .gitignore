@@ -11,3 +11,6 @@ fte.config.json
 node_modules/
 playwright-report/
 test-results/
+.coverage
+qualification/dogfood/plan/azure-raw.json
+qualification/dogfood/holdout/plan/azure-raw.json

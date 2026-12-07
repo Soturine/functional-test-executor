@@ -1,0 +1,2149 @@
+{
+ "schema": "fte.qualification-record.v1",
+ "date": "2026-12-07",
+ "kind": "mutation testing",
+ "tool": "Cosmic Ray 8.7.0 (init + mutate-and-test), parallelised by qualification/mutation/run_parallel.py; installed in a throwaway venv, not a project dependency",
+ "module": "scripts/native_evidence.py",
+ "module_sha256": "3a6c3ea9d8e98b831145595f899b4ae396fa31b4462dcba2c77a57fadb12079d",
+ "suite_commit": "8c5c0024b242f6e620d5c4cc425caad0a28b53e5",
+ "test_command": "python -m unittest discover -s tests -q",
+ "environment": "Windows 10, Python 3.12.6, 6 workers",
+ "final_run": {
+  "mutants": 1069,
+  "counts": {
+   "KILLED": 835,
+   "SURVIVED": 234
+  },
+  "kill_rate": 0.781,
+  "elapsed_s": 1045
+ },
+ "survivor_categories": {
+  "CLOSED_VOCABULARY_ORDER": 13,
+  "EQUIVALENT_ANNOTATION": 155,
+  "EQUIVALENT_BY_CONSTRUCTION": 22,
+  "IS_LITERAL": 21,
+  "KILLED_BY_TARGETED_TEST": 8,
+  "REMAINING_GAP": 15
+ },
+ "after_targeted_tests": {
+  "commit": "59ff308",
+  "method": "each listed mutant re-applied to a git archive copy with the new tests; baseline suite verified green first",
+  "killed": 8,
+  "not_a_full_rerun": true
+ },
+ "history": [
+  {
+   "commit": "83c5de7",
+   "mutants": 1090,
+   "survived": 478,
+   "note": "first full session (serial Cosmic Ray)"
+  },
+  {
+   "commit": "83c5de7 module, later suite",
+   "survived": 377,
+   "note": "survivors re-run after new tests; module byte-identical"
+  },
+  {
+   "commit": "2aecdfc/6459c98",
+   "mutants": 1069,
+   "killed": 762,
+   "survived": 307,
+   "note": "after the decide() refactor and the string-diagnosis fix"
+  },
+  {
+   "commit": "8c5c0024b242f6e620d5c4cc425caad0a28b53e5",
+   "mutants": 1069,
+   "killed": 835,
+   "survived": 234,
+   "note": "final full run"
+  }
+ ],
+ "notes": [
+  "Cosmic Ray restores the module with CRLF on Windows; the driver compares content modulo line endings (fixed in 6459c98; 38b33f4 was unparseable).",
+  "Mutant counts differ between 83c5de7 and later commits because the module changed.",
+  "CLOSED_VOCABULARY_ORDER and REMAINING_GAP entries are not claimed killed or equivalent.",
+  "No mutation-score target is set; the review prioritises survivors by what they could compromise."
+ ],
+ "survivors": [
+  {
+   "line": 52,
+   "function": "_flag",
+   "operator": "ReplaceBinaryOperator_BitOr_Add",
+   "mutated": "def _flag(code: str, *, step: int + None = None, detail: Any = None, blocking: bool = True) -> dict[str, Any]:",
+   "category": "EQUIVALENT_ANNOTATION",
+   "rationale": "postponed annotations are never evaluated"
+  },
+  {
+   "line": 52,
+   "function": "_flag",
+   "operator": "ReplaceBinaryOperator_BitOr_BitAnd",
+   "mutated": "def _flag(code: str, *, step: int & None = None, detail: Any = None, blocking: bool = True) -> dict[str, Any]:",
+   "category": "EQUIVALENT_ANNOTATION",
+   "rationale": "postponed annotations are never evaluated"
+  },
+  {
+   "line": 52,
+   "function": "_flag",
+   "operator": "ReplaceBinaryOperator_BitOr_BitXor",
+   "mutated": "def _flag(code: str, *, step: int ^ None = None, detail: Any = None, blocking: bool = True) -> dict[str, Any]:",
+   "category": "EQUIVALENT_ANNOTATION",
+   "rationale": "postponed annotations are never evaluated"
+  },
+  {
+   "line": 52,
+   "function": "_flag",
+   "operator": "ReplaceBinaryOperator_BitOr_Div",
+   "mutated": "def _flag(code: str, *, step: int / None = None, detail: Any = None, blocking: bool = True) -> dict[str, Any]:",
+   "category": "EQUIVALENT_ANNOTATION",
+   "rationale": "postponed annotations are never evaluated"
+  },
+  {
+   "line": 52,
+   "function": "_flag",
+   "operator": "ReplaceBinaryOperator_BitOr_FloorDiv",
+   "mutated": "def _flag(code: str, *, step: int // None = None, detail: Any = None, blocking: bool = True) -> dict[str, Any]:",
+   "category": "EQUIVALENT_ANNOTATION",
+   "rationale": "postponed annotations are never evaluated"
+  },
+  {
+   "line": 52,
+   "function": "_flag",
+   "operator": "ReplaceBinaryOperator_BitOr_LShift",
+   "mutated": "def _flag(code: str, *, step: int << None = None, detail: Any = None, blocking: bool = True) -> dict[str, Any]:",
+   "category": "EQUIVALENT_ANNOTATION",
+   "rationale": "postponed annotations are never evaluated"
+  },
+  {
+   "line": 52,
+   "function": "_flag",
+   "operator": "ReplaceBinaryOperator_BitOr_Mod",
+   "mutated": "def _flag(code: str, *, step: int % None = None, detail: Any = None, blocking: bool = True) -> dict[str, Any]:",
+   "category": "EQUIVALENT_ANNOTATION",
+   "rationale": "postponed annotations are never evaluated"
+  },
+  {
+   "line": 52,
+   "function": "_flag",
+   "operator": "ReplaceBinaryOperator_BitOr_Mul",
+   "mutated": "def _flag(code: str, *, step: int * None = None, detail: Any = None, blocking: bool = True) -> dict[str, Any]:",
+   "category": "EQUIVALENT_ANNOTATION",
+   "rationale": "postponed annotations are never evaluated"
+  },
+  {
+   "line": 52,
+   "function": "_flag",
+   "operator": "ReplaceBinaryOperator_BitOr_Pow",
+   "mutated": "def _flag(code: str, *, step: int ** None = None, detail: Any = None, blocking: bool = True) -> dict[str, Any]:",
+   "category": "EQUIVALENT_ANNOTATION",
+   "rationale": "postponed annotations are never evaluated"
+  },
+  {
+   "line": 52,
+   "function": "_flag",
+   "operator": "ReplaceBinaryOperator_BitOr_RShift",
+   "mutated": "def _flag(code: str, *, step: int >> None = None, detail: Any = None, blocking: bool = True) -> dict[str, Any]:",
+   "category": "EQUIVALENT_ANNOTATION",
+   "rationale": "postponed annotations are never evaluated"
+  },
+  {
+   "line": 52,
+   "function": "_flag",
+   "operator": "ReplaceBinaryOperator_BitOr_Sub",
+   "mutated": "def _flag(code: str, *, step: int - None = None, detail: Any = None, blocking: bool = True) -> dict[str, Any]:",
+   "category": "EQUIVALENT_ANNOTATION",
+   "rationale": "postponed annotations are never evaluated"
+  },
+  {
+   "line": 52,
+   "function": "_flag",
+   "operator": "ReplaceBinaryOperator_Mul_Div",
+   "mutated": "def _flag(code: str, /, step: int | None = None, detail: Any = None, blocking: bool = True) -> dict[str, Any]:",
+   "category": "EQUIVALENT_ANNOTATION",
+   "rationale": "postponed annotations are never evaluated"
+  },
+  {
+   "line": 61,
+   "function": "is_literal_assertion",
+   "operator": "ReplaceBinaryOperator_BitOr_Add",
+   "mutated": "def is_literal_assertion(source: str + None) -> bool:",
+   "category": "EQUIVALENT_ANNOTATION",
+   "rationale": "postponed annotations are never evaluated"
+  },
+  {
+   "line": 61,
+   "function": "is_literal_assertion",
+   "operator": "ReplaceBinaryOperator_BitOr_BitAnd",
+   "mutated": "def is_literal_assertion(source: str & None) -> bool:",
+   "category": "EQUIVALENT_ANNOTATION",
+   "rationale": "postponed annotations are never evaluated"
+  },
+  {
+   "line": 61,
+   "function": "is_literal_assertion",
+   "operator": "ReplaceBinaryOperator_BitOr_BitXor",
+   "mutated": "def is_literal_assertion(source: str ^ None) -> bool:",
+   "category": "EQUIVALENT_ANNOTATION",
+   "rationale": "postponed annotations are never evaluated"
+  },
+  {
+   "line": 61,
+   "function": "is_literal_assertion",
+   "operator": "ReplaceBinaryOperator_BitOr_Div",
+   "mutated": "def is_literal_assertion(source: str / None) -> bool:",
+   "category": "EQUIVALENT_ANNOTATION",
+   "rationale": "postponed annotations are never evaluated"
+  },
+  {
+   "line": 61,
+   "function": "is_literal_assertion",
+   "operator": "ReplaceBinaryOperator_BitOr_FloorDiv",
+   "mutated": "def is_literal_assertion(source: str // None) -> bool:",
+   "category": "EQUIVALENT_ANNOTATION",
+   "rationale": "postponed annotations are never evaluated"
+  },
+  {
+   "line": 61,
+   "function": "is_literal_assertion",
+   "operator": "ReplaceBinaryOperator_BitOr_LShift",
+   "mutated": "def is_literal_assertion(source: str << None) -> bool:",
+   "category": "EQUIVALENT_ANNOTATION",
+   "rationale": "postponed annotations are never evaluated"
+  },
+  {
+   "line": 61,
+   "function": "is_literal_assertion",
+   "operator": "ReplaceBinaryOperator_BitOr_Mod",
+   "mutated": "def is_literal_assertion(source: str % None) -> bool:",
+   "category": "EQUIVALENT_ANNOTATION",
+   "rationale": "postponed annotations are never evaluated"
+  },
+  {
+   "line": 61,
+   "function": "is_literal_assertion",
+   "operator": "ReplaceBinaryOperator_BitOr_Mul",
+   "mutated": "def is_literal_assertion(source: str * None) -> bool:",
+   "category": "EQUIVALENT_ANNOTATION",
+   "rationale": "postponed annotations are never evaluated"
+  },
+  {
+   "line": 61,
+   "function": "is_literal_assertion",
+   "operator": "ReplaceBinaryOperator_BitOr_Pow",
+   "mutated": "def is_literal_assertion(source: str ** None) -> bool:",
+   "category": "EQUIVALENT_ANNOTATION",
+   "rationale": "postponed annotations are never evaluated"
+  },
+  {
+   "line": 61,
+   "function": "is_literal_assertion",
+   "operator": "ReplaceBinaryOperator_BitOr_RShift",
+   "mutated": "def is_literal_assertion(source: str >> None) -> bool:",
+   "category": "EQUIVALENT_ANNOTATION",
+   "rationale": "postponed annotations are never evaluated"
+  },
+  {
+   "line": 61,
+   "function": "is_literal_assertion",
+   "operator": "ReplaceBinaryOperator_BitOr_Sub",
+   "mutated": "def is_literal_assertion(source: str - None) -> bool:",
+   "category": "EQUIVALENT_ANNOTATION",
+   "rationale": "postponed annotations are never evaluated"
+  },
+  {
+   "line": 75,
+   "function": "validate_binding",
+   "operator": "ReplaceComparisonOperator_NotEq_IsNot",
+   "mutated": "if any(not isinstance(t, str) or not t.strip() for t in titles) or len(set(titles)) is not len(titles):",
+   "category": "IS_LITERAL",
+   "rationale": "identity on interned strings or small ints in fixtures",
+   "review": {
+    "outcome": "EQUIVALENT_ACCEPTED",
+    "reason": "set size never exceeds list size; small ints"
+   }
+  },
+  {
+   "line": 75,
+   "function": "validate_binding",
+   "operator": "ReplaceComparisonOperator_NotEq_Lt",
+   "mutated": "if any(not isinstance(t, str) or not t.strip() for t in titles) or len(set(titles)) < len(titles):",
+   "category": "EQUIVALENT_BY_CONSTRUCTION",
+   "rationale": "set size never exceeds list size"
+  },
+  {
+   "line": 79,
+   "function": "validate_binding",
+   "operator": "ReplaceComparisonOperator_Eq_LtE",
+   "mutated": "if written.get(\"kind\") <= \"shared_steps\":",
+   "category": "CLOSED_VOCABULARY_ORDER",
+   "rationale": "order comparison over a closed set of status/category/kind values; likely equivalent, not proven",
+   "review": {
+    "outcome": "EQUIVALENT_ACCEPTED",
+    "reason": "case step kinds are {step, shared_steps}; 'step' <= 'shared_steps' is false"
+   }
+  },
+  {
+   "line": 84,
+   "function": "validate_binding",
+   "operator": "ReplaceComparisonOperator_NotEq_IsNot",
+   "mutated": "if seen_ids & set(ids) or len(set(ids)) is not len(ids):",
+   "category": "IS_LITERAL",
+   "rationale": "identity on interned strings or small ints in fixtures",
+   "review": {
+    "outcome": "EQUIVALENT_ACCEPTED",
+    "reason": "set size never exceeds list size; small ints"
+   }
+  },
+  {
+   "line": 84,
+   "function": "validate_binding",
+   "operator": "ReplaceComparisonOperator_NotEq_Lt",
+   "mutated": "if seen_ids & set(ids) or len(set(ids)) < len(ids):",
+   "category": "EQUIVALENT_BY_CONSTRUCTION",
+   "rationale": "set size never exceeds list size"
+  },
+  {
+   "line": 95,
+   "function": "_ancestors",
+   "operator": "ReplaceAndWithOr",
+   "mutated": "while parent is not None or parent in by_seq:",
+   "category": "REMAINING_GAP",
+   "rationale": "dangling parent_seq not exercised",
+   "review": {
+    "outcome": "KILLED",
+    "by": "67275bb"
+   }
+  },
+  {
+   "line": 103,
+   "function": "_top",
+   "operator": "NumberReplacer",
+   "mutated": "return chain[- 0] if chain else step",
+   "category": "REMAINING_GAP",
+   "rationale": "nested test.step chains not exercised",
+   "review": {
+    "outcome": "KILLED",
+    "by": "67275bb"
+   }
+  },
+  {
+   "line": 103,
+   "function": "_top",
+   "operator": "ReplaceUnaryOperator_USub_Not",
+   "mutated": "return chain[not 1] if chain else step",
+   "category": "REMAINING_GAP",
+   "rationale": "nested test.step chains not exercised",
+   "review": {
+    "outcome": "KILLED",
+    "by": "67275bb"
+   }
+  },
+  {
+   "line": 106,
+   "function": "classify_failure",
+   "operator": "ReplaceBinaryOperator_BitOr_Add",
+   "mutated": "def classify_failure(step: dict[str, Any] + None, attempt: dict[str, Any],",
+   "category": "EQUIVALENT_ANNOTATION",
+   "rationale": "postponed annotations are never evaluated"
+  },
+  {
+   "line": 106,
+   "function": "classify_failure",
+   "operator": "ReplaceBinaryOperator_BitOr_BitAnd",
+   "mutated": "def classify_failure(step: dict[str, Any] & None, attempt: dict[str, Any],",
+   "category": "EQUIVALENT_ANNOTATION",
+   "rationale": "postponed annotations are never evaluated"
+  },
+  {
+   "line": 106,
+   "function": "classify_failure",
+   "operator": "ReplaceBinaryOperator_BitOr_BitXor",
+   "mutated": "def classify_failure(step: dict[str, Any] ^ None, attempt: dict[str, Any],",
+   "category": "EQUIVALENT_ANNOTATION",
+   "rationale": "postponed annotations are never evaluated"
+  },
+  {
+   "line": 106,
+   "function": "classify_failure",
+   "operator": "ReplaceBinaryOperator_BitOr_Div",
+   "mutated": "def classify_failure(step: dict[str, Any] / None, attempt: dict[str, Any],",
+   "category": "EQUIVALENT_ANNOTATION",
+   "rationale": "postponed annotations are never evaluated"
+  },
+  {
+   "line": 106,
+   "function": "classify_failure",
+   "operator": "ReplaceBinaryOperator_BitOr_FloorDiv",
+   "mutated": "def classify_failure(step: dict[str, Any] // None, attempt: dict[str, Any],",
+   "category": "EQUIVALENT_ANNOTATION",
+   "rationale": "postponed annotations are never evaluated"
+  },
+  {
+   "line": 106,
+   "function": "classify_failure",
+   "operator": "ReplaceBinaryOperator_BitOr_LShift",
+   "mutated": "def classify_failure(step: dict[str, Any] << None, attempt: dict[str, Any],",
+   "category": "EQUIVALENT_ANNOTATION",
+   "rationale": "postponed annotations are never evaluated"
+  },
+  {
+   "line": 106,
+   "function": "classify_failure",
+   "operator": "ReplaceBinaryOperator_BitOr_Mod",
+   "mutated": "def classify_failure(step: dict[str, Any] % None, attempt: dict[str, Any],",
+   "category": "EQUIVALENT_ANNOTATION",
+   "rationale": "postponed annotations are never evaluated"
+  },
+  {
+   "line": 106,
+   "function": "classify_failure",
+   "operator": "ReplaceBinaryOperator_BitOr_Mul",
+   "mutated": "def classify_failure(step: dict[str, Any] * None, attempt: dict[str, Any],",
+   "category": "EQUIVALENT_ANNOTATION",
+   "rationale": "postponed annotations are never evaluated"
+  },
+  {
+   "line": 106,
+   "function": "classify_failure",
+   "operator": "ReplaceBinaryOperator_BitOr_Pow",
+   "mutated": "def classify_failure(step: dict[str, Any] ** None, attempt: dict[str, Any],",
+   "category": "EQUIVALENT_ANNOTATION",
+   "rationale": "postponed annotations are never evaluated"
+  },
+  {
+   "line": 106,
+   "function": "classify_failure",
+   "operator": "ReplaceBinaryOperator_BitOr_RShift",
+   "mutated": "def classify_failure(step: dict[str, Any] >> None, attempt: dict[str, Any],",
+   "category": "EQUIVALENT_ANNOTATION",
+   "rationale": "postponed annotations are never evaluated"
+  },
+  {
+   "line": 106,
+   "function": "classify_failure",
+   "operator": "ReplaceBinaryOperator_BitOr_Sub",
+   "mutated": "def classify_failure(step: dict[str, Any] - None, attempt: dict[str, Any],",
+   "category": "EQUIVALENT_ANNOTATION",
+   "rationale": "postponed annotations are never evaluated"
+  },
+  {
+   "line": 110,
+   "function": "classify_failure",
+   "operator": "ReplaceComparisonOperator_Eq_GtE",
+   "mutated": "return \"TEST_TIMEOUT\" if attempt.get(\"status\") >= \"timedOut\" else \"UNCLASSIFIED_ERROR\"",
+   "category": "CLOSED_VOCABULARY_ORDER",
+   "rationale": "order comparison over a closed set of status/category/kind values; likely equivalent, not proven",
+   "review": {
+    "outcome": "EQUIVALENT_ACCEPTED",
+    "reason": "Playwright statuses: only 'timedOut' sorts at or above 'timedOut'"
+   }
+  },
+  {
+   "line": 111,
+   "function": "classify_failure",
+   "operator": "ReplaceBinaryOperator_BitOr_BitXor",
+   "mutated": "categories = {step.get(\"category\")} ^ {a.get(\"category\") for a in _ancestors(step, by_seq)}",
+   "category": "REMAINING_GAP",
+   "rationale": "set union vs xor differs only when an ancestor repeats the step's own category",
+   "review": {
+    "outcome": "KILLED",
+    "by": "67275bb"
+   }
+  },
+  {
+   "line": 114,
+   "function": "classify_failure",
+   "operator": "ReplaceBinaryOperator_BitOr_BitXor",
+   "mutated": "titles = {step.get(\"title\")} ^ {a.get(\"title\") for a in _ancestors(step, by_seq)}",
+   "category": "REMAINING_GAP",
+   "rationale": "same, for titles",
+   "review": {
+    "outcome": "EQUIVALENT_ACCEPTED",
+    "reason": "union vs xor differs only if a step repeats an ancestor's title; the reporter never nests 'After Hooks' in itself"
+   }
+  },
+  {
+   "line": 120,
+   "function": "classify_failure",
+   "operator": "ReplaceComparisonOperator_Eq_LtE",
+   "mutated": "if step.get(\"category\") <= \"expect\":",
+   "category": "CLOSED_VOCABULARY_ORDER",
+   "rationale": "order comparison over a closed set of status/category/kind values; likely equivalent, not proven",
+   "review": {
+    "outcome": "EQUIVALENT_ACCEPTED",
+    "reason": "reporter categories: only 'expect' sorts at or below 'expect'"
+   }
+  },
+  {
+   "line": 122,
+   "function": "classify_failure",
+   "operator": "ReplaceComparisonOperator_Eq_LtE",
+   "mutated": "if step.get(\"category\") <= \"pw:api\":",
+   "category": "CLOSED_VOCABULARY_ORDER",
+   "rationale": "order comparison over a closed set of status/category/kind values; likely equivalent, not proven",
+   "review": {
+    "outcome": "EQUIVALENT_ACCEPTED",
+    "reason": "hook/fixture and expect return earlier; only 'pw:api' remains at or below 'pw:api'"
+   }
+  },
+  {
+   "line": 134,
+   "function": "analyze_attempt",
+   "operator": "ReplaceComparisonOperator_Eq_GtE",
+   "mutated": "top_steps = [s for s in steps if s.get(\"category\") >= \"test.step\" and s.get(\"parent_seq\") is None]",
+   "category": "CLOSED_VOCABULARY_ORDER",
+   "rationale": "order comparison over a closed set of status/category/kind values; likely equivalent, not proven",
+   "review": {
+    "outcome": "EQUIVALENT_ACCEPTED",
+    "reason": "reporter categories: only 'test.step' sorts at or above 'test.step'"
+   }
+  },
+  {
+   "line": 146,
+   "function": "analyze_attempt",
+   "operator": "ReplaceComparisonOperator_Gt_NotEq",
+   "mutated": "elif len(occurrences) != 1:",
+   "category": "EQUIVALENT_BY_CONSTRUCTION",
+   "rationale": "zero occurrences handled earlier"
+  },
+  {
+   "line": 149,
+   "function": "analyze_attempt",
+   "operator": "NumberReplacer",
+   "mutated": "native = occurrences[ -1]",
+   "category": "EQUIVALENT_BY_CONSTRUCTION",
+   "rationale": "exactly one occurrence"
+  },
+  {
+   "line": 159,
+   "function": "analyze_attempt",
+   "operator": "ReplaceComparisonOperator_NotEq_Gt",
+   "mutated": "if [i for _, i in sorted(executed_order)] > sorted(i for _, i in executed_order):",
+   "category": "EQUIVALENT_BY_CONSTRUCTION",
+   "rationale": "a sorted list is the lexicographic minimum of its permutations"
+  },
+  {
+   "line": 168,
+   "function": "analyze_attempt",
+   "operator": "ReplaceComparisonOperator_Eq_GtE",
+   "mutated": "expects = [s for s in steps if s.get(\"category\") >= \"expect\"]",
+   "category": "REMAINING_GAP",
+   "rationale": "expect filter order mutant not observable in current fixtures",
+   "review": {
+    "outcome": "KILLED",
+    "by": "67275bb"
+   }
+  },
+  {
+   "line": 168,
+   "function": "analyze_attempt",
+   "operator": "ReplaceComparisonOperator_Eq_IsNot",
+   "mutated": "expects = [s for s in steps if s.get(\"category\") is not \"expect\"]",
+   "category": "IS_LITERAL",
+   "rationale": "identity on interned strings or small ints in fixtures",
+   "review": {
+    "outcome": "KILLED",
+    "by": "67275bb"
+   }
+  },
+  {
+   "line": 168,
+   "function": "analyze_attempt",
+   "operator": "ReplaceComparisonOperator_Eq_LtE",
+   "mutated": "expects = [s for s in steps if s.get(\"category\") <= \"expect\"]",
+   "category": "REMAINING_GAP",
+   "rationale": "expect filter order mutant not observable in current fixtures",
+   "review": {
+    "outcome": "EQUIVALENT_ACCEPTED",
+    "reason": "reporter categories: none sorts below 'expect'"
+   }
+  },
+  {
+   "line": 188,
+   "function": "analyze_attempt",
+   "operator": "ReplaceComparisonOperator_NotEq_Gt",
+   "mutated": "if top.get(\"title\") != bound[\"native_step\"] or top.get(\"category\") > \"test.step\" or in_setup:",
+   "category": "REMAINING_GAP",
+   "rationale": "top-level step category checks not separated in fixtures",
+   "review": {
+    "outcome": "KILLED",
+    "by": "67275bb"
+   }
+  },
+  {
+   "line": 188,
+   "function": "analyze_attempt",
+   "operator": "ReplaceComparisonOperator_NotEq_Is",
+   "mutated": "if top.get(\"title\") != bound[\"native_step\"] or top.get(\"category\") is \"test.step\" or in_setup:",
+   "category": "IS_LITERAL",
+   "rationale": "identity on interned strings or small ints in fixtures",
+   "review": {
+    "outcome": "KILLED",
+    "by": "67275bb"
+   }
+  },
+  {
+   "line": 188,
+   "function": "analyze_attempt",
+   "operator": "ReplaceComparisonOperator_NotEq_Lt",
+   "mutated": "if top.get(\"title\") != bound[\"native_step\"] or top.get(\"category\") < \"test.step\" or in_setup:",
+   "category": "REMAINING_GAP",
+   "rationale": "top-level step category checks not separated in fixtures",
+   "review": {
+    "outcome": "EQUIVALENT_ACCEPTED",
+    "reason": "every non-test.step category sorts below 'test.step', so '<' equals '!='"
+   }
+  },
+  {
+   "line": 188,
+   "function": "analyze_attempt",
+   "operator": "ReplaceOrWithAnd",
+   "mutated": "if top.get(\"title\") != bound[\"native_step\"] or top.get(\"category\") != \"test.step\" and in_setup:",
+   "category": "REMAINING_GAP",
+   "rationale": "top-level step category checks not separated in fixtures",
+   "review": {
+    "outcome": "KILLED",
+    "by": "67275bb"
+   }
+  },
+  {
+   "line": 196,
+   "function": "analyze_attempt",
+   "operator": "ReplaceBinaryOperator_Sub_BitXor",
+   "mutated": "for aid in sorted(set(by_id) ^ bound_ids):",
+   "category": "REMAINING_GAP",
+   "rationale": "bound assertion ids absent from evidence not separately pinned",
+   "review": {
+    "outcome": "KILLED",
+    "by": "67275bb"
+   }
+  },
+  {
+   "line": 201,
+   "function": "analyze_attempt",
+   "operator": "ReplaceBinaryOperator_BitOr_BitXor",
+   "mutated": "phase = {item.get(\"title\")} ^ {a.get(\"title\") for a in _ancestors(item, by_seq)}",
+   "category": "REMAINING_GAP",
+   "rationale": "same, for phase titles",
+   "review": {
+    "outcome": "EQUIVALENT_ACCEPTED",
+    "reason": "same as line 114, for hook error phases"
+   }
+  },
+  {
+   "line": 217,
+   "function": "analyze_attempt",
+   "operator": "ReplaceComparisonOperator_Eq_GtE",
+   "mutated": "\"step\": title_to_index.get((top or {}).get(\"title\")) if top and top.get(\"category\") >= \"test.step\" else None,",
+   "category": "CLOSED_VOCABULARY_ORDER",
+   "rationale": "order comparison over a closed set of status/category/kind values; likely equivalent, not proven",
+   "review": {
+    "outcome": "EQUIVALENT_ACCEPTED",
+    "reason": "step attribution differs only for a non-step top with a bound title, which line 188 already flags as blocking before any FAIL"
+   }
+  },
+  {
+   "line": 217,
+   "function": "analyze_attempt",
+   "operator": "ReplaceComparisonOperator_Eq_IsNot",
+   "mutated": "\"step\": title_to_index.get((top or {}).get(\"title\")) if top and top.get(\"category\") is not \"test.step\" else None,",
+   "category": "IS_LITERAL",
+   "rationale": "identity on interned strings or small ints in fixtures",
+   "review": {
+    "outcome": "EQUIVALENT_ACCEPTED",
+    "reason": "step attribution differs only for a non-step top with a bound title, which line 188 already flags as blocking before any FAIL"
+   }
+  },
+  {
+   "line": 217,
+   "function": "analyze_attempt",
+   "operator": "ReplaceComparisonOperator_Eq_LtE",
+   "mutated": "\"step\": title_to_index.get((top or {}).get(\"title\")) if top and top.get(\"category\") <= \"test.step\" else None,",
+   "category": "CLOSED_VOCABULARY_ORDER",
+   "rationale": "order comparison over a closed set of status/category/kind values; likely equivalent, not proven",
+   "review": {
+    "outcome": "EQUIVALENT_ACCEPTED",
+    "reason": "step attribution differs only for a non-step top with a bound title, which line 188 already flags as blocking before any FAIL"
+   }
+  },
+  {
+   "line": 232,
+   "function": "load_review",
+   "operator": "ReplaceBinaryOperator_BitOr_Add",
+   "mutated": "def load_review(path: Path | None) -> tuple[dict[tuple[int, int, Any], dict[str, Any]], dict[str, Any] + None]:",
+   "category": "EQUIVALENT_ANNOTATION",
+   "rationale": "postponed annotations are never evaluated"
+  },
+  {
+   "line": 232,
+   "function": "load_review",
+   "operator": "ReplaceBinaryOperator_BitOr_Add",
+   "mutated": "def load_review(path: Path + None) -> tuple[dict[tuple[int, int, Any], dict[str, Any]], dict[str, Any] | None]:",
+   "category": "EQUIVALENT_ANNOTATION",
+   "rationale": "postponed annotations are never evaluated"
+  },
+  {
+   "line": 232,
+   "function": "load_review",
+   "operator": "ReplaceBinaryOperator_BitOr_BitAnd",
+   "mutated": "def load_review(path: Path & None) -> tuple[dict[tuple[int, int, Any], dict[str, Any]], dict[str, Any] | None]:",
+   "category": "EQUIVALENT_ANNOTATION",
+   "rationale": "postponed annotations are never evaluated"
+  },
+  {
+   "line": 232,
+   "function": "load_review",
+   "operator": "ReplaceBinaryOperator_BitOr_BitAnd",
+   "mutated": "def load_review(path: Path | None) -> tuple[dict[tuple[int, int, Any], dict[str, Any]], dict[str, Any] & None]:",
+   "category": "EQUIVALENT_ANNOTATION",
+   "rationale": "postponed annotations are never evaluated"
+  },
+  {
+   "line": 232,
+   "function": "load_review",
+   "operator": "ReplaceBinaryOperator_BitOr_BitXor",
+   "mutated": "def load_review(path: Path ^ None) -> tuple[dict[tuple[int, int, Any], dict[str, Any]], dict[str, Any] | None]:",
+   "category": "EQUIVALENT_ANNOTATION",
+   "rationale": "postponed annotations are never evaluated"
+  },
+  {
+   "line": 232,
+   "function": "load_review",
+   "operator": "ReplaceBinaryOperator_BitOr_BitXor",
+   "mutated": "def load_review(path: Path | None) -> tuple[dict[tuple[int, int, Any], dict[str, Any]], dict[str, Any] ^ None]:",
+   "category": "EQUIVALENT_ANNOTATION",
+   "rationale": "postponed annotations are never evaluated"
+  },
+  {
+   "line": 232,
+   "function": "load_review",
+   "operator": "ReplaceBinaryOperator_BitOr_Div",
+   "mutated": "def load_review(path: Path / None) -> tuple[dict[tuple[int, int, Any], dict[str, Any]], dict[str, Any] | None]:",
+   "category": "EQUIVALENT_ANNOTATION",
+   "rationale": "postponed annotations are never evaluated"
+  },
+  {
+   "line": 232,
+   "function": "load_review",
+   "operator": "ReplaceBinaryOperator_BitOr_Div",
+   "mutated": "def load_review(path: Path | None) -> tuple[dict[tuple[int, int, Any], dict[str, Any]], dict[str, Any] / None]:",
+   "category": "EQUIVALENT_ANNOTATION",
+   "rationale": "postponed annotations are never evaluated"
+  },
+  {
+   "line": 232,
+   "function": "load_review",
+   "operator": "ReplaceBinaryOperator_BitOr_FloorDiv",
+   "mutated": "def load_review(path: Path // None) -> tuple[dict[tuple[int, int, Any], dict[str, Any]], dict[str, Any] | None]:",
+   "category": "EQUIVALENT_ANNOTATION",
+   "rationale": "postponed annotations are never evaluated"
+  },
+  {
+   "line": 232,
+   "function": "load_review",
+   "operator": "ReplaceBinaryOperator_BitOr_FloorDiv",
+   "mutated": "def load_review(path: Path | None) -> tuple[dict[tuple[int, int, Any], dict[str, Any]], dict[str, Any] // None]:",
+   "category": "EQUIVALENT_ANNOTATION",
+   "rationale": "postponed annotations are never evaluated"
+  },
+  {
+   "line": 232,
+   "function": "load_review",
+   "operator": "ReplaceBinaryOperator_BitOr_LShift",
+   "mutated": "def load_review(path: Path << None) -> tuple[dict[tuple[int, int, Any], dict[str, Any]], dict[str, Any] | None]:",
+   "category": "EQUIVALENT_ANNOTATION",
+   "rationale": "postponed annotations are never evaluated"
+  },
+  {
+   "line": 232,
+   "function": "load_review",
+   "operator": "ReplaceBinaryOperator_BitOr_LShift",
+   "mutated": "def load_review(path: Path | None) -> tuple[dict[tuple[int, int, Any], dict[str, Any]], dict[str, Any] << None]:",
+   "category": "EQUIVALENT_ANNOTATION",
+   "rationale": "postponed annotations are never evaluated"
+  },
+  {
+   "line": 232,
+   "function": "load_review",
+   "operator": "ReplaceBinaryOperator_BitOr_Mod",
+   "mutated": "def load_review(path: Path % None) -> tuple[dict[tuple[int, int, Any], dict[str, Any]], dict[str, Any] | None]:",
+   "category": "EQUIVALENT_ANNOTATION",
+   "rationale": "postponed annotations are never evaluated"
+  },
+  {
+   "line": 232,
+   "function": "load_review",
+   "operator": "ReplaceBinaryOperator_BitOr_Mod",
+   "mutated": "def load_review(path: Path | None) -> tuple[dict[tuple[int, int, Any], dict[str, Any]], dict[str, Any] % None]:",
+   "category": "EQUIVALENT_ANNOTATION",
+   "rationale": "postponed annotations are never evaluated"
+  },
+  {
+   "line": 232,
+   "function": "load_review",
+   "operator": "ReplaceBinaryOperator_BitOr_Mul",
+   "mutated": "def load_review(path: Path * None) -> tuple[dict[tuple[int, int, Any], dict[str, Any]], dict[str, Any] | None]:",
+   "category": "EQUIVALENT_ANNOTATION",
+   "rationale": "postponed annotations are never evaluated"
+  },
+  {
+   "line": 232,
+   "function": "load_review",
+   "operator": "ReplaceBinaryOperator_BitOr_Mul",
+   "mutated": "def load_review(path: Path | None) -> tuple[dict[tuple[int, int, Any], dict[str, Any]], dict[str, Any] * None]:",
+   "category": "EQUIVALENT_ANNOTATION",
+   "rationale": "postponed annotations are never evaluated"
+  },
+  {
+   "line": 232,
+   "function": "load_review",
+   "operator": "ReplaceBinaryOperator_BitOr_Pow",
+   "mutated": "def load_review(path: Path | None) -> tuple[dict[tuple[int, int, Any], dict[str, Any]], dict[str, Any] ** None]:",
+   "category": "EQUIVALENT_ANNOTATION",
+   "rationale": "postponed annotations are never evaluated"
+  },
+  {
+   "line": 232,
+   "function": "load_review",
+   "operator": "ReplaceBinaryOperator_BitOr_Pow",
+   "mutated": "def load_review(path: Path ** None) -> tuple[dict[tuple[int, int, Any], dict[str, Any]], dict[str, Any] | None]:",
+   "category": "EQUIVALENT_ANNOTATION",
+   "rationale": "postponed annotations are never evaluated"
+  },
+  {
+   "line": 232,
+   "function": "load_review",
+   "operator": "ReplaceBinaryOperator_BitOr_RShift",
+   "mutated": "def load_review(path: Path >> None) -> tuple[dict[tuple[int, int, Any], dict[str, Any]], dict[str, Any] | None]:",
+   "category": "EQUIVALENT_ANNOTATION",
+   "rationale": "postponed annotations are never evaluated"
+  },
+  {
+   "line": 232,
+   "function": "load_review",
+   "operator": "ReplaceBinaryOperator_BitOr_RShift",
+   "mutated": "def load_review(path: Path | None) -> tuple[dict[tuple[int, int, Any], dict[str, Any]], dict[str, Any] >> None]:",
+   "category": "EQUIVALENT_ANNOTATION",
+   "rationale": "postponed annotations are never evaluated"
+  },
+  {
+   "line": 232,
+   "function": "load_review",
+   "operator": "ReplaceBinaryOperator_BitOr_Sub",
+   "mutated": "def load_review(path: Path - None) -> tuple[dict[tuple[int, int, Any], dict[str, Any]], dict[str, Any] | None]:",
+   "category": "EQUIVALENT_ANNOTATION",
+   "rationale": "postponed annotations are never evaluated"
+  },
+  {
+   "line": 232,
+   "function": "load_review",
+   "operator": "ReplaceBinaryOperator_BitOr_Sub",
+   "mutated": "def load_review(path: Path | None) -> tuple[dict[tuple[int, int, Any], dict[str, Any]], dict[str, Any] - None]:",
+   "category": "EQUIVALENT_ANNOTATION",
+   "rationale": "postponed annotations are never evaluated"
+  },
+  {
+   "line": 250,
+   "function": "_diagnosis",
+   "operator": "ReplaceBinaryOperator_BitOr_Add",
+   "mutated": "def _diagnosis(item: dict[str, Any] + None) -> Any:",
+   "category": "EQUIVALENT_ANNOTATION",
+   "rationale": "postponed annotations are never evaluated"
+  },
+  {
+   "line": 250,
+   "function": "_diagnosis",
+   "operator": "ReplaceBinaryOperator_BitOr_BitAnd",
+   "mutated": "def _diagnosis(item: dict[str, Any] & None) -> Any:",
+   "category": "EQUIVALENT_ANNOTATION",
+   "rationale": "postponed annotations are never evaluated"
+  },
+  {
+   "line": 250,
+   "function": "_diagnosis",
+   "operator": "ReplaceBinaryOperator_BitOr_BitXor",
+   "mutated": "def _diagnosis(item: dict[str, Any] ^ None) -> Any:",
+   "category": "EQUIVALENT_ANNOTATION",
+   "rationale": "postponed annotations are never evaluated"
+  },
+  {
+   "line": 250,
+   "function": "_diagnosis",
+   "operator": "ReplaceBinaryOperator_BitOr_Div",
+   "mutated": "def _diagnosis(item: dict[str, Any] / None) -> Any:",
+   "category": "EQUIVALENT_ANNOTATION",
+   "rationale": "postponed annotations are never evaluated"
+  },
+  {
+   "line": 250,
+   "function": "_diagnosis",
+   "operator": "ReplaceBinaryOperator_BitOr_FloorDiv",
+   "mutated": "def _diagnosis(item: dict[str, Any] // None) -> Any:",
+   "category": "EQUIVALENT_ANNOTATION",
+   "rationale": "postponed annotations are never evaluated"
+  },
+  {
+   "line": 250,
+   "function": "_diagnosis",
+   "operator": "ReplaceBinaryOperator_BitOr_LShift",
+   "mutated": "def _diagnosis(item: dict[str, Any] << None) -> Any:",
+   "category": "EQUIVALENT_ANNOTATION",
+   "rationale": "postponed annotations are never evaluated"
+  },
+  {
+   "line": 250,
+   "function": "_diagnosis",
+   "operator": "ReplaceBinaryOperator_BitOr_Mod",
+   "mutated": "def _diagnosis(item: dict[str, Any] % None) -> Any:",
+   "category": "EQUIVALENT_ANNOTATION",
+   "rationale": "postponed annotations are never evaluated"
+  },
+  {
+   "line": 250,
+   "function": "_diagnosis",
+   "operator": "ReplaceBinaryOperator_BitOr_Mul",
+   "mutated": "def _diagnosis(item: dict[str, Any] * None) -> Any:",
+   "category": "EQUIVALENT_ANNOTATION",
+   "rationale": "postponed annotations are never evaluated"
+  },
+  {
+   "line": 250,
+   "function": "_diagnosis",
+   "operator": "ReplaceBinaryOperator_BitOr_Pow",
+   "mutated": "def _diagnosis(item: dict[str, Any] ** None) -> Any:",
+   "category": "EQUIVALENT_ANNOTATION",
+   "rationale": "postponed annotations are never evaluated"
+  },
+  {
+   "line": 250,
+   "function": "_diagnosis",
+   "operator": "ReplaceBinaryOperator_BitOr_RShift",
+   "mutated": "def _diagnosis(item: dict[str, Any] >> None) -> Any:",
+   "category": "EQUIVALENT_ANNOTATION",
+   "rationale": "postponed annotations are never evaluated"
+  },
+  {
+   "line": 250,
+   "function": "_diagnosis",
+   "operator": "ReplaceBinaryOperator_BitOr_Sub",
+   "mutated": "def _diagnosis(item: dict[str, Any] - None) -> Any:",
+   "category": "EQUIVALENT_ANNOTATION",
+   "rationale": "postponed annotations are never evaluated"
+  },
+  {
+   "line": 256,
+   "function": "review_flags",
+   "operator": "ReplaceBinaryOperator_BitOr_Add",
+   "mutated": "def review_flags(item: dict[str, Any] + None, reviewer: dict[str, Any] | None, binding: dict[str, Any],",
+   "category": "EQUIVALENT_ANNOTATION",
+   "rationale": "postponed annotations are never evaluated"
+  },
+  {
+   "line": 256,
+   "function": "review_flags",
+   "operator": "ReplaceBinaryOperator_BitOr_Add",
+   "mutated": "def review_flags(item: dict[str, Any] | None, reviewer: dict[str, Any] + None, binding: dict[str, Any],",
+   "category": "EQUIVALENT_ANNOTATION",
+   "rationale": "postponed annotations are never evaluated"
+  },
+  {
+   "line": 256,
+   "function": "review_flags",
+   "operator": "ReplaceBinaryOperator_BitOr_BitAnd",
+   "mutated": "def review_flags(item: dict[str, Any] | None, reviewer: dict[str, Any] & None, binding: dict[str, Any],",
+   "category": "EQUIVALENT_ANNOTATION",
+   "rationale": "postponed annotations are never evaluated"
+  },
+  {
+   "line": 256,
+   "function": "review_flags",
+   "operator": "ReplaceBinaryOperator_BitOr_BitAnd",
+   "mutated": "def review_flags(item: dict[str, Any] & None, reviewer: dict[str, Any] | None, binding: dict[str, Any],",
+   "category": "EQUIVALENT_ANNOTATION",
+   "rationale": "postponed annotations are never evaluated"
+  },
+  {
+   "line": 256,
+   "function": "review_flags",
+   "operator": "ReplaceBinaryOperator_BitOr_BitXor",
+   "mutated": "def review_flags(item: dict[str, Any] ^ None, reviewer: dict[str, Any] | None, binding: dict[str, Any],",
+   "category": "EQUIVALENT_ANNOTATION",
+   "rationale": "postponed annotations are never evaluated"
+  },
+  {
+   "line": 256,
+   "function": "review_flags",
+   "operator": "ReplaceBinaryOperator_BitOr_BitXor",
+   "mutated": "def review_flags(item: dict[str, Any] | None, reviewer: dict[str, Any] ^ None, binding: dict[str, Any],",
+   "category": "EQUIVALENT_ANNOTATION",
+   "rationale": "postponed annotations are never evaluated"
+  },
+  {
+   "line": 256,
+   "function": "review_flags",
+   "operator": "ReplaceBinaryOperator_BitOr_Div",
+   "mutated": "def review_flags(item: dict[str, Any] | None, reviewer: dict[str, Any] / None, binding: dict[str, Any],",
+   "category": "EQUIVALENT_ANNOTATION",
+   "rationale": "postponed annotations are never evaluated"
+  },
+  {
+   "line": 256,
+   "function": "review_flags",
+   "operator": "ReplaceBinaryOperator_BitOr_Div",
+   "mutated": "def review_flags(item: dict[str, Any] / None, reviewer: dict[str, Any] | None, binding: dict[str, Any],",
+   "category": "EQUIVALENT_ANNOTATION",
+   "rationale": "postponed annotations are never evaluated"
+  },
+  {
+   "line": 256,
+   "function": "review_flags",
+   "operator": "ReplaceBinaryOperator_BitOr_FloorDiv",
+   "mutated": "def review_flags(item: dict[str, Any] // None, reviewer: dict[str, Any] | None, binding: dict[str, Any],",
+   "category": "EQUIVALENT_ANNOTATION",
+   "rationale": "postponed annotations are never evaluated"
+  },
+  {
+   "line": 256,
+   "function": "review_flags",
+   "operator": "ReplaceBinaryOperator_BitOr_FloorDiv",
+   "mutated": "def review_flags(item: dict[str, Any] | None, reviewer: dict[str, Any] // None, binding: dict[str, Any],",
+   "category": "EQUIVALENT_ANNOTATION",
+   "rationale": "postponed annotations are never evaluated"
+  },
+  {
+   "line": 256,
+   "function": "review_flags",
+   "operator": "ReplaceBinaryOperator_BitOr_LShift",
+   "mutated": "def review_flags(item: dict[str, Any] << None, reviewer: dict[str, Any] | None, binding: dict[str, Any],",
+   "category": "EQUIVALENT_ANNOTATION",
+   "rationale": "postponed annotations are never evaluated"
+  },
+  {
+   "line": 256,
+   "function": "review_flags",
+   "operator": "ReplaceBinaryOperator_BitOr_LShift",
+   "mutated": "def review_flags(item: dict[str, Any] | None, reviewer: dict[str, Any] << None, binding: dict[str, Any],",
+   "category": "EQUIVALENT_ANNOTATION",
+   "rationale": "postponed annotations are never evaluated"
+  },
+  {
+   "line": 256,
+   "function": "review_flags",
+   "operator": "ReplaceBinaryOperator_BitOr_Mod",
+   "mutated": "def review_flags(item: dict[str, Any] % None, reviewer: dict[str, Any] | None, binding: dict[str, Any],",
+   "category": "EQUIVALENT_ANNOTATION",
+   "rationale": "postponed annotations are never evaluated"
+  },
+  {
+   "line": 256,
+   "function": "review_flags",
+   "operator": "ReplaceBinaryOperator_BitOr_Mod",
+   "mutated": "def review_flags(item: dict[str, Any] | None, reviewer: dict[str, Any] % None, binding: dict[str, Any],",
+   "category": "EQUIVALENT_ANNOTATION",
+   "rationale": "postponed annotations are never evaluated"
+  },
+  {
+   "line": 256,
+   "function": "review_flags",
+   "operator": "ReplaceBinaryOperator_BitOr_Mul",
+   "mutated": "def review_flags(item: dict[str, Any] * None, reviewer: dict[str, Any] | None, binding: dict[str, Any],",
+   "category": "EQUIVALENT_ANNOTATION",
+   "rationale": "postponed annotations are never evaluated"
+  },
+  {
+   "line": 256,
+   "function": "review_flags",
+   "operator": "ReplaceBinaryOperator_BitOr_Mul",
+   "mutated": "def review_flags(item: dict[str, Any] | None, reviewer: dict[str, Any] * None, binding: dict[str, Any],",
+   "category": "EQUIVALENT_ANNOTATION",
+   "rationale": "postponed annotations are never evaluated"
+  },
+  {
+   "line": 256,
+   "function": "review_flags",
+   "operator": "ReplaceBinaryOperator_BitOr_Pow",
+   "mutated": "def review_flags(item: dict[str, Any] ** None, reviewer: dict[str, Any] | None, binding: dict[str, Any],",
+   "category": "EQUIVALENT_ANNOTATION",
+   "rationale": "postponed annotations are never evaluated"
+  },
+  {
+   "line": 256,
+   "function": "review_flags",
+   "operator": "ReplaceBinaryOperator_BitOr_Pow",
+   "mutated": "def review_flags(item: dict[str, Any] | None, reviewer: dict[str, Any] ** None, binding: dict[str, Any],",
+   "category": "EQUIVALENT_ANNOTATION",
+   "rationale": "postponed annotations are never evaluated"
+  },
+  {
+   "line": 256,
+   "function": "review_flags",
+   "operator": "ReplaceBinaryOperator_BitOr_RShift",
+   "mutated": "def review_flags(item: dict[str, Any] >> None, reviewer: dict[str, Any] | None, binding: dict[str, Any],",
+   "category": "EQUIVALENT_ANNOTATION",
+   "rationale": "postponed annotations are never evaluated"
+  },
+  {
+   "line": 256,
+   "function": "review_flags",
+   "operator": "ReplaceBinaryOperator_BitOr_RShift",
+   "mutated": "def review_flags(item: dict[str, Any] | None, reviewer: dict[str, Any] >> None, binding: dict[str, Any],",
+   "category": "EQUIVALENT_ANNOTATION",
+   "rationale": "postponed annotations are never evaluated"
+  },
+  {
+   "line": 256,
+   "function": "review_flags",
+   "operator": "ReplaceBinaryOperator_BitOr_Sub",
+   "mutated": "def review_flags(item: dict[str, Any] - None, reviewer: dict[str, Any] | None, binding: dict[str, Any],",
+   "category": "EQUIVALENT_ANNOTATION",
+   "rationale": "postponed annotations are never evaluated"
+  },
+  {
+   "line": 256,
+   "function": "review_flags",
+   "operator": "ReplaceBinaryOperator_BitOr_Sub",
+   "mutated": "def review_flags(item: dict[str, Any] | None, reviewer: dict[str, Any] - None, binding: dict[str, Any],",
+   "category": "EQUIVALENT_ANNOTATION",
+   "rationale": "postponed annotations are never evaluated"
+  },
+  {
+   "line": 289,
+   "function": "decide",
+   "operator": "ReplaceBinaryOperator_BitOr_Add",
+   "mutated": "item: dict[str, Any] + None) -> tuple[str, str, list[str]]:",
+   "category": "EQUIVALENT_ANNOTATION",
+   "rationale": "postponed annotations are never evaluated"
+  },
+  {
+   "line": 289,
+   "function": "decide",
+   "operator": "ReplaceBinaryOperator_BitOr_BitAnd",
+   "mutated": "item: dict[str, Any] & None) -> tuple[str, str, list[str]]:",
+   "category": "EQUIVALENT_ANNOTATION",
+   "rationale": "postponed annotations are never evaluated"
+  },
+  {
+   "line": 289,
+   "function": "decide",
+   "operator": "ReplaceBinaryOperator_BitOr_BitXor",
+   "mutated": "item: dict[str, Any] ^ None) -> tuple[str, str, list[str]]:",
+   "category": "EQUIVALENT_ANNOTATION",
+   "rationale": "postponed annotations are never evaluated"
+  },
+  {
+   "line": 289,
+   "function": "decide",
+   "operator": "ReplaceBinaryOperator_BitOr_Div",
+   "mutated": "item: dict[str, Any] / None) -> tuple[str, str, list[str]]:",
+   "category": "EQUIVALENT_ANNOTATION",
+   "rationale": "postponed annotations are never evaluated"
+  },
+  {
+   "line": 289,
+   "function": "decide",
+   "operator": "ReplaceBinaryOperator_BitOr_FloorDiv",
+   "mutated": "item: dict[str, Any] // None) -> tuple[str, str, list[str]]:",
+   "category": "EQUIVALENT_ANNOTATION",
+   "rationale": "postponed annotations are never evaluated"
+  },
+  {
+   "line": 289,
+   "function": "decide",
+   "operator": "ReplaceBinaryOperator_BitOr_LShift",
+   "mutated": "item: dict[str, Any] << None) -> tuple[str, str, list[str]]:",
+   "category": "EQUIVALENT_ANNOTATION",
+   "rationale": "postponed annotations are never evaluated"
+  },
+  {
+   "line": 289,
+   "function": "decide",
+   "operator": "ReplaceBinaryOperator_BitOr_Mod",
+   "mutated": "item: dict[str, Any] % None) -> tuple[str, str, list[str]]:",
+   "category": "EQUIVALENT_ANNOTATION",
+   "rationale": "postponed annotations are never evaluated"
+  },
+  {
+   "line": 289,
+   "function": "decide",
+   "operator": "ReplaceBinaryOperator_BitOr_Mul",
+   "mutated": "item: dict[str, Any] * None) -> tuple[str, str, list[str]]:",
+   "category": "EQUIVALENT_ANNOTATION",
+   "rationale": "postponed annotations are never evaluated"
+  },
+  {
+   "line": 289,
+   "function": "decide",
+   "operator": "ReplaceBinaryOperator_BitOr_Pow",
+   "mutated": "item: dict[str, Any] ** None) -> tuple[str, str, list[str]]:",
+   "category": "EQUIVALENT_ANNOTATION",
+   "rationale": "postponed annotations are never evaluated"
+  },
+  {
+   "line": 289,
+   "function": "decide",
+   "operator": "ReplaceBinaryOperator_BitOr_RShift",
+   "mutated": "item: dict[str, Any] >> None) -> tuple[str, str, list[str]]:",
+   "category": "EQUIVALENT_ANNOTATION",
+   "rationale": "postponed annotations are never evaluated"
+  },
+  {
+   "line": 289,
+   "function": "decide",
+   "operator": "ReplaceBinaryOperator_BitOr_Sub",
+   "mutated": "item: dict[str, Any] - None) -> tuple[str, str, list[str]]:",
+   "category": "EQUIVALENT_ANNOTATION",
+   "rationale": "postponed annotations are never evaluated"
+  },
+  {
+   "line": 296,
+   "function": "decide",
+   "operator": "ReplaceComparisonOperator_Eq_GtE",
+   "mutated": "if objective >= \"SKIPPED\":",
+   "category": "CLOSED_VOCABULARY_ORDER",
+   "rationale": "order comparison over a closed set of status/category/kind values; likely equivalent, not proven",
+   "review": {
+    "outcome": "EQUIVALENT_ACCEPTED",
+    "reason": "objective is internal: {SKIPPED, INTERRUPTED, COMPLETE, INCOMPLETE, FAILED}; order and identity of interned constants coincide"
+   }
+  },
+  {
+   "line": 296,
+   "function": "decide",
+   "operator": "ReplaceComparisonOperator_Eq_Is",
+   "mutated": "if objective is \"SKIPPED\":",
+   "category": "IS_LITERAL",
+   "rationale": "identity on interned strings or small ints in fixtures",
+   "review": {
+    "outcome": "EQUIVALENT_ACCEPTED",
+    "reason": "objective is internal: {SKIPPED, INTERRUPTED, COMPLETE, INCOMPLETE, FAILED}; order and identity of interned constants coincide"
+   }
+  },
+  {
+   "line": 298,
+   "function": "decide",
+   "operator": "ReplaceComparisonOperator_Eq_GtE",
+   "mutated": "if objective >= \"INTERRUPTED\":",
+   "category": "CLOSED_VOCABULARY_ORDER",
+   "rationale": "order comparison over a closed set of status/category/kind values; likely equivalent, not proven",
+   "review": {
+    "outcome": "EQUIVALENT_ACCEPTED",
+    "reason": "same internal objective vocabulary"
+   }
+  },
+  {
+   "line": 298,
+   "function": "decide",
+   "operator": "ReplaceComparisonOperator_Eq_Is",
+   "mutated": "if objective is \"INTERRUPTED\":",
+   "category": "IS_LITERAL",
+   "rationale": "identity on interned strings or small ints in fixtures",
+   "review": {
+    "outcome": "EQUIVALENT_ACCEPTED",
+    "reason": "same internal objective vocabulary"
+   }
+  },
+  {
+   "line": 300,
+   "function": "decide",
+   "operator": "ReplaceComparisonOperator_Eq_Is",
+   "mutated": "if objective is \"COMPLETE\":",
+   "category": "IS_LITERAL",
+   "rationale": "identity on interned strings or small ints in fixtures",
+   "review": {
+    "outcome": "EQUIVALENT_ACCEPTED",
+    "reason": "same internal objective vocabulary"
+   }
+  },
+  {
+   "line": 300,
+   "function": "decide",
+   "operator": "ReplaceComparisonOperator_Eq_LtE",
+   "mutated": "if objective <= \"COMPLETE\":",
+   "category": "CLOSED_VOCABULARY_ORDER",
+   "rationale": "order comparison over a closed set of status/category/kind values; likely equivalent, not proven",
+   "review": {
+    "outcome": "EQUIVALENT_ACCEPTED",
+    "reason": "same internal objective vocabulary"
+   }
+  },
+  {
+   "line": 304,
+   "function": "decide",
+   "operator": "ReplaceComparisonOperator_NotEq_Lt",
+   "mutated": "if verdict and verdict < \"PASS\":",
+   "category": "CLOSED_VOCABULARY_ORDER",
+   "rationale": "order comparison over a closed set of status/category/kind values; likely equivalent, not proven",
+   "review": {
+    "outcome": "KILLED",
+    "by": "67275bb"
+   }
+  },
+  {
+   "line": 307,
+   "function": "decide",
+   "operator": "ReplaceComparisonOperator_Eq_GtE",
+   "mutated": "if objective >= \"INCOMPLETE\":",
+   "category": "CLOSED_VOCABULARY_ORDER",
+   "rationale": "order comparison over a closed set of status/category/kind values; likely equivalent, not proven",
+   "review": {
+    "outcome": "EQUIVALENT_ACCEPTED",
+    "reason": "same internal objective vocabulary"
+   }
+  },
+  {
+   "line": 307,
+   "function": "decide",
+   "operator": "ReplaceComparisonOperator_Eq_Is",
+   "mutated": "if objective is \"INCOMPLETE\":",
+   "category": "IS_LITERAL",
+   "rationale": "identity on interned strings or small ints in fixtures",
+   "review": {
+    "outcome": "EQUIVALENT_ACCEPTED",
+    "reason": "same internal objective vocabulary"
+   }
+  },
+  {
+   "line": 320,
+   "function": "decide",
+   "operator": "ReplaceComparisonOperator_Eq_GtE",
+   "mutated": "and not (f[\"code\"] == \"ASSERTION_NOT_EXECUTED\" and f.get(\"step\") >= failed_step)]",
+   "category": "EQUIVALENT_BY_CONSTRUCTION",
+   "rationale": "steps after the failed step are already excluded by the preceding clause"
+  },
+  {
+   "line": 320,
+   "function": "decide",
+   "operator": "ReplaceComparisonOperator_Eq_Is",
+   "mutated": "and not (f[\"code\"] is \"ASSERTION_NOT_EXECUTED\" and f.get(\"step\") == failed_step)]",
+   "category": "IS_LITERAL",
+   "rationale": "identity on interned strings or small ints in fixtures",
+   "review": {
+    "outcome": "EQUIVALENT_ACCEPTED",
+    "reason": "flag codes are internal interned constants; step indices are small ints"
+   }
+  },
+  {
+   "line": 320,
+   "function": "decide",
+   "operator": "ReplaceComparisonOperator_Eq_Is",
+   "mutated": "and not (f[\"code\"] == \"ASSERTION_NOT_EXECUTED\" and f.get(\"step\") is failed_step)]",
+   "category": "IS_LITERAL",
+   "rationale": "identity on interned strings or small ints in fixtures",
+   "review": {
+    "outcome": "EQUIVALENT_ACCEPTED",
+    "reason": "flag codes are internal interned constants; step indices are small ints"
+   }
+  },
+  {
+   "line": 341,
+   "function": "evaluate_binding",
+   "operator": "ReplaceBinaryOperator_BitOr_Add",
+   "mutated": "mapping: dict[str, Any], review_items: dict, reviewer: dict + None, digests: dict[str, str],",
+   "category": "EQUIVALENT_ANNOTATION",
+   "rationale": "postponed annotations are never evaluated"
+  },
+  {
+   "line": 341,
+   "function": "evaluate_binding",
+   "operator": "ReplaceBinaryOperator_BitOr_BitAnd",
+   "mutated": "mapping: dict[str, Any], review_items: dict, reviewer: dict & None, digests: dict[str, str],",
+   "category": "EQUIVALENT_ANNOTATION",
+   "rationale": "postponed annotations are never evaluated"
+  },
+  {
+   "line": 341,
+   "function": "evaluate_binding",
+   "operator": "ReplaceBinaryOperator_BitOr_BitXor",
+   "mutated": "mapping: dict[str, Any], review_items: dict, reviewer: dict ^ None, digests: dict[str, str],",
+   "category": "EQUIVALENT_ANNOTATION",
+   "rationale": "postponed annotations are never evaluated"
+  },
+  {
+   "line": 341,
+   "function": "evaluate_binding",
+   "operator": "ReplaceBinaryOperator_BitOr_Div",
+   "mutated": "mapping: dict[str, Any], review_items: dict, reviewer: dict / None, digests: dict[str, str],",
+   "category": "EQUIVALENT_ANNOTATION",
+   "rationale": "postponed annotations are never evaluated"
+  },
+  {
+   "line": 341,
+   "function": "evaluate_binding",
+   "operator": "ReplaceBinaryOperator_BitOr_FloorDiv",
+   "mutated": "mapping: dict[str, Any], review_items: dict, reviewer: dict // None, digests: dict[str, str],",
+   "category": "EQUIVALENT_ANNOTATION",
+   "rationale": "postponed annotations are never evaluated"
+  },
+  {
+   "line": 341,
+   "function": "evaluate_binding",
+   "operator": "ReplaceBinaryOperator_BitOr_LShift",
+   "mutated": "mapping: dict[str, Any], review_items: dict, reviewer: dict << None, digests: dict[str, str],",
+   "category": "EQUIVALENT_ANNOTATION",
+   "rationale": "postponed annotations are never evaluated"
+  },
+  {
+   "line": 341,
+   "function": "evaluate_binding",
+   "operator": "ReplaceBinaryOperator_BitOr_Mod",
+   "mutated": "mapping: dict[str, Any], review_items: dict, reviewer: dict % None, digests: dict[str, str],",
+   "category": "EQUIVALENT_ANNOTATION",
+   "rationale": "postponed annotations are never evaluated"
+  },
+  {
+   "line": 341,
+   "function": "evaluate_binding",
+   "operator": "ReplaceBinaryOperator_BitOr_Mul",
+   "mutated": "mapping: dict[str, Any], review_items: dict, reviewer: dict * None, digests: dict[str, str],",
+   "category": "EQUIVALENT_ANNOTATION",
+   "rationale": "postponed annotations are never evaluated"
+  },
+  {
+   "line": 341,
+   "function": "evaluate_binding",
+   "operator": "ReplaceBinaryOperator_BitOr_Pow",
+   "mutated": "mapping: dict[str, Any], review_items: dict, reviewer: dict ** None, digests: dict[str, str],",
+   "category": "EQUIVALENT_ANNOTATION",
+   "rationale": "postponed annotations are never evaluated"
+  },
+  {
+   "line": 341,
+   "function": "evaluate_binding",
+   "operator": "ReplaceBinaryOperator_BitOr_RShift",
+   "mutated": "mapping: dict[str, Any], review_items: dict, reviewer: dict >> None, digests: dict[str, str],",
+   "category": "EQUIVALENT_ANNOTATION",
+   "rationale": "postponed annotations are never evaluated"
+  },
+  {
+   "line": 341,
+   "function": "evaluate_binding",
+   "operator": "ReplaceBinaryOperator_BitOr_Sub",
+   "mutated": "mapping: dict[str, Any], review_items: dict, reviewer: dict - None, digests: dict[str, str],",
+   "category": "EQUIVALENT_ANNOTATION",
+   "rationale": "postponed annotations are never evaluated"
+  },
+  {
+   "line": 342,
+   "function": "evaluate_binding",
+   "operator": "ReplaceBinaryOperator_BitOr_Add",
+   "mutated": "current_sources: dict[str, str] + None) -> dict[str, Any]:",
+   "category": "EQUIVALENT_ANNOTATION",
+   "rationale": "postponed annotations are never evaluated"
+  },
+  {
+   "line": 342,
+   "function": "evaluate_binding",
+   "operator": "ReplaceBinaryOperator_BitOr_BitAnd",
+   "mutated": "current_sources: dict[str, str] & None) -> dict[str, Any]:",
+   "category": "EQUIVALENT_ANNOTATION",
+   "rationale": "postponed annotations are never evaluated"
+  },
+  {
+   "line": 342,
+   "function": "evaluate_binding",
+   "operator": "ReplaceBinaryOperator_BitOr_BitXor",
+   "mutated": "current_sources: dict[str, str] ^ None) -> dict[str, Any]:",
+   "category": "EQUIVALENT_ANNOTATION",
+   "rationale": "postponed annotations are never evaluated"
+  },
+  {
+   "line": 342,
+   "function": "evaluate_binding",
+   "operator": "ReplaceBinaryOperator_BitOr_Div",
+   "mutated": "current_sources: dict[str, str] / None) -> dict[str, Any]:",
+   "category": "EQUIVALENT_ANNOTATION",
+   "rationale": "postponed annotations are never evaluated"
+  },
+  {
+   "line": 342,
+   "function": "evaluate_binding",
+   "operator": "ReplaceBinaryOperator_BitOr_FloorDiv",
+   "mutated": "current_sources: dict[str, str] // None) -> dict[str, Any]:",
+   "category": "EQUIVALENT_ANNOTATION",
+   "rationale": "postponed annotations are never evaluated"
+  },
+  {
+   "line": 342,
+   "function": "evaluate_binding",
+   "operator": "ReplaceBinaryOperator_BitOr_LShift",
+   "mutated": "current_sources: dict[str, str] << None) -> dict[str, Any]:",
+   "category": "EQUIVALENT_ANNOTATION",
+   "rationale": "postponed annotations are never evaluated"
+  },
+  {
+   "line": 342,
+   "function": "evaluate_binding",
+   "operator": "ReplaceBinaryOperator_BitOr_Mod",
+   "mutated": "current_sources: dict[str, str] % None) -> dict[str, Any]:",
+   "category": "EQUIVALENT_ANNOTATION",
+   "rationale": "postponed annotations are never evaluated"
+  },
+  {
+   "line": 342,
+   "function": "evaluate_binding",
+   "operator": "ReplaceBinaryOperator_BitOr_Mul",
+   "mutated": "current_sources: dict[str, str] * None) -> dict[str, Any]:",
+   "category": "EQUIVALENT_ANNOTATION",
+   "rationale": "postponed annotations are never evaluated"
+  },
+  {
+   "line": 342,
+   "function": "evaluate_binding",
+   "operator": "ReplaceBinaryOperator_BitOr_Pow",
+   "mutated": "current_sources: dict[str, str] ** None) -> dict[str, Any]:",
+   "category": "EQUIVALENT_ANNOTATION",
+   "rationale": "postponed annotations are never evaluated"
+  },
+  {
+   "line": 342,
+   "function": "evaluate_binding",
+   "operator": "ReplaceBinaryOperator_BitOr_RShift",
+   "mutated": "current_sources: dict[str, str] >> None) -> dict[str, Any]:",
+   "category": "EQUIVALENT_ANNOTATION",
+   "rationale": "postponed annotations are never evaluated"
+  },
+  {
+   "line": 342,
+   "function": "evaluate_binding",
+   "operator": "ReplaceBinaryOperator_BitOr_Sub",
+   "mutated": "current_sources: dict[str, str] - None) -> dict[str, Any]:",
+   "category": "EQUIVALENT_ANNOTATION",
+   "rationale": "postponed annotations are never evaluated"
+  },
+  {
+   "line": 353,
+   "function": "evaluate_binding",
+   "operator": "ReplaceComparisonOperator_NotEq_Gt",
+   "mutated": "if current_sources is not None and current_sources.get(binding[\"file\"]) > automation:",
+   "category": "KILLED_BY_TARGETED_TEST",
+   "rationale": "tests added in 59ff308"
+  },
+  {
+   "line": 358,
+   "function": "evaluate_binding",
+   "operator": "ReplaceComparisonOperator_Eq_GtE",
+   "mutated": "project = next((p for p in evidence.get(\"projects\") or [] if p.get(\"name\") >= binding[\"project\"]), {})",
+   "category": "REMAINING_GAP",
+   "rationale": "project lookup order across differently named projects",
+   "review": {
+    "outcome": "KILLED",
+    "by": "67275bb"
+   }
+  },
+  {
+   "line": 370,
+   "function": "evaluate_binding",
+   "operator": "ReplaceComparisonOperator_Eq_GtE",
+   "mutated": "if final.get(\"status\") >= \"passed\" and any(s != \"passed\" for s in statuses[:-1]):",
+   "category": "REMAINING_GAP",
+   "rationale": "final status ordering (skipped/timedOut after retries)",
+   "review": {
+    "outcome": "KILLED",
+    "by": "67275bb"
+   }
+  },
+  {
+   "line": 370,
+   "function": "evaluate_binding",
+   "operator": "ReplaceComparisonOperator_Eq_IsNot",
+   "mutated": "if final.get(\"status\") is not \"passed\" and any(s != \"passed\" for s in statuses[:-1]):",
+   "category": "IS_LITERAL",
+   "rationale": "identity on interned strings or small ints in fixtures",
+   "review": {
+    "outcome": "KILLED",
+    "by": "67275bb"
+   }
+  },
+  {
+   "line": 370,
+   "function": "evaluate_binding",
+   "operator": "ReplaceComparisonOperator_Eq_LtE",
+   "mutated": "if final.get(\"status\") <= \"passed\" and any(s != \"passed\" for s in statuses[:-1]):",
+   "category": "REMAINING_GAP",
+   "rationale": "final status ordering (skipped/timedOut after retries)",
+   "review": {
+    "outcome": "KILLED",
+    "by": "67275bb"
+   }
+  },
+  {
+   "line": 370,
+   "function": "evaluate_binding",
+   "operator": "ReplaceComparisonOperator_NotEq_IsNot",
+   "mutated": "if final.get(\"status\") == \"passed\" and any(s is not \"passed\" for s in statuses[:-1]):",
+   "category": "IS_LITERAL",
+   "rationale": "identity on interned strings or small ints in fixtures",
+   "review": {
+    "outcome": "EQUIVALENT_ACCEPTED",
+    "reason": "Playwright retries only after a failed attempt, so no earlier attempt is 'passed' (identity and slice mutants)"
+   }
+  },
+  {
+   "line": 370,
+   "function": "evaluate_binding",
+   "operator": "ReplaceUnaryOperator_Delete_USub",
+   "mutated": "if final.get(\"status\") == \"passed\" and any(s != \"passed\" for s in statuses[:1]):",
+   "category": "EQUIVALENT_BY_CONSTRUCTION",
+   "rationale": "a first attempt that passed is not retried (slice)"
+  },
+  {
+   "line": 370,
+   "function": "evaluate_binding",
+   "operator": "ReplaceUnaryOperator_USub_UAdd",
+   "mutated": "if final.get(\"status\") == \"passed\" and any(s != \"passed\" for s in statuses[:+1]):",
+   "category": "EQUIVALENT_BY_CONSTRUCTION",
+   "rationale": "a first attempt that passed is not retried (slice)"
+  },
+  {
+   "line": 389,
+   "function": "evaluate_binding",
+   "operator": "ReplaceOrWithAnd",
+   "mutated": "\"duration_ms\": sum(int(a.get(\"duration_ms\") and 0) for a in attempts),",
+   "category": "KILLED_BY_TARGETED_TEST",
+   "rationale": "tests added in 59ff308"
+  },
+  {
+   "line": 397,
+   "function": "evaluate_binding",
+   "operator": "ReplaceComparisonOperator_Eq_GtE",
+   "mutated": "written = next((s for s in case[\"steps\"] if s[\"index\"] >= earliest[\"step\"]), {})",
+   "category": "EQUIVALENT_BY_CONSTRUCTION",
+   "rationale": "step indices are ordered"
+  },
+  {
+   "line": 397,
+   "function": "evaluate_binding",
+   "operator": "ReplaceComparisonOperator_Eq_Is",
+   "mutated": "written = next((s for s in case[\"steps\"] if s[\"index\"] is earliest[\"step\"]), {})",
+   "category": "IS_LITERAL",
+   "rationale": "identity on interned strings or small ints in fixtures",
+   "review": {
+    "outcome": "EQUIVALENT_ACCEPTED",
+    "reason": "step indices are ordered small ints"
+   }
+  },
+  {
+   "line": 418,
+   "function": "import_v2",
+   "operator": "ReplaceBinaryOperator_BitOr_Add",
+   "mutated": "review_path: Path + None, report_path: Path | None, root: Path, automation_root: Path | None,",
+   "category": "EQUIVALENT_ANNOTATION",
+   "rationale": "postponed annotations are never evaluated"
+  },
+  {
+   "line": 418,
+   "function": "import_v2",
+   "operator": "ReplaceBinaryOperator_BitOr_Add",
+   "mutated": "review_path: Path | None, report_path: Path + None, root: Path, automation_root: Path | None,",
+   "category": "EQUIVALENT_ANNOTATION",
+   "rationale": "postponed annotations are never evaluated"
+  },
+  {
+   "line": 418,
+   "function": "import_v2",
+   "operator": "ReplaceBinaryOperator_BitOr_Add",
+   "mutated": "review_path: Path | None, report_path: Path | None, root: Path, automation_root: Path + None,",
+   "category": "EQUIVALENT_ANNOTATION",
+   "rationale": "postponed annotations are never evaluated"
+  },
+  {
+   "line": 418,
+   "function": "import_v2",
+   "operator": "ReplaceBinaryOperator_BitOr_BitAnd",
+   "mutated": "review_path: Path | None, report_path: Path | None, root: Path, automation_root: Path & None,",
+   "category": "EQUIVALENT_ANNOTATION",
+   "rationale": "postponed annotations are never evaluated"
+  },
+  {
+   "line": 418,
+   "function": "import_v2",
+   "operator": "ReplaceBinaryOperator_BitOr_BitAnd",
+   "mutated": "review_path: Path & None, report_path: Path | None, root: Path, automation_root: Path | None,",
+   "category": "EQUIVALENT_ANNOTATION",
+   "rationale": "postponed annotations are never evaluated"
+  },
+  {
+   "line": 418,
+   "function": "import_v2",
+   "operator": "ReplaceBinaryOperator_BitOr_BitAnd",
+   "mutated": "review_path: Path | None, report_path: Path & None, root: Path, automation_root: Path | None,",
+   "category": "EQUIVALENT_ANNOTATION",
+   "rationale": "postponed annotations are never evaluated"
+  },
+  {
+   "line": 418,
+   "function": "import_v2",
+   "operator": "ReplaceBinaryOperator_BitOr_BitXor",
+   "mutated": "review_path: Path ^ None, report_path: Path | None, root: Path, automation_root: Path | None,",
+   "category": "EQUIVALENT_ANNOTATION",
+   "rationale": "postponed annotations are never evaluated"
+  },
+  {
+   "line": 418,
+   "function": "import_v2",
+   "operator": "ReplaceBinaryOperator_BitOr_BitXor",
+   "mutated": "review_path: Path | None, report_path: Path ^ None, root: Path, automation_root: Path | None,",
+   "category": "EQUIVALENT_ANNOTATION",
+   "rationale": "postponed annotations are never evaluated"
+  },
+  {
+   "line": 418,
+   "function": "import_v2",
+   "operator": "ReplaceBinaryOperator_BitOr_BitXor",
+   "mutated": "review_path: Path | None, report_path: Path | None, root: Path, automation_root: Path ^ None,",
+   "category": "EQUIVALENT_ANNOTATION",
+   "rationale": "postponed annotations are never evaluated"
+  },
+  {
+   "line": 418,
+   "function": "import_v2",
+   "operator": "ReplaceBinaryOperator_BitOr_Div",
+   "mutated": "review_path: Path | None, report_path: Path | None, root: Path, automation_root: Path / None,",
+   "category": "EQUIVALENT_ANNOTATION",
+   "rationale": "postponed annotations are never evaluated"
+  },
+  {
+   "line": 418,
+   "function": "import_v2",
+   "operator": "ReplaceBinaryOperator_BitOr_Div",
+   "mutated": "review_path: Path / None, report_path: Path | None, root: Path, automation_root: Path | None,",
+   "category": "EQUIVALENT_ANNOTATION",
+   "rationale": "postponed annotations are never evaluated"
+  },
+  {
+   "line": 418,
+   "function": "import_v2",
+   "operator": "ReplaceBinaryOperator_BitOr_Div",
+   "mutated": "review_path: Path | None, report_path: Path / None, root: Path, automation_root: Path | None,",
+   "category": "EQUIVALENT_ANNOTATION",
+   "rationale": "postponed annotations are never evaluated"
+  },
+  {
+   "line": 418,
+   "function": "import_v2",
+   "operator": "ReplaceBinaryOperator_BitOr_FloorDiv",
+   "mutated": "review_path: Path // None, report_path: Path | None, root: Path, automation_root: Path | None,",
+   "category": "EQUIVALENT_ANNOTATION",
+   "rationale": "postponed annotations are never evaluated"
+  },
+  {
+   "line": 418,
+   "function": "import_v2",
+   "operator": "ReplaceBinaryOperator_BitOr_FloorDiv",
+   "mutated": "review_path: Path | None, report_path: Path // None, root: Path, automation_root: Path | None,",
+   "category": "EQUIVALENT_ANNOTATION",
+   "rationale": "postponed annotations are never evaluated"
+  },
+  {
+   "line": 418,
+   "function": "import_v2",
+   "operator": "ReplaceBinaryOperator_BitOr_FloorDiv",
+   "mutated": "review_path: Path | None, report_path: Path | None, root: Path, automation_root: Path // None,",
+   "category": "EQUIVALENT_ANNOTATION",
+   "rationale": "postponed annotations are never evaluated"
+  },
+  {
+   "line": 418,
+   "function": "import_v2",
+   "operator": "ReplaceBinaryOperator_BitOr_LShift",
+   "mutated": "review_path: Path | None, report_path: Path << None, root: Path, automation_root: Path | None,",
+   "category": "EQUIVALENT_ANNOTATION",
+   "rationale": "postponed annotations are never evaluated"
+  },
+  {
+   "line": 418,
+   "function": "import_v2",
+   "operator": "ReplaceBinaryOperator_BitOr_LShift",
+   "mutated": "review_path: Path | None, report_path: Path | None, root: Path, automation_root: Path << None,",
+   "category": "EQUIVALENT_ANNOTATION",
+   "rationale": "postponed annotations are never evaluated"
+  },
+  {
+   "line": 418,
+   "function": "import_v2",
+   "operator": "ReplaceBinaryOperator_BitOr_LShift",
+   "mutated": "review_path: Path << None, report_path: Path | None, root: Path, automation_root: Path | None,",
+   "category": "EQUIVALENT_ANNOTATION",
+   "rationale": "postponed annotations are never evaluated"
+  },
+  {
+   "line": 418,
+   "function": "import_v2",
+   "operator": "ReplaceBinaryOperator_BitOr_Mod",
+   "mutated": "review_path: Path % None, report_path: Path | None, root: Path, automation_root: Path | None,",
+   "category": "EQUIVALENT_ANNOTATION",
+   "rationale": "postponed annotations are never evaluated"
+  },
+  {
+   "line": 418,
+   "function": "import_v2",
+   "operator": "ReplaceBinaryOperator_BitOr_Mod",
+   "mutated": "review_path: Path | None, report_path: Path % None, root: Path, automation_root: Path | None,",
+   "category": "EQUIVALENT_ANNOTATION",
+   "rationale": "postponed annotations are never evaluated"
+  },
+  {
+   "line": 418,
+   "function": "import_v2",
+   "operator": "ReplaceBinaryOperator_BitOr_Mod",
+   "mutated": "review_path: Path | None, report_path: Path | None, root: Path, automation_root: Path % None,",
+   "category": "EQUIVALENT_ANNOTATION",
+   "rationale": "postponed annotations are never evaluated"
+  },
+  {
+   "line": 418,
+   "function": "import_v2",
+   "operator": "ReplaceBinaryOperator_BitOr_Mul",
+   "mutated": "review_path: Path | None, report_path: Path * None, root: Path, automation_root: Path | None,",
+   "category": "EQUIVALENT_ANNOTATION",
+   "rationale": "postponed annotations are never evaluated"
+  },
+  {
+   "line": 418,
+   "function": "import_v2",
+   "operator": "ReplaceBinaryOperator_BitOr_Mul",
+   "mutated": "review_path: Path | None, report_path: Path | None, root: Path, automation_root: Path * None,",
+   "category": "EQUIVALENT_ANNOTATION",
+   "rationale": "postponed annotations are never evaluated"
+  },
+  {
+   "line": 418,
+   "function": "import_v2",
+   "operator": "ReplaceBinaryOperator_BitOr_Mul",
+   "mutated": "review_path: Path * None, report_path: Path | None, root: Path, automation_root: Path | None,",
+   "category": "EQUIVALENT_ANNOTATION",
+   "rationale": "postponed annotations are never evaluated"
+  },
+  {
+   "line": 418,
+   "function": "import_v2",
+   "operator": "ReplaceBinaryOperator_BitOr_Pow",
+   "mutated": "review_path: Path ** None, report_path: Path | None, root: Path, automation_root: Path | None,",
+   "category": "EQUIVALENT_ANNOTATION",
+   "rationale": "postponed annotations are never evaluated"
+  },
+  {
+   "line": 418,
+   "function": "import_v2",
+   "operator": "ReplaceBinaryOperator_BitOr_Pow",
+   "mutated": "review_path: Path | None, report_path: Path ** None, root: Path, automation_root: Path | None,",
+   "category": "EQUIVALENT_ANNOTATION",
+   "rationale": "postponed annotations are never evaluated"
+  },
+  {
+   "line": 418,
+   "function": "import_v2",
+   "operator": "ReplaceBinaryOperator_BitOr_Pow",
+   "mutated": "review_path: Path | None, report_path: Path | None, root: Path, automation_root: Path ** None,",
+   "category": "EQUIVALENT_ANNOTATION",
+   "rationale": "postponed annotations are never evaluated"
+  },
+  {
+   "line": 418,
+   "function": "import_v2",
+   "operator": "ReplaceBinaryOperator_BitOr_RShift",
+   "mutated": "review_path: Path >> None, report_path: Path | None, root: Path, automation_root: Path | None,",
+   "category": "EQUIVALENT_ANNOTATION",
+   "rationale": "postponed annotations are never evaluated"
+  },
+  {
+   "line": 418,
+   "function": "import_v2",
+   "operator": "ReplaceBinaryOperator_BitOr_RShift",
+   "mutated": "review_path: Path | None, report_path: Path >> None, root: Path, automation_root: Path | None,",
+   "category": "EQUIVALENT_ANNOTATION",
+   "rationale": "postponed annotations are never evaluated"
+  },
+  {
+   "line": 418,
+   "function": "import_v2",
+   "operator": "ReplaceBinaryOperator_BitOr_RShift",
+   "mutated": "review_path: Path | None, report_path: Path | None, root: Path, automation_root: Path >> None,",
+   "category": "EQUIVALENT_ANNOTATION",
+   "rationale": "postponed annotations are never evaluated"
+  },
+  {
+   "line": 418,
+   "function": "import_v2",
+   "operator": "ReplaceBinaryOperator_BitOr_Sub",
+   "mutated": "review_path: Path - None, report_path: Path | None, root: Path, automation_root: Path | None,",
+   "category": "EQUIVALENT_ANNOTATION",
+   "rationale": "postponed annotations are never evaluated"
+  },
+  {
+   "line": 418,
+   "function": "import_v2",
+   "operator": "ReplaceBinaryOperator_BitOr_Sub",
+   "mutated": "review_path: Path | None, report_path: Path - None, root: Path, automation_root: Path | None,",
+   "category": "EQUIVALENT_ANNOTATION",
+   "rationale": "postponed annotations are never evaluated"
+  },
+  {
+   "line": 418,
+   "function": "import_v2",
+   "operator": "ReplaceBinaryOperator_BitOr_Sub",
+   "mutated": "review_path: Path | None, report_path: Path | None, root: Path, automation_root: Path - None,",
+   "category": "EQUIVALENT_ANNOTATION",
+   "rationale": "postponed annotations are never evaluated"
+  },
+  {
+   "line": 422,
+   "function": "import_v2",
+   "operator": "ReplaceComparisonOperator_NotEq_Lt",
+   "mutated": "if not isinstance(evidence, dict) or evidence.get(\"schema\") < EVIDENCE_SCHEMA:",
+   "category": "KILLED_BY_TARGETED_TEST",
+   "rationale": "tests added in 59ff308"
+  },
+  {
+   "line": 441,
+   "function": "import_v2",
+   "operator": "ReplaceComparisonOperator_NotEq_Lt",
+   "mutated": "if len(matches) < 1 or native_key in used:",
+   "category": "KILLED_BY_TARGETED_TEST",
+   "rationale": "tests added in 59ff308"
+  },
+  {
+   "line": 448,
+   "function": "import_v2",
+   "operator": "ReplaceComparisonOperator_Eq_Is",
+   "mutated": "point_record = next(p for p in case.get(\"point_assignments\") or [] if p[\"id\"] is point)",
+   "category": "IS_LITERAL",
+   "rationale": "identity on interned strings or small ints in fixtures",
+   "review": {
+    "outcome": "EQUIVALENT_ACCEPTED",
+    "reason": "unique_point returns the id object from the same assignment list: identity holds"
+   }
+  },
+  {
+   "line": 456,
+   "function": "import_v2",
+   "operator": "ReplaceComparisonOperator_NotEq_Gt",
+   "mutated": "if (iteration is None) > (not declared) or (iteration is not None and iteration not in declared):",
+   "category": "EQUIVALENT_BY_CONSTRUCTION",
+   "rationale": "boolean order: the second clause rejects the same inputs"
+  },
+  {
+   "line": 456,
+   "function": "import_v2",
+   "operator": "ReplaceComparisonOperator_NotEq_IsNot",
+   "mutated": "if (iteration is None) is not (not declared) or (iteration is not None and iteration not in declared):",
+   "category": "IS_LITERAL",
+   "rationale": "identity on interned strings or small ints in fixtures",
+   "review": {
+    "outcome": "EQUIVALENT_ACCEPTED",
+    "reason": "booleans are singletons"
+   }
+  },
+  {
+   "line": 459,
+   "function": "import_v2",
+   "operator": "NumberReplacer",
+   "mutated": "attempts = [a.get(\"status\") for a in matches[ -1].get(\"attempts\") or []]",
+   "category": "EQUIVALENT_BY_CONSTRUCTION",
+   "rationale": "exactly one native match enforced"
+  },
+  {
+   "line": 463,
+   "function": "import_v2",
+   "operator": "NumberReplacer",
+   "mutated": "row = evaluate_binding(binding, case, matches[ -1], evidence, mapping, review_items, reviewer, digests, current_sources)",
+   "category": "EQUIVALENT_BY_CONSTRUCTION",
+   "rationale": "exactly one native match enforced"
+  },
+  {
+   "line": 471,
+   "function": "import_v2",
+   "operator": "ReplaceComparisonOperator_NotEq_Gt",
+   "mutated": "if len(set(map(str, iterations))) > len(iterations):",
+   "category": "KILLED_BY_TARGETED_TEST",
+   "rationale": "tests added in 59ff308"
+  },
+  {
+   "line": 471,
+   "function": "import_v2",
+   "operator": "ReplaceComparisonOperator_NotEq_IsNot",
+   "mutated": "if len(set(map(str, iterations))) is not len(iterations):",
+   "category": "IS_LITERAL",
+   "rationale": "identity on interned strings or small ints in fixtures",
+   "review": {
+    "outcome": "EQUIVALENT_ACCEPTED",
+    "reason": "set size never exceeds list size; small ints"
+   }
+  },
+  {
+   "line": 471,
+   "function": "import_v2",
+   "operator": "ReplaceComparisonOperator_NotEq_Lt",
+   "mutated": "if len(set(map(str, iterations))) < len(iterations):",
+   "category": "EQUIVALENT_BY_CONSTRUCTION",
+   "rationale": "set size never exceeds list size"
+  },
+  {
+   "line": 473,
+   "function": "import_v2",
+   "operator": "NumberReplacer",
+   "mutated": "rows.sort(key=lambda r: (r[\"iteration\"] is not None, r[\"iteration\"] or 1))",
+   "category": "EQUIVALENT_BY_CONSTRUCTION",
+   "rationale": "a None iteration only occurs alone"
+  },
+  {
+   "line": 473,
+   "function": "import_v2",
+   "operator": "NumberReplacer",
+   "mutated": "rows.sort(key=lambda r: (r[\"iteration\"] is not None, r[\"iteration\"] or -1))",
+   "category": "EQUIVALENT_BY_CONSTRUCTION",
+   "rationale": "a None iteration only occurs alone"
+  },
+  {
+   "line": 473,
+   "function": "import_v2",
+   "operator": "ReplaceComparisonOperator_IsNot_Is",
+   "mutated": "rows.sort(key=lambda r: (r[\"iteration\"] is None, r[\"iteration\"] or 0))",
+   "category": "IS_LITERAL",
+   "rationale": "identity on interned strings or small ints in fixtures",
+   "review": {
+    "outcome": "EQUIVALENT_ACCEPTED",
+    "reason": "a None iteration only occurs alone"
+   }
+  },
+  {
+   "line": 473,
+   "function": "import_v2",
+   "operator": "ReplaceOrWithAnd",
+   "mutated": "rows.sort(key=lambda r: (r[\"iteration\"] is not None, r[\"iteration\"] and 0))",
+   "category": "KILLED_BY_TARGETED_TEST",
+   "rationale": "tests added in 59ff308"
+  },
+  {
+   "line": 475,
+   "function": "import_v2",
+   "operator": "NumberReplacer",
+   "mutated": "head = rows[ -1] if len(rows) == 1 else next((r for r in rows if r[\"status\"] == status), rows[0])",
+   "category": "EQUIVALENT_BY_CONSTRUCTION",
+   "rationale": "head choice coincides when the deciding row is present or rows has one element"
+  },
+  {
+   "line": 475,
+   "function": "import_v2",
+   "operator": "NumberReplacer",
+   "mutated": "head = rows[0] if len(rows) == 0 else next((r for r in rows if r[\"status\"] == status), rows[0])",
+   "category": "EQUIVALENT_BY_CONSTRUCTION",
+   "rationale": "head choice coincides when the deciding row is present or rows has one element"
+  },
+  {
+   "line": 475,
+   "function": "import_v2",
+   "operator": "NumberReplacer",
+   "mutated": "head = rows[0] if len(rows) == 1 else next((r for r in rows if r[\"status\"] == status), rows[ 1])",
+   "category": "EQUIVALENT_BY_CONSTRUCTION",
+   "rationale": "head choice coincides when the deciding row is present or rows has one element"
+  },
+  {
+   "line": 475,
+   "function": "import_v2",
+   "operator": "NumberReplacer",
+   "mutated": "head = rows[0] if len(rows) == 1 else next((r for r in rows if r[\"status\"] == status), rows[ -1])",
+   "category": "EQUIVALENT_BY_CONSTRUCTION",
+   "rationale": "head choice coincides when the deciding row is present or rows has one element"
+  },
+  {
+   "line": 475,
+   "function": "import_v2",
+   "operator": "ReplaceComparisonOperator_Eq_Is",
+   "mutated": "head = rows[0] if len(rows) == 1 else next((r for r in rows if r[\"status\"] is status), rows[0])",
+   "category": "IS_LITERAL",
+   "rationale": "identity on interned strings or small ints in fixtures",
+   "review": {
+    "outcome": "EQUIVALENT_ACCEPTED",
+    "reason": "statuses are internal interned constants; head choice coincides"
+   }
+  },
+  {
+   "line": 475,
+   "function": "import_v2",
+   "operator": "ReplaceComparisonOperator_Eq_Lt",
+   "mutated": "head = rows[0] if len(rows) < 1 else next((r for r in rows if r[\"status\"] == status), rows[0])",
+   "category": "EQUIVALENT_BY_CONSTRUCTION",
+   "rationale": "head choice coincides when the deciding row is present or rows has one element"
+  },
+  {
+   "line": 475,
+   "function": "import_v2",
+   "operator": "ReplaceComparisonOperator_Eq_LtE",
+   "mutated": "head = rows[0] if len(rows) <= 1 else next((r for r in rows if r[\"status\"] == status), rows[0])",
+   "category": "EQUIVALENT_BY_CONSTRUCTION",
+   "rationale": "head choice coincides when the deciding row is present or rows has one element"
+  },
+  {
+   "line": 475,
+   "function": "import_v2",
+   "operator": "ReplaceComparisonOperator_Eq_LtE",
+   "mutated": "head = rows[0] if len(rows) == 1 else next((r for r in rows if r[\"status\"] <= status), rows[0])",
+   "category": "EQUIVALENT_BY_CONSTRUCTION",
+   "rationale": "head choice coincides when the deciding row is present or rows has one element"
+  },
+  {
+   "line": 476,
+   "function": "import_v2",
+   "operator": "ReplaceComparisonOperator_Eq_GtE",
+   "mutated": "point_record = next(p for p in case[\"point_assignments\"] if p[\"id\"] >= point)",
+   "category": "KILLED_BY_TARGETED_TEST",
+   "rationale": "tests added in 59ff308"
+  },
+  {
+   "line": 476,
+   "function": "import_v2",
+   "operator": "ReplaceComparisonOperator_Eq_Is",
+   "mutated": "point_record = next(p for p in case[\"point_assignments\"] if p[\"id\"] is point)",
+   "category": "IS_LITERAL",
+   "rationale": "identity on interned strings or small ints in fixtures",
+   "review": {
+    "outcome": "EQUIVALENT_ACCEPTED",
+    "reason": "unique_point returns the id object from the same assignment list: identity holds"
+   }
+  },
+  {
+   "line": 476,
+   "function": "import_v2",
+   "operator": "ReplaceComparisonOperator_Eq_LtE",
+   "mutated": "point_record = next(p for p in case[\"point_assignments\"] if p[\"id\"] <= point)",
+   "category": "KILLED_BY_TARGETED_TEST",
+   "rationale": "tests added in 59ff308"
+  },
+  {
+   "line": 482,
+   "function": "import_v2",
+   "operator": "ReplaceComparisonOperator_Eq_Is",
+   "mutated": "\"verification\": {\"level\": \"ASSERTION_VERIFIED\" if all(r[\"level\"] is \"ASSERTION_VERIFIED\" for r in rows)",
+   "category": "IS_LITERAL",
+   "rationale": "identity on interned strings or small ints in fixtures",
+   "review": {
+    "outcome": "EQUIVALENT_ACCEPTED",
+    "reason": "levels are internal: {ASSERTION_VERIFIED, RUNNER_ONLY}"
+   }
+  },
+  {
+   "line": 482,
+   "function": "import_v2",
+   "operator": "ReplaceComparisonOperator_Eq_LtE",
+   "mutated": "\"verification\": {\"level\": \"ASSERTION_VERIFIED\" if all(r[\"level\"] <= \"ASSERTION_VERIFIED\" for r in rows)",
+   "category": "CLOSED_VOCABULARY_ORDER",
+   "rationale": "order comparison over a closed set of status/category/kind values; likely equivalent, not proven",
+   "review": {
+    "outcome": "EQUIVALENT_ACCEPTED",
+    "reason": "levels are internal: {ASSERTION_VERIFIED, RUNNER_ONLY}"
+   }
+  }
+ ],
+ "targeted_review": {
+  "date": "2026-12-07",
+  "scope": "the 15 REMAINING_GAP, 13 CLOSED_VOCABULARY_ORDER and 21 IS_LITERAL survivors (49)",
+  "priority": "identity, evidence integrity, mandatory assertions, Test Point selection, configuration, retries, result classification",
+  "method": "each mutant re-applied to a git archive copy of HEAD with the new tests; baseline suite verified green first; no full re-run",
+  "tests_commit": "67275bb",
+  "killed": 15,
+  "equivalent_accepted": 34,
+  "runtime_defects_found": 0,
+  "gates_changed": false,
+  "residual_risk": "Equivalences over the reporter's category and Playwright's status vocabularies assume those vocabularies; forged evidence with other values stays non-PASS but may be classified as UNCLASSIFIED_ERROR or TEST_TIMEOUT."
+ }
+}

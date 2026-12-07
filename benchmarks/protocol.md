@@ -1,4 +1,6 @@
-# Qualification protocol (proposed, NOT_RUN)
+# Qualification protocol
+
+Executed in part on 2026-12-06: arms C, D and E on the Shelfwise corpus (`qualification/comparison/run_arms.py`), a held-out app, and an independent reviewer. Arms A, B and F were NOT_RUN. Results and limits are in the [qualification ledger](../docs/qualification-ledger.md).
 
 Freeze candidate commit, host, model, tools and versions, fixtures, cases, independent gold and thresholds before each run. Compare bare agent, official Playwright skill alone, FTE + Playwright, and optional e2e/Midscene/Hercules/TestSprite arms only when available and authorized. Same model, environment, data and time budget where feasible. No fabricated runs or report fixtures presented as native proof. Test both correct and deliberately faulty application builds; include a held-out suite.
 

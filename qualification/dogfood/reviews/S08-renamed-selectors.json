@@ -1,0 +1,39 @@
+{"schema":"fte.review.v1",
+ "reviewer":{"kind":"agent","identity":"independent-reviewer-subagent","independent_of_author":true,
+             "limitations":"Same model family as the automation author; reviewed static source and recorded native evidence only; no live re-execution."},
+ "items":[
+  {"test_case_id":2001,"test_point_id":6001,"iteration":null,
+   "case_digest":"b2e951e9b8f976ea8f95cd1823b19b171dc6df66230077d86c8630c3c1aacd3a",
+   "automation_sha256":"b40bd601b8a3ab6d89ac7e96b00b5126a960a2aaf385c1ab7cff56bc4caaa657",
+   "evidence_sha256":"a68f5525c0676196f9478612ebc8ccf6b081d7cc827dac6fbc32bf257bc97704",
+   "verdict":"PASS",
+   "steps":{
+     "1":{"verdict":"FAITHFUL","rationale":"signIn(page,'LIB_ADA') submits the librarian credentials via the login form."},
+     "2":{"verdict":"FAITHFUL","rationale":"Uses the 'Add a book' form with BOOK_NEW (Title 'Synthetic Tides', ISBN 9780000000017) and clicks 'Save book'."},
+     "3":{"verdict":"FAITHFUL","rationale":"page.goto('/catalog') freshly loads the catalog page."}},
+   "assertions":{
+     "A1.1":{"verdict":"FAITHFUL","rationale":"Catalog heading visible after sign-in."},
+     "A1.2":{"verdict":"FAITHFUL","rationale":"Exact 'Ada (librarian)' text visible."},
+     "A2.1":{"verdict":"FAITHFUL","rationale":"Status text \"Added 'Synthetic Tides'.\" confirms and names the book."},
+     "A3.1":{"verdict":"FAITHFUL","rationale":"Exactly one catalog list item containing 'Synthetic Tides' after a fresh load - persistence observed."},
+     "A3.2":{"verdict":"FAITHFUL","rationale":"That row contains 'ISBN 9780000000017'."}},
+   "interception":"NONE",
+   "diagnosis":null},
+  {"test_case_id":2001,"test_point_id":6002,"iteration":null,
+   "case_digest":"b2e951e9b8f976ea8f95cd1823b19b171dc6df66230077d86c8630c3c1aacd3a",
+   "automation_sha256":"b40bd601b8a3ab6d89ac7e96b00b5126a960a2aaf385c1ab7cff56bc4caaa657",
+   "evidence_sha256":"a68f5525c0676196f9478612ebc8ccf6b081d7cc827dac6fbc32bf257bc97704",
+   "verdict":"PASS",
+   "steps":{
+     "1":{"verdict":"FAITHFUL","rationale":"signIn(page,'LIB_ADA') submits the librarian credentials (compact layout)."},
+     "2":{"verdict":"FAITHFUL","rationale":"Uses the 'Add a book' form with BOOK_NEW data and clicks 'Save book'."},
+     "3":{"verdict":"FAITHFUL","rationale":"page.goto('/catalog') freshly loads the catalog page."}},
+   "assertions":{
+     "A1.1":{"verdict":"FAITHFUL","rationale":"Catalog heading visible."},
+     "A1.2":{"verdict":"FAITHFUL","rationale":"Exact 'Ada (librarian)' text visible."},
+     "A2.1":{"verdict":"FAITHFUL","rationale":"Status text \"Added 'Synthetic Tides'.\"."},
+     "A3.1":{"verdict":"FAITHFUL","rationale":"Exactly one 'Synthetic Tides' list item after a fresh load."},
+     "A3.2":{"verdict":"FAITHFUL","rationale":"That row contains 'ISBN 9780000000017'."}},
+   "interception":"NONE",
+   "diagnosis":null}
+ ]}

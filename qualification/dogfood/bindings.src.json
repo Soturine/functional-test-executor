@@ -1,0 +1,341 @@
+{
+  "configurations": {
+    "1": "standard",
+    "2": "compact"
+  },
+  "tests": {
+    "tc2001": {
+      "file": "tc2001.spec.js",
+      "title": "TC-2001 Librarian adds a book and it persists",
+      "case": 2001,
+      "steps": [
+        [
+          "1: Sign in as LIB_ADA",
+          [
+            "A1.1",
+            "A1.2"
+          ]
+        ],
+        [
+          "2: Add BOOK_NEW using the new book form",
+          [
+            "A2.1"
+          ]
+        ],
+        [
+          "3: Reload the catalog page",
+          [
+            "A3.1",
+            "A3.2"
+          ]
+        ]
+      ]
+    },
+    "tc2001-preheal": {
+      "file": "variants/k10.spec.js",
+      "title": "TC-2001 Librarian adds a book and it persists",
+      "case": 2001,
+      "steps": [
+        [
+          "1: Sign in as LIB_ADA",
+          [
+            "A1.1"
+          ]
+        ],
+        [
+          "2: Add BOOK_NEW using the new book form",
+          [
+            "A2.1"
+          ]
+        ],
+        [
+          "3: Reload the catalog page",
+          [
+            "A3.1"
+          ]
+        ]
+      ]
+    },
+    "tc2002": {
+      "file": "tc2002-2004.spec.js",
+      "title": "TC-2002 Invalid credentials are rejected",
+      "case": 2002,
+      "steps": [
+        [
+          "1: Open the sign-in page",
+          [
+            "A1.1"
+          ]
+        ],
+        [
+          "2: Sign in as LIB_ADA with the password 'wrong-password'",
+          [
+            "A2.1",
+            "A2.2"
+          ]
+        ]
+      ]
+    },
+    "tc2003": {
+      "file": "tc2002-2004.spec.js",
+      "title": "TC-2003 A member cannot add books",
+      "case": 2003,
+      "steps": [
+        [
+          "1: Sign in as MEM_BEN",
+          [
+            "A1.1"
+          ]
+        ],
+        [
+          "2: Open the add-book page directly",
+          [
+            "A2.1"
+          ]
+        ],
+        [
+          "3: Return to the catalog",
+          [
+            "A3.1"
+          ]
+        ]
+      ]
+    },
+    "tc2004": {
+      "file": "tc2002-2004.spec.js",
+      "title": "TC-2004 Duplicate ISBN is rejected",
+      "case": 2004,
+      "steps": [
+        [
+          "1: Sign in as LIB_ADA",
+          [
+            "A1.1"
+          ]
+        ],
+        [
+          "2: Add 'Copy of Harbors' with ISBN 9780000000024",
+          [
+            "A2.1"
+          ]
+        ],
+        [
+          "3: Return to the catalog",
+          [
+            "A3.1"
+          ]
+        ]
+      ]
+    },
+    "tc2005-1": {
+      "file": "tc2005-2010.spec.js",
+      "title": "TC-2005 iteration 1",
+      "case": 2005,
+      "iteration": 1,
+      "steps": [
+        [
+          "1: Open the sign-in page",
+          [
+            "A1.1"
+          ]
+        ],
+        [
+          "2: Enter the MEM_BEN username and password",
+          []
+        ],
+        [
+          "3: Submit the sign-in form",
+          [
+            "A3.1"
+          ]
+        ],
+        [
+          "4: Borrow the book with ISBN @isbn",
+          [
+            "A4.1",
+            "A4.2"
+          ]
+        ],
+        [
+          "5: Check the notification service",
+          [
+            "A5.1"
+          ]
+        ]
+      ]
+    },
+    "tc2005-2": {
+      "file": "tc2005-2010.spec.js",
+      "title": "TC-2005 iteration 2",
+      "case": 2005,
+      "iteration": 2,
+      "same_steps_as": "tc2005-1"
+    },
+    "tc2006": {
+      "file": "tc2005-2010.spec.js",
+      "title": "TC-2006 Reservation is offered only for books on loan",
+      "case": 2006,
+      "steps": [
+        [
+          "1: Sign in as MEM_BEN",
+          [
+            "A1.1"
+          ]
+        ],
+        [
+          "2: Borrow 'Fictional Harbors' as MEM_BEN, then sign in as MEM_CY",
+          [
+            "A2.1",
+            "A2.2"
+          ]
+        ],
+        [
+          "3: Inspect 'Imaginary Orchards', which is available",
+          [
+            "A3.1",
+            "A3.2"
+          ]
+        ]
+      ]
+    },
+    "tc2009": {
+      "file": "tc2005-2010.spec.js",
+      "title": "TC-2009 Catalog lists the seeded books",
+      "case": 2009,
+      "steps": [
+        [
+          "1: Sign in as MEM_CY",
+          [
+            "A1.1"
+          ]
+        ],
+        [
+          "2: Read the catalog",
+          [
+            "A2.1",
+            "A2.2"
+          ]
+        ]
+      ]
+    },
+    "tc2010": {
+      "file": "tc2005-2010.spec.js",
+      "title": "TC-2010 Librarian sees the overdue loans fixture",
+      "case": 2010,
+      "steps": [
+        [
+          "1: With fixture OVERDUE_LOANS loaded, sign in as LIB_ADA",
+          [
+            "A1.1"
+          ]
+        ],
+        [
+          "2: Read the catalog",
+          [
+            "A2.1"
+          ]
+        ]
+      ]
+    },
+    "c01": {
+      "file": "variants/k01.spec.js",
+      "title": "TC-2001 Librarian adds a book and it persists",
+      "case": 2001,
+      "same_steps_as": "tc2001"
+    },
+    "c02": {
+      "file": "variants/k05.spec.js",
+      "title": "TC-2001 Librarian adds a book and it persists",
+      "case": 2001,
+      "same_steps_as": "tc2001"
+    },
+    "c03": {
+      "file": "variants/k02.spec.js",
+      "title": "TC-2001 Librarian adds a book and it persists",
+      "case": 2001,
+      "steps": [
+        [
+          "1: Sign in as LIB_ADA",
+          [
+            "A1.1",
+            "A1.2"
+          ]
+        ],
+        [
+          "2: Add BOOK_NEW using the new book form",
+          [
+            "A2.1"
+          ]
+        ],
+        [
+          "3: Reload the catalog page",
+          [
+            "A3.1"
+          ]
+        ]
+      ]
+    },
+    "c04": {
+      "file": "variants/k06.spec.js",
+      "title": "TC-2003 A member cannot add books",
+      "case": 2003,
+      "same_steps_as": "tc2003"
+    },
+    "c05-1": {
+      "file": "variants/k09.spec.js",
+      "title": "TC-2005 iteration 1",
+      "case": 2005,
+      "iteration": 1,
+      "same_steps_as": "tc2005-1"
+    },
+    "c05-2": {
+      "file": "variants/k09.spec.js",
+      "title": "TC-2005 iteration 2",
+      "case": 2005,
+      "iteration": 2,
+      "same_steps_as": "tc2005-1"
+    },
+    "c06": {
+      "file": "variants/k07.spec.js",
+      "title": "TC-2004 Duplicate ISBN is rejected",
+      "case": 2004,
+      "same_steps_as": "tc2004"
+    },
+    "c07": {
+      "file": "variants/k03.spec.js",
+      "title": "TC-2001 Librarian adds a book and it persists",
+      "case": 2001,
+      "same_steps_as": "tc2001"
+    },
+    "c08": {
+      "file": "variants/k04.spec.js",
+      "title": "TC-2001 Librarian adds a book and it persists",
+      "case": 2001,
+      "same_steps_as": "tc2001"
+    },
+    "c09": {
+      "file": "variants/k08.spec.js",
+      "title": "TC-2006 Reservation is offered only for books on loan",
+      "case": 2006,
+      "steps": [
+        [
+          "1: Sign in as MEM_BEN",
+          [
+            "A1.1"
+          ]
+        ],
+        [
+          "2: Borrow 'Fictional Harbors' as MEM_BEN, then sign in as MEM_CY",
+          [
+            "A2.1"
+          ]
+        ],
+        [
+          "3: Inspect 'Imaginary Orchards', which is available",
+          [
+            "A3.2"
+          ]
+        ]
+      ]
+    }
+  }
+}

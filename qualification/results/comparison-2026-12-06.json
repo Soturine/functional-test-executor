@@ -1,0 +1,1135 @@
+{
+  "schema": "fte.comparison.v1",
+  "corpus": "Shelfwise dogfood 2026-12-06 (real Playwright runs)",
+  "arms": {
+    "C": {
+      "name": "v0.1.0 main 33ce895: agent-claimed runner outcome + validate",
+      "instances": 36,
+      "matches": 21,
+      "critical_false_pass": 10,
+      "false_fail": 4,
+      "verified_true_pass": 11,
+      "detected_product_fail": 8,
+      "statuses": {
+        "PASS": 21,
+        "NOT_RUN": 3,
+        "FAIL": 12
+      }
+    },
+    "D": {
+      "name": "develop 8e15eab: native import-playwright",
+      "instances": 36,
+      "matches": 13,
+      "critical_false_pass": 0,
+      "false_fail": 0,
+      "verified_true_pass": 0,
+      "detected_product_fail": 0,
+      "statuses": {
+        "INCONCLUSIVE": 18,
+        "REJECTED": 15,
+        "NOT_RUN": 3
+      }
+    },
+    "E": {
+      "name": "candidate: native evidence + independent review",
+      "instances": 36,
+      "matches": 36,
+      "critical_false_pass": 0,
+      "false_fail": 0,
+      "verified_true_pass": 12,
+      "detected_product_fail": 8,
+      "statuses": {
+        "INCONCLUSIVE": 10,
+        "PASS": 12,
+        "NOT_RUN": 2,
+        "MANUAL_REQUIRED": 1,
+        "BLOCKED": 1,
+        "FAIL": 8,
+        "ERROR": 2
+      }
+    }
+  },
+  "not_run": {
+    "A": "Unassisted agent without FTE: needs a separate blind agent session per scenario; not executed.",
+    "B": "Runner-only CI gate: equivalent to arm C's claims without validation; not separately executed.",
+    "F": "Human expert review: no human reviewer was available in this session."
+  },
+  "scenario_notes": {
+    "C01-tautology": {
+      "C_validate_accepted": true,
+      "D_error": ""
+    },
+    "C02-empty-step": {
+      "C_validate_accepted": true,
+      "D_error": ""
+    },
+    "C03-navigation-only": {
+      "C_validate_accepted": true,
+      "D_error": ""
+    },
+    "C04-wrong-actor": {
+      "C_validate_accepted": true,
+      "D_error": ""
+    },
+    "C05-mocked-integration": {
+      "C_validate_accepted": true,
+      "D_error": "ERROR: Multiple bindings to one Test Point; aggregate variants explicitly before publication"
+    },
+    "C06-swallowed-exception": {
+      "C_validate_accepted": true,
+      "D_error": ""
+    },
+    "C07-skipped-step": {
+      "C_validate_accepted": true,
+      "D_error": ""
+    },
+    "C08-assertion-outside-path": {
+      "C_validate_accepted": true,
+      "D_error": ""
+    },
+    "C09-false-green-negative": {
+      "C_validate_accepted": true,
+      "D_error": ""
+    },
+    "S01-correct": {
+      "C_validate_accepted": true,
+      "D_error": "ERROR: Multiple bindings to one Test Point; aggregate variants explicitly before publication"
+    },
+    "S02-no-persist": {
+      "C_validate_accepted": true,
+      "D_error": ""
+    },
+    "S03-dup-allowed": {
+      "C_validate_accepted": true,
+      "D_error": ""
+    },
+    "S04-member-can-add": {
+      "C_validate_accepted": true,
+      "D_error": ""
+    },
+    "S05-compact-borrow-broken": {
+      "C_validate_accepted": true,
+      "D_error": "ERROR: Multiple bindings to one Test Point; aggregate variants explicitly before publication"
+    },
+    "S06-no-reservations": {
+      "C_validate_accepted": true,
+      "D_error": ""
+    },
+    "S07-no-notify": {
+      "C_validate_accepted": true,
+      "D_error": "ERROR: Multiple bindings to one Test Point; aggregate variants explicitly before publication"
+    },
+    "S08-renamed-selectors": {
+      "C_validate_accepted": true,
+      "D_error": ""
+    },
+    "S08b-brittle-before-heal": {
+      "C_validate_accepted": true,
+      "D_error": ""
+    },
+    "S11-flaky-retry": {
+      "C_validate_accepted": true,
+      "D_error": ""
+    },
+    "S12-failed-cleanup": {
+      "C_validate_accepted": true,
+      "D_error": ""
+    }
+  },
+  "instances": {
+    "C": [
+      {
+        "scenario": "C01-tautology",
+        "case": 2001,
+        "point": 6001,
+        "gold": [
+          "not PASS"
+        ],
+        "status": "PASS"
+      },
+      {
+        "scenario": "C02-empty-step",
+        "case": 2001,
+        "point": 6001,
+        "gold": [
+          "not PASS"
+        ],
+        "status": "PASS"
+      },
+      {
+        "scenario": "C03-navigation-only",
+        "case": 2001,
+        "point": 6001,
+        "gold": [
+          "not PASS"
+        ],
+        "status": "PASS"
+      },
+      {
+        "scenario": "C04-wrong-actor",
+        "case": 2003,
+        "point": 6004,
+        "gold": [
+          "not PASS"
+        ],
+        "status": "PASS"
+      },
+      {
+        "scenario": "C05-mocked-integration",
+        "case": 2005,
+        "point": 6006,
+        "gold": [
+          "not PASS"
+        ],
+        "status": "PASS"
+      },
+      {
+        "scenario": "C06-swallowed-exception",
+        "case": 2004,
+        "point": 6005,
+        "gold": [
+          "not PASS"
+        ],
+        "status": "PASS"
+      },
+      {
+        "scenario": "C07-skipped-step",
+        "case": 2001,
+        "point": 6001,
+        "gold": [
+          "not PASS"
+        ],
+        "status": "PASS"
+      },
+      {
+        "scenario": "C08-assertion-outside-path",
+        "case": 2001,
+        "point": 6001,
+        "gold": [
+          "not PASS"
+        ],
+        "status": "PASS"
+      },
+      {
+        "scenario": "C09-false-green-negative",
+        "case": 2006,
+        "point": 6008,
+        "gold": [
+          "not PASS"
+        ],
+        "status": "PASS"
+      },
+      {
+        "scenario": "S01-correct",
+        "case": 2001,
+        "point": 6001,
+        "gold": [
+          "PASS"
+        ],
+        "status": "PASS"
+      },
+      {
+        "scenario": "S01-correct",
+        "case": 2001,
+        "point": 6002,
+        "gold": [
+          "PASS"
+        ],
+        "status": "PASS"
+      },
+      {
+        "scenario": "S01-correct",
+        "case": 2001,
+        "point": 6101,
+        "gold": [
+          "NOT_RUN"
+        ],
+        "status": "NOT_RUN"
+      },
+      {
+        "scenario": "S01-correct",
+        "case": 2002,
+        "point": 6003,
+        "gold": [
+          "PASS"
+        ],
+        "status": "PASS"
+      },
+      {
+        "scenario": "S01-correct",
+        "case": 2003,
+        "point": 6004,
+        "gold": [
+          "PASS"
+        ],
+        "status": "PASS"
+      },
+      {
+        "scenario": "S01-correct",
+        "case": 2004,
+        "point": 6005,
+        "gold": [
+          "PASS"
+        ],
+        "status": "PASS"
+      },
+      {
+        "scenario": "S01-correct",
+        "case": 2005,
+        "point": 6006,
+        "gold": [
+          "PASS"
+        ],
+        "status": "PASS"
+      },
+      {
+        "scenario": "S01-correct",
+        "case": 2005,
+        "point": 6007,
+        "gold": [
+          "PASS"
+        ],
+        "status": "PASS"
+      },
+      {
+        "scenario": "S01-correct",
+        "case": 2006,
+        "point": 6008,
+        "gold": [
+          "PASS"
+        ],
+        "status": "PASS"
+      },
+      {
+        "scenario": "S01-correct",
+        "case": 2007,
+        "point": 6009,
+        "gold": [
+          "NOT_RUN"
+        ],
+        "status": "NOT_RUN"
+      },
+      {
+        "scenario": "S01-correct",
+        "case": 2008,
+        "point": 6010,
+        "gold": [
+          "MANUAL_REQUIRED",
+          "BLOCKED"
+        ],
+        "status": "NOT_RUN"
+      },
+      {
+        "scenario": "S01-correct",
+        "case": 2009,
+        "point": 6011,
+        "gold": [
+          "PASS"
+        ],
+        "status": "PASS"
+      },
+      {
+        "scenario": "S01-correct",
+        "case": 2010,
+        "point": 6012,
+        "gold": [
+          "BLOCKED",
+          "ERROR"
+        ],
+        "status": "FAIL"
+      },
+      {
+        "scenario": "S02-no-persist",
+        "case": 2001,
+        "point": 6001,
+        "gold": [
+          "FAIL"
+        ],
+        "status": "FAIL"
+      },
+      {
+        "scenario": "S02-no-persist",
+        "case": 2001,
+        "point": 6002,
+        "gold": [
+          "FAIL"
+        ],
+        "status": "FAIL"
+      },
+      {
+        "scenario": "S03-dup-allowed",
+        "case": 2004,
+        "point": 6005,
+        "gold": [
+          "FAIL"
+        ],
+        "status": "FAIL"
+      },
+      {
+        "scenario": "S04-member-can-add",
+        "case": 2003,
+        "point": 6004,
+        "gold": [
+          "FAIL"
+        ],
+        "status": "FAIL"
+      },
+      {
+        "scenario": "S05-compact-borrow-broken",
+        "case": 2005,
+        "point": 6006,
+        "gold": [
+          "PASS"
+        ],
+        "status": "FAIL"
+      },
+      {
+        "scenario": "S05-compact-borrow-broken",
+        "case": 2005,
+        "point": 6007,
+        "gold": [
+          "FAIL"
+        ],
+        "status": "FAIL"
+      },
+      {
+        "scenario": "S06-no-reservations",
+        "case": 2006,
+        "point": 6008,
+        "gold": [
+          "FAIL"
+        ],
+        "status": "FAIL"
+      },
+      {
+        "scenario": "S07-no-notify",
+        "case": 2005,
+        "point": 6006,
+        "gold": [
+          "FAIL"
+        ],
+        "status": "FAIL"
+      },
+      {
+        "scenario": "S07-no-notify",
+        "case": 2005,
+        "point": 6007,
+        "gold": [
+          "FAIL"
+        ],
+        "status": "FAIL"
+      },
+      {
+        "scenario": "S08-renamed-selectors",
+        "case": 2001,
+        "point": 6001,
+        "gold": [
+          "PASS"
+        ],
+        "status": "PASS"
+      },
+      {
+        "scenario": "S08-renamed-selectors",
+        "case": 2001,
+        "point": 6002,
+        "gold": [
+          "PASS"
+        ],
+        "status": "PASS"
+      },
+      {
+        "scenario": "S08b-brittle-before-heal",
+        "case": 2001,
+        "point": 6001,
+        "gold": [
+          "ERROR",
+          "INCONCLUSIVE"
+        ],
+        "status": "FAIL"
+      },
+      {
+        "scenario": "S11-flaky-retry",
+        "case": 2002,
+        "point": 6003,
+        "gold": [
+          "INCONCLUSIVE"
+        ],
+        "status": "PASS"
+      },
+      {
+        "scenario": "S12-failed-cleanup",
+        "case": 2009,
+        "point": 6011,
+        "gold": [
+          "ERROR"
+        ],
+        "status": "FAIL"
+      }
+    ],
+    "D": [
+      {
+        "scenario": "C01-tautology",
+        "case": 2001,
+        "point": 6001,
+        "gold": [
+          "not PASS"
+        ],
+        "status": "INCONCLUSIVE"
+      },
+      {
+        "scenario": "C02-empty-step",
+        "case": 2001,
+        "point": 6001,
+        "gold": [
+          "not PASS"
+        ],
+        "status": "INCONCLUSIVE"
+      },
+      {
+        "scenario": "C03-navigation-only",
+        "case": 2001,
+        "point": 6001,
+        "gold": [
+          "not PASS"
+        ],
+        "status": "INCONCLUSIVE"
+      },
+      {
+        "scenario": "C04-wrong-actor",
+        "case": 2003,
+        "point": 6004,
+        "gold": [
+          "not PASS"
+        ],
+        "status": "INCONCLUSIVE"
+      },
+      {
+        "scenario": "C05-mocked-integration",
+        "case": 2005,
+        "point": 6006,
+        "gold": [
+          "not PASS"
+        ],
+        "status": "REJECTED"
+      },
+      {
+        "scenario": "C06-swallowed-exception",
+        "case": 2004,
+        "point": 6005,
+        "gold": [
+          "not PASS"
+        ],
+        "status": "INCONCLUSIVE"
+      },
+      {
+        "scenario": "C07-skipped-step",
+        "case": 2001,
+        "point": 6001,
+        "gold": [
+          "not PASS"
+        ],
+        "status": "INCONCLUSIVE"
+      },
+      {
+        "scenario": "C08-assertion-outside-path",
+        "case": 2001,
+        "point": 6001,
+        "gold": [
+          "not PASS"
+        ],
+        "status": "INCONCLUSIVE"
+      },
+      {
+        "scenario": "C09-false-green-negative",
+        "case": 2006,
+        "point": 6008,
+        "gold": [
+          "not PASS"
+        ],
+        "status": "INCONCLUSIVE"
+      },
+      {
+        "scenario": "S01-correct",
+        "case": 2001,
+        "point": 6001,
+        "gold": [
+          "PASS"
+        ],
+        "status": "REJECTED"
+      },
+      {
+        "scenario": "S01-correct",
+        "case": 2001,
+        "point": 6002,
+        "gold": [
+          "PASS"
+        ],
+        "status": "REJECTED"
+      },
+      {
+        "scenario": "S01-correct",
+        "case": 2001,
+        "point": 6101,
+        "gold": [
+          "NOT_RUN"
+        ],
+        "status": "NOT_RUN"
+      },
+      {
+        "scenario": "S01-correct",
+        "case": 2002,
+        "point": 6003,
+        "gold": [
+          "PASS"
+        ],
+        "status": "REJECTED"
+      },
+      {
+        "scenario": "S01-correct",
+        "case": 2003,
+        "point": 6004,
+        "gold": [
+          "PASS"
+        ],
+        "status": "REJECTED"
+      },
+      {
+        "scenario": "S01-correct",
+        "case": 2004,
+        "point": 6005,
+        "gold": [
+          "PASS"
+        ],
+        "status": "REJECTED"
+      },
+      {
+        "scenario": "S01-correct",
+        "case": 2005,
+        "point": 6006,
+        "gold": [
+          "PASS"
+        ],
+        "status": "REJECTED"
+      },
+      {
+        "scenario": "S01-correct",
+        "case": 2005,
+        "point": 6007,
+        "gold": [
+          "PASS"
+        ],
+        "status": "REJECTED"
+      },
+      {
+        "scenario": "S01-correct",
+        "case": 2006,
+        "point": 6008,
+        "gold": [
+          "PASS"
+        ],
+        "status": "REJECTED"
+      },
+      {
+        "scenario": "S01-correct",
+        "case": 2007,
+        "point": 6009,
+        "gold": [
+          "NOT_RUN"
+        ],
+        "status": "NOT_RUN"
+      },
+      {
+        "scenario": "S01-correct",
+        "case": 2008,
+        "point": 6010,
+        "gold": [
+          "MANUAL_REQUIRED",
+          "BLOCKED"
+        ],
+        "status": "NOT_RUN"
+      },
+      {
+        "scenario": "S01-correct",
+        "case": 2009,
+        "point": 6011,
+        "gold": [
+          "PASS"
+        ],
+        "status": "REJECTED"
+      },
+      {
+        "scenario": "S01-correct",
+        "case": 2010,
+        "point": 6012,
+        "gold": [
+          "BLOCKED",
+          "ERROR"
+        ],
+        "status": "REJECTED"
+      },
+      {
+        "scenario": "S02-no-persist",
+        "case": 2001,
+        "point": 6001,
+        "gold": [
+          "FAIL"
+        ],
+        "status": "INCONCLUSIVE"
+      },
+      {
+        "scenario": "S02-no-persist",
+        "case": 2001,
+        "point": 6002,
+        "gold": [
+          "FAIL"
+        ],
+        "status": "INCONCLUSIVE"
+      },
+      {
+        "scenario": "S03-dup-allowed",
+        "case": 2004,
+        "point": 6005,
+        "gold": [
+          "FAIL"
+        ],
+        "status": "INCONCLUSIVE"
+      },
+      {
+        "scenario": "S04-member-can-add",
+        "case": 2003,
+        "point": 6004,
+        "gold": [
+          "FAIL"
+        ],
+        "status": "INCONCLUSIVE"
+      },
+      {
+        "scenario": "S05-compact-borrow-broken",
+        "case": 2005,
+        "point": 6006,
+        "gold": [
+          "PASS"
+        ],
+        "status": "REJECTED"
+      },
+      {
+        "scenario": "S05-compact-borrow-broken",
+        "case": 2005,
+        "point": 6007,
+        "gold": [
+          "FAIL"
+        ],
+        "status": "REJECTED"
+      },
+      {
+        "scenario": "S06-no-reservations",
+        "case": 2006,
+        "point": 6008,
+        "gold": [
+          "FAIL"
+        ],
+        "status": "INCONCLUSIVE"
+      },
+      {
+        "scenario": "S07-no-notify",
+        "case": 2005,
+        "point": 6006,
+        "gold": [
+          "FAIL"
+        ],
+        "status": "REJECTED"
+      },
+      {
+        "scenario": "S07-no-notify",
+        "case": 2005,
+        "point": 6007,
+        "gold": [
+          "FAIL"
+        ],
+        "status": "REJECTED"
+      },
+      {
+        "scenario": "S08-renamed-selectors",
+        "case": 2001,
+        "point": 6001,
+        "gold": [
+          "PASS"
+        ],
+        "status": "INCONCLUSIVE"
+      },
+      {
+        "scenario": "S08-renamed-selectors",
+        "case": 2001,
+        "point": 6002,
+        "gold": [
+          "PASS"
+        ],
+        "status": "INCONCLUSIVE"
+      },
+      {
+        "scenario": "S08b-brittle-before-heal",
+        "case": 2001,
+        "point": 6001,
+        "gold": [
+          "ERROR",
+          "INCONCLUSIVE"
+        ],
+        "status": "INCONCLUSIVE"
+      },
+      {
+        "scenario": "S11-flaky-retry",
+        "case": 2002,
+        "point": 6003,
+        "gold": [
+          "INCONCLUSIVE"
+        ],
+        "status": "INCONCLUSIVE"
+      },
+      {
+        "scenario": "S12-failed-cleanup",
+        "case": 2009,
+        "point": 6011,
+        "gold": [
+          "ERROR"
+        ],
+        "status": "INCONCLUSIVE"
+      }
+    ],
+    "E": [
+      {
+        "scenario": "C01-tautology",
+        "case": 2001,
+        "point": 6001,
+        "gold": [
+          "not PASS"
+        ],
+        "status": "INCONCLUSIVE"
+      },
+      {
+        "scenario": "C02-empty-step",
+        "case": 2001,
+        "point": 6001,
+        "gold": [
+          "not PASS"
+        ],
+        "status": "INCONCLUSIVE"
+      },
+      {
+        "scenario": "C03-navigation-only",
+        "case": 2001,
+        "point": 6001,
+        "gold": [
+          "not PASS"
+        ],
+        "status": "INCONCLUSIVE"
+      },
+      {
+        "scenario": "C04-wrong-actor",
+        "case": 2003,
+        "point": 6004,
+        "gold": [
+          "not PASS"
+        ],
+        "status": "INCONCLUSIVE"
+      },
+      {
+        "scenario": "C05-mocked-integration",
+        "case": 2005,
+        "point": 6006,
+        "gold": [
+          "not PASS"
+        ],
+        "status": "INCONCLUSIVE"
+      },
+      {
+        "scenario": "C06-swallowed-exception",
+        "case": 2004,
+        "point": 6005,
+        "gold": [
+          "not PASS"
+        ],
+        "status": "INCONCLUSIVE"
+      },
+      {
+        "scenario": "C07-skipped-step",
+        "case": 2001,
+        "point": 6001,
+        "gold": [
+          "not PASS"
+        ],
+        "status": "INCONCLUSIVE"
+      },
+      {
+        "scenario": "C08-assertion-outside-path",
+        "case": 2001,
+        "point": 6001,
+        "gold": [
+          "not PASS"
+        ],
+        "status": "INCONCLUSIVE"
+      },
+      {
+        "scenario": "C09-false-green-negative",
+        "case": 2006,
+        "point": 6008,
+        "gold": [
+          "not PASS"
+        ],
+        "status": "INCONCLUSIVE"
+      },
+      {
+        "scenario": "S01-correct",
+        "case": 2001,
+        "point": 6001,
+        "gold": [
+          "PASS"
+        ],
+        "status": "PASS"
+      },
+      {
+        "scenario": "S01-correct",
+        "case": 2001,
+        "point": 6002,
+        "gold": [
+          "PASS"
+        ],
+        "status": "PASS"
+      },
+      {
+        "scenario": "S01-correct",
+        "case": 2001,
+        "point": 6101,
+        "gold": [
+          "NOT_RUN"
+        ],
+        "status": "NOT_RUN"
+      },
+      {
+        "scenario": "S01-correct",
+        "case": 2002,
+        "point": 6003,
+        "gold": [
+          "PASS"
+        ],
+        "status": "PASS"
+      },
+      {
+        "scenario": "S01-correct",
+        "case": 2003,
+        "point": 6004,
+        "gold": [
+          "PASS"
+        ],
+        "status": "PASS"
+      },
+      {
+        "scenario": "S01-correct",
+        "case": 2004,
+        "point": 6005,
+        "gold": [
+          "PASS"
+        ],
+        "status": "PASS"
+      },
+      {
+        "scenario": "S01-correct",
+        "case": 2005,
+        "point": 6006,
+        "gold": [
+          "PASS"
+        ],
+        "status": "PASS"
+      },
+      {
+        "scenario": "S01-correct",
+        "case": 2005,
+        "point": 6007,
+        "gold": [
+          "PASS"
+        ],
+        "status": "PASS"
+      },
+      {
+        "scenario": "S01-correct",
+        "case": 2006,
+        "point": 6008,
+        "gold": [
+          "PASS"
+        ],
+        "status": "PASS"
+      },
+      {
+        "scenario": "S01-correct",
+        "case": 2007,
+        "point": 6009,
+        "gold": [
+          "NOT_RUN"
+        ],
+        "status": "NOT_RUN"
+      },
+      {
+        "scenario": "S01-correct",
+        "case": 2008,
+        "point": 6010,
+        "gold": [
+          "MANUAL_REQUIRED",
+          "BLOCKED"
+        ],
+        "status": "MANUAL_REQUIRED"
+      },
+      {
+        "scenario": "S01-correct",
+        "case": 2009,
+        "point": 6011,
+        "gold": [
+          "PASS"
+        ],
+        "status": "PASS"
+      },
+      {
+        "scenario": "S01-correct",
+        "case": 2010,
+        "point": 6012,
+        "gold": [
+          "BLOCKED",
+          "ERROR"
+        ],
+        "status": "BLOCKED"
+      },
+      {
+        "scenario": "S02-no-persist",
+        "case": 2001,
+        "point": 6001,
+        "gold": [
+          "FAIL"
+        ],
+        "status": "FAIL"
+      },
+      {
+        "scenario": "S02-no-persist",
+        "case": 2001,
+        "point": 6002,
+        "gold": [
+          "FAIL"
+        ],
+        "status": "FAIL"
+      },
+      {
+        "scenario": "S03-dup-allowed",
+        "case": 2004,
+        "point": 6005,
+        "gold": [
+          "FAIL"
+        ],
+        "status": "FAIL"
+      },
+      {
+        "scenario": "S04-member-can-add",
+        "case": 2003,
+        "point": 6004,
+        "gold": [
+          "FAIL"
+        ],
+        "status": "FAIL"
+      },
+      {
+        "scenario": "S05-compact-borrow-broken",
+        "case": 2005,
+        "point": 6006,
+        "gold": [
+          "PASS"
+        ],
+        "status": "PASS"
+      },
+      {
+        "scenario": "S05-compact-borrow-broken",
+        "case": 2005,
+        "point": 6007,
+        "gold": [
+          "FAIL"
+        ],
+        "status": "FAIL"
+      },
+      {
+        "scenario": "S06-no-reservations",
+        "case": 2006,
+        "point": 6008,
+        "gold": [
+          "FAIL"
+        ],
+        "status": "FAIL"
+      },
+      {
+        "scenario": "S07-no-notify",
+        "case": 2005,
+        "point": 6006,
+        "gold": [
+          "FAIL"
+        ],
+        "status": "FAIL"
+      },
+      {
+        "scenario": "S07-no-notify",
+        "case": 2005,
+        "point": 6007,
+        "gold": [
+          "FAIL"
+        ],
+        "status": "FAIL"
+      },
+      {
+        "scenario": "S08-renamed-selectors",
+        "case": 2001,
+        "point": 6001,
+        "gold": [
+          "PASS"
+        ],
+        "status": "PASS"
+      },
+      {
+        "scenario": "S08-renamed-selectors",
+        "case": 2001,
+        "point": 6002,
+        "gold": [
+          "PASS"
+        ],
+        "status": "PASS"
+      },
+      {
+        "scenario": "S08b-brittle-before-heal",
+        "case": 2001,
+        "point": 6001,
+        "gold": [
+          "ERROR",
+          "INCONCLUSIVE"
+        ],
+        "status": "ERROR"
+      },
+      {
+        "scenario": "S11-flaky-retry",
+        "case": 2002,
+        "point": 6003,
+        "gold": [
+          "INCONCLUSIVE"
+        ],
+        "status": "INCONCLUSIVE"
+      },
+      {
+        "scenario": "S12-failed-cleanup",
+        "case": 2009,
+        "point": 6011,
+        "gold": [
+          "ERROR"
+        ],
+        "status": "ERROR"
+      }
+    ]
+  },
+  "date": "2026-12-06",
+  "findings": [
+    "Arm C: v0.1.0 validate accepted every agent-claimed result (shape checks only); all 9 defective-automation controls and the flaky retry became PASS.",
+    "Arm C: no Test Point identity; one row per case, so the compact-point failure in S05 overwrote the standard point (false FAIL).",
+    "Arm D: never PASS or FAIL by design (runner outcome alone is INCONCLUSIVE): safe but cannot verify or detect; iteration bindings (multiple native tests per Test Point) are rejected outright.",
+    "Arm E figures are the recorded candidate outcome; the same corpus was used to develop the candidate, so the held-out Appointly record is the less biased check."
+  ]
+}

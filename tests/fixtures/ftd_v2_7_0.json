@@ -1,0 +1,2327 @@
+{
+ "provenance": {
+  "producer": "functional-test-designer",
+  "tag": "v2.7.0",
+  "commit": "ca67230b4aad6dcbbba1ccc795172c81b55b31ba",
+  "released": true,
+  "producer_reports_release": "2.7.0",
+  "functions": [
+   "scripts/handoff.py:build_handoff",
+   "scripts/integrations/azure_devops.py:work_item_fields",
+   "scripts/azure_export.py:attach_question_details",
+   "scripts/adr_azure.py:adr_fields"
+  ],
+  "note": "Synthetic FTD test scenarios; regenerate with this script, never hand-edit."
+ },
+ "handoff_canonical": {
+  "schema": "ftd-execution-handoff/1",
+  "producer": {
+   "release": "2.7.0",
+   "generator": "functional-test-designer/2.7.0",
+   "public_schema_version": "2.2",
+   "internal_schema_version": "2",
+   "skill_commit": null
+  },
+  "source": {
+   "run_id": "saas-accounts",
+   "canonical_digest": "4fb8a28412bd5e94272111f6a653cf272a6d2c4b5a2874ad6d35d969e12d8412",
+   "adr_run_id": null,
+   "effective_digest": "500c450d2cba3a453f3966d130ca532f23f9e04eb9936a78e3fb4f624dd08e4b"
+  },
+  "output_locale": "en",
+  "rules": [
+   "identity is export_key + definition_digest, never the title",
+   "planning inclusion is not execution eligibility; READY never means executed",
+   "an executor never changes an expected result; report a discrepancy instead",
+   "a BLOCKED or retired case is not executed as a normative check",
+   "configuration_applicability null means FTD stated none; do not fan out"
+  ],
+  "test_cases": [
+   {
+    "export_key": "canonical:TC-001",
+    "case_id": "TC-001",
+    "definition_digest": "b0ad781b76c733ecd65479944e7f3204e4717db5e984c7dcb63ed45d7f5ebfad",
+    "title": "Owner invites a user by email",
+    "objective": "Verify that the owner can create a pending invitation for an email address.",
+    "priority": "HIGH",
+    "test_basis": "ACCEPTANCE",
+    "primary_type": "FUNCTIONAL",
+    "status": "READY",
+    "execution": {
+     "eligibility": "ELIGIBLE",
+     "blocking_questions": [],
+     "readiness": "READY",
+     "readiness_blockers": [],
+     "automation_suitability": "HIGH",
+     "automation_layer": "UI"
+    },
+    "preconditions": [
+     "USER_OWNER_A is signed in to ACCOUNT_A, which has free seats."
+    ],
+    "test_data": [
+     {
+      "name": "USER_OWNER_A",
+      "description": "user with the Owner role in ACCOUNT_A"
+     },
+     {
+      "name": "EMAIL_NEW",
+      "description": "an email address not yet invited to ACCOUNT_A"
+     },
+     {
+      "name": "ACCOUNT_A",
+      "description": "account owned by USER_OWNER_A with free seats below its seat limit"
+     }
+    ],
+    "steps": [
+     {
+      "step": 1,
+      "action": "Open the member management page of ACCOUNT_A.",
+      "expected_result": "The page shows the invite form."
+     },
+     {
+      "step": 2,
+      "action": "Submit an invitation for EMAIL_NEW.",
+      "expected_result": "A pending invitation for EMAIL_NEW is created and listed."
+     }
+    ],
+    "oracle_steps": [
+     2
+    ],
+    "postconditions": [],
+    "cleanup": [],
+    "state_contract": "REQUIRES_FIXTURE_RESET",
+    "request_contract": null,
+    "execution_variants": [],
+    "configuration_applicability": null,
+    "questions": [],
+    "trace": {
+     "requirement_refs": [
+      "REQ-001"
+     ],
+     "source_identifiers": [
+      "FR-01"
+     ],
+     "source_refs": [
+      {
+       "source": "docs/requirements.md",
+       "reference": "FR-01 (line 3)"
+      },
+      {
+       "source": "docs/requirements.md",
+       "reference": "FR-01"
+      }
+     ]
+    },
+    "lineage": {
+     "origin": "CANONICAL",
+     "state": "ACTIVE",
+     "aliases": [],
+     "superseded_by": null,
+     "consolidated_into": null,
+     "declared": {},
+     "maintenance": []
+    }
+   },
+   {
+    "export_key": "canonical:TC-002",
+    "case_id": "TC-002",
+    "definition_digest": "a0fad6a9f83265d777b665a417b24a53b61869e1e6e365bc9b917e62929df576",
+    "title": "Invitation expires after seven days",
+    "objective": "Verify that an invitation becomes expired seven days after it was sent.",
+    "priority": "MEDIUM",
+    "test_basis": "ACCEPTANCE",
+    "primary_type": "BOUNDARY",
+    "status": "READY",
+    "execution": {
+     "eligibility": "ELIGIBLE",
+     "blocking_questions": [],
+     "readiness": "NEEDS_FIXTURE",
+     "readiness_blockers": [
+      "MISSING_FIXTURE"
+     ],
+     "automation_suitability": "MEDIUM",
+     "automation_layer": "UI"
+    },
+    "preconditions": [
+     "An invitation for EMAIL_OLD was sent to ACCOUNT_A eight days ago."
+    ],
+    "test_data": [
+     {
+      "name": "EMAIL_OLD",
+      "description": "invited address whose invitation is older than seven days"
+     },
+     {
+      "name": "ACCOUNT_A",
+      "description": "account owned by USER_OWNER_A with free seats below its seat limit"
+     }
+    ],
+    "steps": [
+     {
+      "step": 1,
+      "action": "Open the invitation link received by EMAIL_OLD.",
+      "expected_result": "The invitation page loads."
+     },
+     {
+      "step": 2,
+      "action": "Check the invitation status shown.",
+      "expected_result": "The invitation status is expired because more than 7 days passed."
+     }
+    ],
+    "oracle_steps": [
+     2
+    ],
+    "postconditions": [],
+    "cleanup": [],
+    "state_contract": "REQUIRES_FIXTURE_RESET",
+    "request_contract": null,
+    "execution_variants": [],
+    "configuration_applicability": null,
+    "questions": [],
+    "trace": {
+     "requirement_refs": [
+      "REQ-001"
+     ],
+     "source_identifiers": [
+      "FR-01"
+     ],
+     "source_refs": [
+      {
+       "source": "docs/requirements.md",
+       "reference": "FR-01 (line 3)"
+      },
+      {
+       "source": "docs/requirements.md",
+       "reference": "FR-01"
+      }
+     ]
+    },
+    "lineage": {
+     "origin": "CANONICAL",
+     "state": "ACTIVE",
+     "aliases": [],
+     "superseded_by": null,
+     "consolidated_into": null,
+     "declared": {},
+     "maintenance": []
+    }
+   },
+   {
+    "export_key": "canonical:TC-003",
+    "case_id": "TC-003",
+    "definition_digest": "66c1697bc84d671cd3227b49ac2d04a5883d93f36831fac2aa9723f1a20f1e49",
+    "title": "Valid invitation adds a member",
+    "objective": "Verify that accepting a valid invitation adds the user with the Member role.",
+    "priority": "HIGH",
+    "test_basis": "ACCEPTANCE",
+    "primary_type": "FUNCTIONAL",
+    "status": "READY",
+    "execution": {
+     "eligibility": "ELIGIBLE",
+     "blocking_questions": [],
+     "readiness": "READY",
+     "readiness_blockers": [],
+     "automation_suitability": "HIGH",
+     "automation_layer": "UI"
+    },
+    "preconditions": [
+     "A pending, unexpired invitation exists for EMAIL_NEW in ACCOUNT_A."
+    ],
+    "test_data": [
+     {
+      "name": "EMAIL_NEW",
+      "description": "invited address with a valid pending invitation"
+     },
+     {
+      "name": "ACCOUNT_A",
+      "description": "account owned by USER_OWNER_A with free seats below its seat limit"
+     }
+    ],
+    "steps": [
+     {
+      "step": 1,
+      "action": "Open the invitation link as EMAIL_NEW.",
+      "expected_result": "The invitation page offers the accept action."
+     },
+     {
+      "step": 2,
+      "action": "Accept the invitation.",
+      "expected_result": "EMAIL_NEW joins ACCOUNT_A with the Member role."
+     }
+    ],
+    "oracle_steps": [
+     2
+    ],
+    "postconditions": [],
+    "cleanup": [],
+    "state_contract": "REQUIRES_FIXTURE_RESET",
+    "request_contract": null,
+    "execution_variants": [],
+    "configuration_applicability": null,
+    "questions": [],
+    "trace": {
+     "requirement_refs": [
+      "REQ-002"
+     ],
+     "source_identifiers": [
+      "FR-02"
+     ],
+     "source_refs": [
+      {
+       "source": "docs/requirements.md",
+       "reference": "FR-02 (line 6)"
+      },
+      {
+       "source": "docs/requirements.md",
+       "reference": "FR-02"
+      }
+     ]
+    },
+    "lineage": {
+     "origin": "CANONICAL",
+     "state": "ACTIVE",
+     "aliases": [],
+     "superseded_by": null,
+     "consolidated_into": null,
+     "declared": {},
+     "maintenance": []
+    }
+   },
+   {
+    "export_key": "canonical:TC-004",
+    "case_id": "TC-004",
+    "definition_digest": "66ba63da2603294a8de7ea0c292dbb4f66275ca9caf4ae0cd18b99d1c79580ed",
+    "title": "Expired invitation cannot be accepted",
+    "objective": "Verify that an expired invitation is refused with the documented message.",
+    "priority": "HIGH",
+    "test_basis": "ACCEPTANCE",
+    "primary_type": "NEGATIVE",
+    "status": "READY",
+    "execution": {
+     "eligibility": "ELIGIBLE",
+     "blocking_questions": [],
+     "readiness": "READY",
+     "readiness_blockers": [],
+     "automation_suitability": "HIGH",
+     "automation_layer": "UI"
+    },
+    "preconditions": [
+     "An expired invitation exists for EMAIL_OLD in ACCOUNT_A."
+    ],
+    "test_data": [
+     {
+      "name": "EMAIL_OLD",
+      "description": "invited address whose invitation expired"
+     },
+     {
+      "name": "ACCOUNT_A",
+      "description": "account owned by USER_OWNER_A with free seats below its seat limit"
+     }
+    ],
+    "steps": [
+     {
+      "step": 1,
+      "action": "Open the invitation link as EMAIL_OLD.",
+      "expected_result": "The invitation page loads."
+     },
+     {
+      "step": 2,
+      "action": "Accept the invitation.",
+      "expected_result": "The page shows \"Invitation expired\" and no membership is created for EMAIL_OLD."
+     }
+    ],
+    "oracle_steps": [
+     2
+    ],
+    "postconditions": [],
+    "cleanup": [],
+    "state_contract": "REQUIRES_FIXTURE_RESET",
+    "request_contract": null,
+    "execution_variants": [],
+    "configuration_applicability": null,
+    "questions": [],
+    "trace": {
+     "requirement_refs": [
+      "REQ-002"
+     ],
+     "source_identifiers": [
+      "FR-02"
+     ],
+     "source_refs": [
+      {
+       "source": "docs/requirements.md",
+       "reference": "FR-02 (line 6)"
+      },
+      {
+       "source": "docs/requirements.md",
+       "reference": "FR-02"
+      }
+     ]
+    },
+    "lineage": {
+     "origin": "CANONICAL",
+     "state": "ACTIVE",
+     "aliases": [],
+     "superseded_by": null,
+     "consolidated_into": null,
+     "declared": {},
+     "maintenance": []
+    }
+   },
+   {
+    "export_key": "canonical:TC-005",
+    "case_id": "TC-005",
+    "definition_digest": "1314322f0d9d7cd14eba8f6d7ebf6d7db1d324d9a714d528ca6a2f2d6760a712",
+    "title": "Invitation beyond the seat limit is rejected",
+    "objective": "Verify that an invitation exceeding the seat limit is rejected.",
+    "priority": "CRITICAL",
+    "test_basis": "ACCEPTANCE",
+    "primary_type": "NEGATIVE",
+    "status": "READY",
+    "execution": {
+     "eligibility": "ELIGIBLE",
+     "blocking_questions": [],
+     "readiness": "READY",
+     "readiness_blockers": [],
+     "automation_suitability": "HIGH",
+     "automation_layer": "UI"
+    },
+    "preconditions": [
+     "USER_OWNER_A is signed in to ACCOUNT_FULL, whose active members equal the seat limit."
+    ],
+    "test_data": [
+     {
+      "name": "ACCOUNT_FULL",
+      "description": "account whose active members equal the plan seat limit"
+     },
+     {
+      "name": "EMAIL_NEW",
+      "description": "an email address not yet invited to ACCOUNT_A"
+     },
+     {
+      "name": "USER_OWNER_A",
+      "description": "user with the Owner role in ACCOUNT_A"
+     }
+    ],
+    "steps": [
+     {
+      "step": 1,
+      "action": "Open the member management page of ACCOUNT_FULL.",
+      "expected_result": "The invite form is shown."
+     },
+     {
+      "step": 2,
+      "action": "Submit an invitation for EMAIL_NEW.",
+      "expected_result": "The invitation is rejected with \"No seats available\"."
+     }
+    ],
+    "oracle_steps": [
+     2
+    ],
+    "postconditions": [],
+    "cleanup": [],
+    "state_contract": "REQUIRES_FIXTURE_RESET",
+    "request_contract": null,
+    "execution_variants": [],
+    "configuration_applicability": null,
+    "questions": [],
+    "trace": {
+     "requirement_refs": [
+      "REQ-003"
+     ],
+     "source_identifiers": [
+      "BR-01"
+     ],
+     "source_refs": [
+      {
+       "source": "docs/requirements.md",
+       "reference": "BR-01 (line 10)"
+      },
+      {
+       "source": "docs/requirements.md",
+       "reference": "BR-01"
+      }
+     ]
+    },
+    "lineage": {
+     "origin": "CANONICAL",
+     "state": "ACTIVE",
+     "aliases": [],
+     "superseded_by": null,
+     "consolidated_into": null,
+     "declared": {},
+     "maintenance": []
+    }
+   },
+   {
+    "export_key": "canonical:TC-006",
+    "case_id": "TC-006",
+    "definition_digest": "7df33f83a1a7ccf3d020168cbfcb30ef10d6f23937d8002e81bedd79884a0592",
+    "title": "Member cannot invite users",
+    "objective": "Verify that a Member is not allowed to invite users.",
+    "priority": "HIGH",
+    "test_basis": "ACCEPTANCE",
+    "primary_type": "AUTHORIZATION",
+    "status": "READY",
+    "execution": {
+     "eligibility": "ELIGIBLE",
+     "blocking_questions": [],
+     "readiness": "READY",
+     "readiness_blockers": [],
+     "automation_suitability": "HIGH",
+     "automation_layer": "API"
+    },
+    "preconditions": [
+     "USER_MEMBER_A is signed in to ACCOUNT_A with the Member role."
+    ],
+    "test_data": [
+     {
+      "name": "USER_MEMBER_A",
+      "description": "user with the Member role in ACCOUNT_A"
+     },
+     {
+      "name": "ACCOUNT_A",
+      "description": "account owned by USER_OWNER_A with free seats below its seat limit"
+     },
+     {
+      "name": "EMAIL_NEW",
+      "description": "an email address not yet invited to ACCOUNT_A"
+     }
+    ],
+    "steps": [
+     {
+      "step": 1,
+      "action": "Submit an invitation for EMAIL_NEW as USER_MEMBER_A.",
+      "expected_result": "The invitation is refused as not permitted."
+     }
+    ],
+    "oracle_steps": [
+     1
+    ],
+    "postconditions": [],
+    "cleanup": [],
+    "state_contract": "REQUIRES_FIXTURE_RESET",
+    "request_contract": null,
+    "execution_variants": [],
+    "configuration_applicability": null,
+    "questions": [],
+    "trace": {
+     "requirement_refs": [
+      "REQ-004"
+     ],
+     "source_identifiers": [
+      "BR-02"
+     ],
+     "source_refs": [
+      {
+       "source": "docs/requirements.md",
+       "reference": "BR-02 (line 13)"
+      },
+      {
+       "source": "docs/requirements.md",
+       "reference": "BR-02"
+      }
+     ]
+    },
+    "lineage": {
+     "origin": "CANONICAL",
+     "state": "ACTIVE",
+     "aliases": [],
+     "superseded_by": null,
+     "consolidated_into": null,
+     "declared": {},
+     "maintenance": []
+    }
+   },
+   {
+    "export_key": "canonical:TC-007",
+    "case_id": "TC-007",
+    "definition_digest": "c51d8f2133fa90781e3dffe308f5009043009c02ef6b8461a47cba79105b7fb8",
+    "title": "Member cannot remove members",
+    "objective": "Verify that a Member is not allowed to remove another member.",
+    "priority": "HIGH",
+    "test_basis": "ACCEPTANCE",
+    "primary_type": "AUTHORIZATION",
+    "status": "READY",
+    "execution": {
+     "eligibility": "ELIGIBLE",
+     "blocking_questions": [],
+     "readiness": "READY",
+     "readiness_blockers": [],
+     "automation_suitability": "HIGH",
+     "automation_layer": "API"
+    },
+    "preconditions": [
+     "USER_MEMBER_A and USER_MEMBER_B belong to ACCOUNT_A with the Member role."
+    ],
+    "test_data": [
+     {
+      "name": "USER_MEMBER_B",
+      "description": "second member of ACCOUNT_A"
+     },
+     {
+      "name": "ACCOUNT_A",
+      "description": "account owned by USER_OWNER_A with free seats below its seat limit"
+     },
+     {
+      "name": "USER_MEMBER_A",
+      "description": "user with the Member role in ACCOUNT_A"
+     }
+    ],
+    "steps": [
+     {
+      "step": 1,
+      "action": "Request removal of USER_MEMBER_B as USER_MEMBER_A.",
+      "expected_result": "The removal is refused as not permitted."
+     }
+    ],
+    "oracle_steps": [
+     1
+    ],
+    "postconditions": [],
+    "cleanup": [],
+    "state_contract": "REQUIRES_FIXTURE_RESET",
+    "request_contract": null,
+    "execution_variants": [],
+    "configuration_applicability": null,
+    "questions": [],
+    "trace": {
+     "requirement_refs": [
+      "REQ-004"
+     ],
+     "source_identifiers": [
+      "BR-02"
+     ],
+     "source_refs": [
+      {
+       "source": "docs/requirements.md",
+       "reference": "BR-02 (line 13)"
+      },
+      {
+       "source": "docs/requirements.md",
+       "reference": "BR-02"
+      }
+     ]
+    },
+    "lineage": {
+     "origin": "CANONICAL",
+     "state": "ACTIVE",
+     "aliases": [],
+     "superseded_by": null,
+     "consolidated_into": null,
+     "declared": {},
+     "maintenance": []
+    }
+   },
+   {
+    "export_key": "canonical:TC-008",
+    "case_id": "TC-008",
+    "definition_digest": "bcb5ef8ef36fff46c0cf98a39a0c149dfacb196b43091533cd74370df4be955b",
+    "title": "New teammate is listed as Member",
+    "objective": "Verify that the onboarded teammate appears in the member list with the Member role.",
+    "priority": "MEDIUM",
+    "test_basis": "ACCEPTANCE",
+    "primary_type": "FUNCTIONAL",
+    "status": "READY",
+    "execution": {
+     "eligibility": "ELIGIBLE",
+     "blocking_questions": [],
+     "readiness": "READY",
+     "readiness_blockers": [],
+     "automation_suitability": "HIGH",
+     "automation_layer": "UI"
+    },
+    "preconditions": [
+     "EMAIL_NEW accepted its invitation to ACCOUNT_A."
+    ],
+    "test_data": [
+     {
+      "name": "USER_OWNER_A",
+      "description": "user with the Owner role in ACCOUNT_A"
+     },
+     {
+      "name": "ACCOUNT_A",
+      "description": "account owned by USER_OWNER_A with free seats below its seat limit"
+     },
+     {
+      "name": "EMAIL_NEW",
+      "description": "an email address not yet invited to ACCOUNT_A"
+     }
+    ],
+    "steps": [
+     {
+      "step": 1,
+      "action": "Open the member list of ACCOUNT_A as USER_OWNER_A.",
+      "expected_result": "The member list is displayed."
+     },
+     {
+      "step": 2,
+      "action": "Locate EMAIL_NEW in the member list.",
+      "expected_result": "The teammate appears in the member list with the Member role."
+     }
+    ],
+    "oracle_steps": [
+     2
+    ],
+    "postconditions": [],
+    "cleanup": [],
+    "state_contract": "REQUIRES_FIXTURE_RESET",
+    "request_contract": null,
+    "execution_variants": [],
+    "configuration_applicability": null,
+    "questions": [],
+    "trace": {
+     "requirement_refs": [
+      "REQ-005"
+     ],
+     "source_identifiers": [
+      "UC-01"
+     ],
+     "source_refs": [
+      {
+       "source": "docs/requirements.md",
+       "reference": "UC-01 (line 16)"
+      },
+      {
+       "source": "docs/requirements.md",
+       "reference": "UC-01"
+      }
+     ]
+    },
+    "lineage": {
+     "origin": "CANONICAL",
+     "state": "ACTIVE",
+     "aliases": [],
+     "superseded_by": null,
+     "consolidated_into": null,
+     "declared": {},
+     "maintenance": []
+    }
+   },
+   {
+    "export_key": "canonical:TC-009",
+    "case_id": "TC-009",
+    "definition_digest": "5823f23b644b5e3aa55f1fbb0394bb25853332222d7dcd637590c8db67736f3d",
+    "title": "Last free seat can still be invited",
+    "objective": "Verify that an invitation that fills exactly the last seat is accepted.",
+    "priority": "HIGH",
+    "test_basis": "DERIVED",
+    "primary_type": "BOUNDARY",
+    "status": "READY",
+    "execution": {
+     "eligibility": "ELIGIBLE",
+     "blocking_questions": [],
+     "readiness": "READY",
+     "readiness_blockers": [],
+     "automation_suitability": "HIGH",
+     "automation_layer": "UI"
+    },
+    "preconditions": [
+     "ACCOUNT_ONE_LEFT has exactly one free seat."
+    ],
+    "test_data": [
+     {
+      "name": "ACCOUNT_ONE_LEFT",
+      "description": "account with active members equal to the seat limit minus one"
+     },
+     {
+      "name": "EMAIL_NEW",
+      "description": "an email address not yet invited to ACCOUNT_A"
+     }
+    ],
+    "steps": [
+     {
+      "step": 1,
+      "action": "Open the member management page of ACCOUNT_ONE_LEFT as its owner.",
+      "expected_result": "The invite form is shown."
+     },
+     {
+      "step": 2,
+      "action": "Submit an invitation for EMAIL_NEW.",
+      "expected_result": "The invitation is created because the seat limit is not exceeded."
+     }
+    ],
+    "oracle_steps": [
+     2
+    ],
+    "postconditions": [],
+    "cleanup": [],
+    "state_contract": "REQUIRES_FIXTURE_RESET",
+    "request_contract": null,
+    "execution_variants": [],
+    "configuration_applicability": null,
+    "questions": [],
+    "trace": {
+     "requirement_refs": [
+      "REQ-003"
+     ],
+     "source_identifiers": [
+      "BR-01"
+     ],
+     "source_refs": [
+      {
+       "source": "docs/requirements.md",
+       "reference": "BR-01 (line 10)"
+      },
+      {
+       "source": "docs/requirements.md",
+       "reference": "BR-01"
+      }
+     ]
+    },
+    "lineage": {
+     "origin": "CANONICAL",
+     "state": "ACTIVE",
+     "aliases": [],
+     "superseded_by": null,
+     "consolidated_into": null,
+     "declared": {},
+     "maintenance": []
+    }
+   },
+   {
+    "export_key": "canonical:TC-010",
+    "case_id": "TC-010",
+    "definition_digest": "220d4b0839bc3b409c844173fb768e5244608b878266f21d4f28742647330668",
+    "title": "Simultaneous acceptance never exceeds the seat limit",
+    "objective": "Verify that concurrent acceptances cannot push active members beyond the seat limit.",
+    "priority": "HIGH",
+    "test_basis": "DERIVED",
+    "primary_type": "CONCURRENCY",
+    "status": "READY",
+    "execution": {
+     "eligibility": "ELIGIBLE",
+     "blocking_questions": [],
+     "readiness": "READY",
+     "readiness_blockers": [],
+     "automation_suitability": "MEDIUM",
+     "automation_layer": "API"
+    },
+    "preconditions": [
+     "ACCOUNT_ONE_LEFT has one free seat and two pending invitations for EMAIL_X and EMAIL_Y."
+    ],
+    "test_data": [
+     {
+      "name": "EMAIL_X",
+      "description": "first pending invitee"
+     },
+     {
+      "name": "EMAIL_Y",
+      "description": "second pending invitee"
+     },
+     {
+      "name": "ACCOUNT_ONE_LEFT",
+      "description": "account with active members equal to the seat limit minus one"
+     }
+    ],
+    "steps": [
+     {
+      "step": 1,
+      "action": "Prepare two sessions, one for EMAIL_X and one for EMAIL_Y, each on its invitation page.",
+      "expected_result": "Both invitation pages offer the accept action."
+     },
+     {
+      "step": 2,
+      "action": "Accept both invitations at the same moment.",
+      "expected_result": "At most one acceptance succeeds."
+     },
+     {
+      "step": 3,
+      "action": "Count the active members of ACCOUNT_ONE_LEFT.",
+      "expected_result": "Active members stay within the seat limit after both acceptances."
+     }
+    ],
+    "oracle_steps": [
+     3
+    ],
+    "postconditions": [],
+    "cleanup": [],
+    "state_contract": "REQUIRES_FIXTURE_RESET",
+    "request_contract": null,
+    "execution_variants": [],
+    "configuration_applicability": null,
+    "questions": [],
+    "trace": {
+     "requirement_refs": [
+      "REQ-003"
+     ],
+     "source_identifiers": [
+      "BR-01"
+     ],
+     "source_refs": [
+      {
+       "source": "docs/requirements.md",
+       "reference": "BR-01 (line 10)"
+      },
+      {
+       "source": "docs/requirements.md",
+       "reference": "BR-01"
+      }
+     ]
+    },
+    "lineage": {
+     "origin": "CANONICAL",
+     "state": "ACTIVE",
+     "aliases": [],
+     "superseded_by": null,
+     "consolidated_into": null,
+     "declared": {},
+     "maintenance": []
+    }
+   },
+   {
+    "export_key": "canonical:TC-011",
+    "case_id": "TC-011",
+    "definition_digest": "8ef41f9dc57ea6d6d497358ed26d74afc3b6f098b2e397a423748d20bf5cca13",
+    "title": "Invitation when email delivery fails",
+    "objective": "Explore what the owner observes when the email provider rejects the invitation email.",
+    "priority": "MEDIUM",
+    "test_basis": "EXPLORATORY",
+    "primary_type": "INTEGRATION",
+    "status": "EXPLORATORY",
+    "execution": {
+     "eligibility": "EXPLORATORY_ONLY",
+     "blocking_questions": [],
+     "readiness": "NEEDS_POLICY",
+     "readiness_blockers": [
+      "AMBIGUOUS_POLICY"
+     ],
+     "automation_suitability": "LOW",
+     "automation_layer": "INTEGRATION"
+    },
+    "preconditions": [
+     "The email provider used by the product is made unavailable in the test environment."
+    ],
+    "test_data": [
+     {
+      "name": "USER_OWNER_A",
+      "description": "user with the Owner role in ACCOUNT_A"
+     },
+     {
+      "name": "EMAIL_NEW",
+      "description": "an email address not yet invited to ACCOUNT_A"
+     }
+    ],
+    "steps": [
+     {
+      "step": 1,
+      "action": "Submit an invitation for EMAIL_NEW as USER_OWNER_A.",
+      "expected_result": "The product responds to the submission."
+     },
+     {
+      "step": 2,
+      "action": "Check the invitation list and any message shown.",
+      "expected_result": "No invitation is reported as delivered while the provider is failing."
+     }
+    ],
+    "oracle_steps": [
+     2
+    ],
+    "postconditions": [],
+    "cleanup": [],
+    "state_contract": "REQUIRES_FIXTURE_RESET",
+    "request_contract": null,
+    "execution_variants": [],
+    "configuration_applicability": null,
+    "questions": [
+     {
+      "id": "Q-002",
+      "question": "What must the owner see when the email provider fails to deliver an invitation?",
+      "blocking": false,
+      "impact": "EXPECTED_RESULT"
+     }
+    ],
+    "trace": {
+     "requirement_refs": [
+      "REQ-001"
+     ],
+     "source_identifiers": [
+      "FR-01"
+     ],
+     "source_refs": [
+      {
+       "source": "docs/requirements.md",
+       "reference": "FR-01 (line 3)"
+      },
+      {
+       "source": "docs/requirements.md",
+       "reference": "FR-01"
+      }
+     ]
+    },
+    "lineage": {
+     "origin": "CANONICAL",
+     "state": "ACTIVE",
+     "aliases": [],
+     "superseded_by": null,
+     "consolidated_into": null,
+     "declared": {},
+     "maintenance": []
+    }
+   },
+   {
+    "export_key": "canonical:TC-012",
+    "case_id": "TC-012",
+    "definition_digest": "54249b827c43509e17035f3a33d6db50ef1a2638ed2c8164b80bb4732d2b4b3d",
+    "title": "Onboard a teammate end to end",
+    "objective": "Verify the complete onboarding journey from invitation to member list.",
+    "priority": "HIGH",
+    "test_basis": "E2E",
+    "primary_type": "E2E",
+    "status": "READY",
+    "execution": {
+     "eligibility": "ELIGIBLE",
+     "blocking_questions": [],
+     "readiness": "READY",
+     "readiness_blockers": [],
+     "automation_suitability": "HIGH",
+     "automation_layer": "UI"
+    },
+    "preconditions": [
+     "ACCOUNT_A has free seats and USER_OWNER_A is signed in."
+    ],
+    "test_data": [
+     {
+      "name": "USER_OWNER_A",
+      "description": "user with the Owner role in ACCOUNT_A"
+     },
+     {
+      "name": "EMAIL_NEW",
+      "description": "address of the teammate"
+     },
+     {
+      "name": "ACCOUNT_A",
+      "description": "account owned by USER_OWNER_A with free seats below its seat limit"
+     }
+    ],
+    "steps": [
+     {
+      "step": 1,
+      "action": "Submit an invitation for EMAIL_NEW as USER_OWNER_A.",
+      "expected_result": "A pending invitation is created."
+     },
+     {
+      "step": 2,
+      "action": "Open the invitation link as EMAIL_NEW and accept it.",
+      "expected_result": "EMAIL_NEW joins with the Member role."
+     },
+     {
+      "step": 3,
+      "action": "Open the member list as USER_OWNER_A.",
+      "expected_result": "The teammate appears in the member list with the Member role."
+     }
+    ],
+    "oracle_steps": [
+     3
+    ],
+    "postconditions": [],
+    "cleanup": [],
+    "state_contract": "REQUIRES_FIXTURE_RESET",
+    "request_contract": null,
+    "execution_variants": [],
+    "configuration_applicability": null,
+    "questions": [],
+    "trace": {
+     "requirement_refs": [
+      "REQ-001",
+      "REQ-002",
+      "REQ-005"
+     ],
+     "source_identifiers": [
+      "FR-01",
+      "FR-02",
+      "UC-01"
+     ],
+     "source_refs": [
+      {
+       "source": "docs/requirements.md",
+       "reference": "FR-01 (line 3)"
+      },
+      {
+       "source": "docs/requirements.md",
+       "reference": "FR-02 (line 6)"
+      },
+      {
+       "source": "docs/requirements.md",
+       "reference": "UC-01 (line 16)"
+      },
+      {
+       "source": "docs/requirements.md",
+       "reference": "FR-01"
+      },
+      {
+       "source": "docs/requirements.md",
+       "reference": "FR-02"
+      },
+      {
+       "source": "docs/requirements.md",
+       "reference": "UC-01"
+      }
+     ]
+    },
+    "lineage": {
+     "origin": "CANONICAL",
+     "state": "ACTIVE",
+     "aliases": [],
+     "superseded_by": null,
+     "consolidated_into": null,
+     "declared": {},
+     "maintenance": []
+    }
+   }
+  ],
+  "package_digest": "568fd6b17db06f5ec21ea4a5c390e06c6fe319d171b6aabe9de3f6f5aa87268f"
+ },
+ "handoff_consolidated": {
+  "schema": "ftd-execution-handoff/1",
+  "producer": {
+   "release": "2.7.0",
+   "generator": "functional-test-designer/2.7.0",
+   "public_schema_version": "2.2",
+   "internal_schema_version": "2",
+   "skill_commit": null
+  },
+  "source": {
+   "run_id": "saas-accounts",
+   "canonical_digest": "219088c2baed2d8d8bc08868c3a7b81203f2081ac09ea18042f972963a145482",
+   "adr_run_id": "adr-002",
+   "effective_digest": "f88d460ef8f3039a8d6ae5125b742852183a26d240d6efb370834eb4054e8338"
+  },
+  "output_locale": "en",
+  "rules": [
+   "identity is export_key + definition_digest, never the title",
+   "planning inclusion is not execution eligibility; READY never means executed",
+   "an executor never changes an expected result; report a discrepancy instead",
+   "a BLOCKED or retired case is not executed as a normative check",
+   "configuration_applicability null means FTD stated none; do not fan out"
+  ],
+  "test_cases": [
+   {
+    "export_key": "canonical:TC-001",
+    "case_id": "TC-001",
+    "definition_digest": "b0ad781b76c733ecd65479944e7f3204e4717db5e984c7dcb63ed45d7f5ebfad",
+    "title": "Owner invites a user by email",
+    "objective": "Verify that the owner can create a pending invitation for an email address.",
+    "priority": "HIGH",
+    "test_basis": "ACCEPTANCE",
+    "primary_type": "FUNCTIONAL",
+    "status": "READY",
+    "execution": {
+     "eligibility": "ELIGIBLE",
+     "blocking_questions": [],
+     "readiness": "READY",
+     "readiness_blockers": [],
+     "automation_suitability": "HIGH",
+     "automation_layer": "UI"
+    },
+    "preconditions": [
+     "USER_OWNER_A is signed in to ACCOUNT_A, which has free seats."
+    ],
+    "test_data": [
+     {
+      "name": "USER_OWNER_A",
+      "description": "user with the Owner role in ACCOUNT_A"
+     },
+     {
+      "name": "EMAIL_NEW",
+      "description": "an email address not yet invited to ACCOUNT_A"
+     },
+     {
+      "name": "ACCOUNT_A",
+      "description": "account owned by USER_OWNER_A with free seats below its seat limit"
+     }
+    ],
+    "steps": [
+     {
+      "step": 1,
+      "action": "Open the member management page of ACCOUNT_A.",
+      "expected_result": "The page shows the invite form."
+     },
+     {
+      "step": 2,
+      "action": "Submit an invitation for EMAIL_NEW.",
+      "expected_result": "A pending invitation for EMAIL_NEW is created and listed."
+     }
+    ],
+    "oracle_steps": [
+     2
+    ],
+    "postconditions": [],
+    "cleanup": [],
+    "state_contract": "REQUIRES_FIXTURE_RESET",
+    "request_contract": null,
+    "execution_variants": [],
+    "configuration_applicability": null,
+    "questions": [],
+    "trace": {
+     "requirement_refs": [
+      "REQ-001"
+     ],
+     "source_identifiers": [
+      "FR-01"
+     ],
+     "source_refs": [
+      {
+       "source": "docs/requirements.md",
+       "reference": "FR-01 (line 3)"
+      },
+      {
+       "source": "docs/requirements.md",
+       "reference": "FR-01"
+      }
+     ]
+    },
+    "lineage": {
+     "origin": "CANONICAL",
+     "state": "ACTIVE",
+     "aliases": [],
+     "superseded_by": null,
+     "consolidated_into": null,
+     "declared": {},
+     "maintenance": []
+    }
+   },
+   {
+    "export_key": "canonical:TC-002",
+    "case_id": "TC-002",
+    "definition_digest": "a0fad6a9f83265d777b665a417b24a53b61869e1e6e365bc9b917e62929df576",
+    "title": "Invitation expires after seven days",
+    "objective": "Verify that an invitation becomes expired seven days after it was sent.",
+    "priority": "MEDIUM",
+    "test_basis": "ACCEPTANCE",
+    "primary_type": "BOUNDARY",
+    "status": "READY",
+    "execution": {
+     "eligibility": "ELIGIBLE",
+     "blocking_questions": [],
+     "readiness": "NEEDS_FIXTURE",
+     "readiness_blockers": [
+      "MISSING_FIXTURE"
+     ],
+     "automation_suitability": "MEDIUM",
+     "automation_layer": "UI"
+    },
+    "preconditions": [
+     "An invitation for EMAIL_OLD was sent to ACCOUNT_A eight days ago."
+    ],
+    "test_data": [
+     {
+      "name": "EMAIL_OLD",
+      "description": "invited address whose invitation is older than seven days"
+     },
+     {
+      "name": "ACCOUNT_A",
+      "description": "account owned by USER_OWNER_A with free seats below its seat limit"
+     }
+    ],
+    "steps": [
+     {
+      "step": 1,
+      "action": "Open the invitation link received by EMAIL_OLD.",
+      "expected_result": "The invitation page loads."
+     },
+     {
+      "step": 2,
+      "action": "Check the invitation status shown.",
+      "expected_result": "The invitation status is expired because more than 7 days passed."
+     }
+    ],
+    "oracle_steps": [
+     2
+    ],
+    "postconditions": [],
+    "cleanup": [],
+    "state_contract": "REQUIRES_FIXTURE_RESET",
+    "request_contract": null,
+    "execution_variants": [],
+    "configuration_applicability": null,
+    "questions": [],
+    "trace": {
+     "requirement_refs": [
+      "REQ-001"
+     ],
+     "source_identifiers": [
+      "FR-01"
+     ],
+     "source_refs": [
+      {
+       "source": "docs/requirements.md",
+       "reference": "FR-01 (line 3)"
+      },
+      {
+       "source": "docs/requirements.md",
+       "reference": "FR-01"
+      }
+     ]
+    },
+    "lineage": {
+     "origin": "CANONICAL",
+     "state": "ACTIVE",
+     "aliases": [],
+     "superseded_by": null,
+     "consolidated_into": null,
+     "declared": {},
+     "maintenance": []
+    }
+   },
+   {
+    "export_key": "canonical:TC-003",
+    "case_id": "TC-003",
+    "definition_digest": "66c1697bc84d671cd3227b49ac2d04a5883d93f36831fac2aa9723f1a20f1e49",
+    "title": "Valid invitation adds a member",
+    "objective": "Verify that accepting a valid invitation adds the user with the Member role.",
+    "priority": "HIGH",
+    "test_basis": "ACCEPTANCE",
+    "primary_type": "FUNCTIONAL",
+    "status": "READY",
+    "execution": {
+     "eligibility": "ELIGIBLE",
+     "blocking_questions": [],
+     "readiness": "READY",
+     "readiness_blockers": [],
+     "automation_suitability": "HIGH",
+     "automation_layer": "UI"
+    },
+    "preconditions": [
+     "A pending, unexpired invitation exists for EMAIL_NEW in ACCOUNT_A."
+    ],
+    "test_data": [
+     {
+      "name": "EMAIL_NEW",
+      "description": "invited address with a valid pending invitation"
+     },
+     {
+      "name": "ACCOUNT_A",
+      "description": "account owned by USER_OWNER_A with free seats below its seat limit"
+     }
+    ],
+    "steps": [
+     {
+      "step": 1,
+      "action": "Open the invitation link as EMAIL_NEW.",
+      "expected_result": "The invitation page offers the accept action."
+     },
+     {
+      "step": 2,
+      "action": "Accept the invitation.",
+      "expected_result": "EMAIL_NEW joins ACCOUNT_A with the Member role."
+     }
+    ],
+    "oracle_steps": [
+     2
+    ],
+    "postconditions": [],
+    "cleanup": [],
+    "state_contract": "REQUIRES_FIXTURE_RESET",
+    "request_contract": null,
+    "execution_variants": [],
+    "configuration_applicability": null,
+    "questions": [],
+    "trace": {
+     "requirement_refs": [
+      "REQ-002"
+     ],
+     "source_identifiers": [
+      "FR-02"
+     ],
+     "source_refs": [
+      {
+       "source": "docs/requirements.md",
+       "reference": "FR-02 (line 6)"
+      },
+      {
+       "source": "docs/requirements.md",
+       "reference": "FR-02"
+      }
+     ]
+    },
+    "lineage": {
+     "origin": "CANONICAL",
+     "state": "ACTIVE",
+     "aliases": [],
+     "superseded_by": null,
+     "consolidated_into": null,
+     "declared": {},
+     "maintenance": []
+    }
+   },
+   {
+    "export_key": "canonical:TC-004",
+    "case_id": "TC-004",
+    "definition_digest": "4f1be38979879ec1d1968d2fb8bdbc6c2a66afd8703e06d3b7a7707213062514",
+    "title": "Expired invitation cannot be accepted",
+    "objective": "Verify that an expired invitation is refused with the documented message.",
+    "priority": "HIGH",
+    "test_basis": "ACCEPTANCE",
+    "primary_type": "NEGATIVE",
+    "status": "READY",
+    "execution": {
+     "eligibility": "ELIGIBLE",
+     "blocking_questions": [],
+     "readiness": "READY",
+     "readiness_blockers": [],
+     "automation_suitability": "HIGH",
+     "automation_layer": "UI"
+    },
+    "preconditions": [
+     "An expired invitation exists for EMAIL_OLD in ACCOUNT_A."
+    ],
+    "test_data": [
+     {
+      "name": "EMAIL_OLD",
+      "description": "invited address whose invitation expired"
+     },
+     {
+      "name": "ACCOUNT_A",
+      "description": "account owned by USER_OWNER_A with free seats below its seat limit"
+     }
+    ],
+    "steps": [
+     {
+      "step": 1,
+      "action": "Open the invitation link as EMAIL_OLD.",
+      "expected_result": "The invitation page loads."
+     },
+     {
+      "step": 2,
+      "action": "Accept the invitation.",
+      "expected_result": "The page shows \"Invitation expired\" and no membership is created for EMAIL_OLD."
+     }
+    ],
+    "oracle_steps": [
+     2
+    ],
+    "postconditions": [],
+    "cleanup": [],
+    "state_contract": "REQUIRES_FIXTURE_RESET",
+    "request_contract": null,
+    "execution_variants": [],
+    "configuration_applicability": null,
+    "questions": [],
+    "trace": {
+     "requirement_refs": [
+      "REQ-002",
+      "REQ-001"
+     ],
+     "source_identifiers": [
+      "FR-02",
+      "FR-01"
+     ],
+     "source_refs": [
+      {
+       "source": "docs/requirements.md",
+       "reference": "FR-02 (line 6)"
+      },
+      {
+       "source": "docs/requirements.md",
+       "reference": "FR-02"
+      },
+      {
+       "source": "adr-010-expired-refusal.md",
+       "reference": "body"
+      }
+     ]
+    },
+    "lineage": {
+     "origin": "CANONICAL",
+     "state": "ACTIVE",
+     "aliases": [
+      {
+       "id": "TC-013",
+       "export_key": "adr:TC-013",
+       "adr_run_id": "adr-002"
+      }
+     ],
+     "superseded_by": null,
+     "consolidated_into": null,
+     "declared": {
+      "change_kind": "ABSORB",
+      "retired_aliases": [
+       "adr:TC-013"
+      ]
+     },
+     "maintenance": [
+      {
+       "adr_run_id": "adr-002",
+       "action": "ABSORB",
+       "intent": null,
+       "previous_definition_digest": "66ba63da2603294a8de7ea0c292dbb4f66275ca9caf4ae0cd18b99d1c79580ed",
+       "effective_definition_digest": "4f1be38979879ec1d1968d2fb8bdbc6c2a66afd8703e06d3b7a7707213062514"
+      }
+     ]
+    }
+   },
+   {
+    "export_key": "canonical:TC-005",
+    "case_id": "TC-005",
+    "definition_digest": "1314322f0d9d7cd14eba8f6d7ebf6d7db1d324d9a714d528ca6a2f2d6760a712",
+    "title": "Invitation beyond the seat limit is rejected",
+    "objective": "Verify that an invitation exceeding the seat limit is rejected.",
+    "priority": "CRITICAL",
+    "test_basis": "ACCEPTANCE",
+    "primary_type": "NEGATIVE",
+    "status": "READY",
+    "execution": {
+     "eligibility": "ELIGIBLE",
+     "blocking_questions": [],
+     "readiness": "READY",
+     "readiness_blockers": [],
+     "automation_suitability": "HIGH",
+     "automation_layer": "UI"
+    },
+    "preconditions": [
+     "USER_OWNER_A is signed in to ACCOUNT_FULL, whose active members equal the seat limit."
+    ],
+    "test_data": [
+     {
+      "name": "ACCOUNT_FULL",
+      "description": "account whose active members equal the plan seat limit"
+     },
+     {
+      "name": "EMAIL_NEW",
+      "description": "an email address not yet invited to ACCOUNT_A"
+     },
+     {
+      "name": "USER_OWNER_A",
+      "description": "user with the Owner role in ACCOUNT_A"
+     }
+    ],
+    "steps": [
+     {
+      "step": 1,
+      "action": "Open the member management page of ACCOUNT_FULL.",
+      "expected_result": "The invite form is shown."
+     },
+     {
+      "step": 2,
+      "action": "Submit an invitation for EMAIL_NEW.",
+      "expected_result": "The invitation is rejected with \"No seats available\"."
+     }
+    ],
+    "oracle_steps": [
+     2
+    ],
+    "postconditions": [],
+    "cleanup": [],
+    "state_contract": "REQUIRES_FIXTURE_RESET",
+    "request_contract": null,
+    "execution_variants": [],
+    "configuration_applicability": null,
+    "questions": [],
+    "trace": {
+     "requirement_refs": [
+      "REQ-003"
+     ],
+     "source_identifiers": [
+      "BR-01"
+     ],
+     "source_refs": [
+      {
+       "source": "docs/requirements.md",
+       "reference": "BR-01 (line 10)"
+      },
+      {
+       "source": "docs/requirements.md",
+       "reference": "BR-01"
+      }
+     ]
+    },
+    "lineage": {
+     "origin": "CANONICAL",
+     "state": "ACTIVE",
+     "aliases": [],
+     "superseded_by": null,
+     "consolidated_into": null,
+     "declared": {},
+     "maintenance": []
+    }
+   },
+   {
+    "export_key": "canonical:TC-006",
+    "case_id": "TC-006",
+    "definition_digest": "7df33f83a1a7ccf3d020168cbfcb30ef10d6f23937d8002e81bedd79884a0592",
+    "title": "Member cannot invite users",
+    "objective": "Verify that a Member is not allowed to invite users.",
+    "priority": "HIGH",
+    "test_basis": "ACCEPTANCE",
+    "primary_type": "AUTHORIZATION",
+    "status": "READY",
+    "execution": {
+     "eligibility": "ELIGIBLE",
+     "blocking_questions": [],
+     "readiness": "READY",
+     "readiness_blockers": [],
+     "automation_suitability": "HIGH",
+     "automation_layer": "API"
+    },
+    "preconditions": [
+     "USER_MEMBER_A is signed in to ACCOUNT_A with the Member role."
+    ],
+    "test_data": [
+     {
+      "name": "USER_MEMBER_A",
+      "description": "user with the Member role in ACCOUNT_A"
+     },
+     {
+      "name": "ACCOUNT_A",
+      "description": "account owned by USER_OWNER_A with free seats below its seat limit"
+     },
+     {
+      "name": "EMAIL_NEW",
+      "description": "an email address not yet invited to ACCOUNT_A"
+     }
+    ],
+    "steps": [
+     {
+      "step": 1,
+      "action": "Submit an invitation for EMAIL_NEW as USER_MEMBER_A.",
+      "expected_result": "The invitation is refused as not permitted."
+     }
+    ],
+    "oracle_steps": [
+     1
+    ],
+    "postconditions": [],
+    "cleanup": [],
+    "state_contract": "REQUIRES_FIXTURE_RESET",
+    "request_contract": null,
+    "execution_variants": [],
+    "configuration_applicability": null,
+    "questions": [],
+    "trace": {
+     "requirement_refs": [
+      "REQ-004"
+     ],
+     "source_identifiers": [
+      "BR-02"
+     ],
+     "source_refs": [
+      {
+       "source": "docs/requirements.md",
+       "reference": "BR-02 (line 13)"
+      },
+      {
+       "source": "docs/requirements.md",
+       "reference": "BR-02"
+      }
+     ]
+    },
+    "lineage": {
+     "origin": "CANONICAL",
+     "state": "ACTIVE",
+     "aliases": [],
+     "superseded_by": null,
+     "consolidated_into": null,
+     "declared": {},
+     "maintenance": []
+    }
+   },
+   {
+    "export_key": "canonical:TC-007",
+    "case_id": "TC-007",
+    "definition_digest": "c51d8f2133fa90781e3dffe308f5009043009c02ef6b8461a47cba79105b7fb8",
+    "title": "Member cannot remove members",
+    "objective": "Verify that a Member is not allowed to remove another member.",
+    "priority": "HIGH",
+    "test_basis": "ACCEPTANCE",
+    "primary_type": "AUTHORIZATION",
+    "status": "READY",
+    "execution": {
+     "eligibility": "ELIGIBLE",
+     "blocking_questions": [],
+     "readiness": "READY",
+     "readiness_blockers": [],
+     "automation_suitability": "HIGH",
+     "automation_layer": "API"
+    },
+    "preconditions": [
+     "USER_MEMBER_A and USER_MEMBER_B belong to ACCOUNT_A with the Member role."
+    ],
+    "test_data": [
+     {
+      "name": "USER_MEMBER_B",
+      "description": "second member of ACCOUNT_A"
+     },
+     {
+      "name": "ACCOUNT_A",
+      "description": "account owned by USER_OWNER_A with free seats below its seat limit"
+     },
+     {
+      "name": "USER_MEMBER_A",
+      "description": "user with the Member role in ACCOUNT_A"
+     }
+    ],
+    "steps": [
+     {
+      "step": 1,
+      "action": "Request removal of USER_MEMBER_B as USER_MEMBER_A.",
+      "expected_result": "The removal is refused as not permitted."
+     }
+    ],
+    "oracle_steps": [
+     1
+    ],
+    "postconditions": [],
+    "cleanup": [],
+    "state_contract": "REQUIRES_FIXTURE_RESET",
+    "request_contract": null,
+    "execution_variants": [],
+    "configuration_applicability": null,
+    "questions": [],
+    "trace": {
+     "requirement_refs": [
+      "REQ-004"
+     ],
+     "source_identifiers": [
+      "BR-02"
+     ],
+     "source_refs": [
+      {
+       "source": "docs/requirements.md",
+       "reference": "BR-02 (line 13)"
+      },
+      {
+       "source": "docs/requirements.md",
+       "reference": "BR-02"
+      }
+     ]
+    },
+    "lineage": {
+     "origin": "CANONICAL",
+     "state": "ACTIVE",
+     "aliases": [],
+     "superseded_by": null,
+     "consolidated_into": null,
+     "declared": {},
+     "maintenance": []
+    }
+   },
+   {
+    "export_key": "canonical:TC-008",
+    "case_id": "TC-008",
+    "definition_digest": "bcb5ef8ef36fff46c0cf98a39a0c149dfacb196b43091533cd74370df4be955b",
+    "title": "New teammate is listed as Member",
+    "objective": "Verify that the onboarded teammate appears in the member list with the Member role.",
+    "priority": "MEDIUM",
+    "test_basis": "ACCEPTANCE",
+    "primary_type": "FUNCTIONAL",
+    "status": "READY",
+    "execution": {
+     "eligibility": "ELIGIBLE",
+     "blocking_questions": [],
+     "readiness": "READY",
+     "readiness_blockers": [],
+     "automation_suitability": "HIGH",
+     "automation_layer": "UI"
+    },
+    "preconditions": [
+     "EMAIL_NEW accepted its invitation to ACCOUNT_A."
+    ],
+    "test_data": [
+     {
+      "name": "USER_OWNER_A",
+      "description": "user with the Owner role in ACCOUNT_A"
+     },
+     {
+      "name": "ACCOUNT_A",
+      "description": "account owned by USER_OWNER_A with free seats below its seat limit"
+     },
+     {
+      "name": "EMAIL_NEW",
+      "description": "an email address not yet invited to ACCOUNT_A"
+     }
+    ],
+    "steps": [
+     {
+      "step": 1,
+      "action": "Open the member list of ACCOUNT_A as USER_OWNER_A.",
+      "expected_result": "The member list is displayed."
+     },
+     {
+      "step": 2,
+      "action": "Locate EMAIL_NEW in the member list.",
+      "expected_result": "The teammate appears in the member list with the Member role."
+     }
+    ],
+    "oracle_steps": [
+     2
+    ],
+    "postconditions": [],
+    "cleanup": [],
+    "state_contract": "REQUIRES_FIXTURE_RESET",
+    "request_contract": null,
+    "execution_variants": [],
+    "configuration_applicability": null,
+    "questions": [],
+    "trace": {
+     "requirement_refs": [
+      "REQ-005"
+     ],
+     "source_identifiers": [
+      "UC-01"
+     ],
+     "source_refs": [
+      {
+       "source": "docs/requirements.md",
+       "reference": "UC-01 (line 16)"
+      },
+      {
+       "source": "docs/requirements.md",
+       "reference": "UC-01"
+      }
+     ]
+    },
+    "lineage": {
+     "origin": "CANONICAL",
+     "state": "ACTIVE",
+     "aliases": [],
+     "superseded_by": null,
+     "consolidated_into": null,
+     "declared": {},
+     "maintenance": []
+    }
+   },
+   {
+    "export_key": "canonical:TC-009",
+    "case_id": "TC-009",
+    "definition_digest": "5823f23b644b5e3aa55f1fbb0394bb25853332222d7dcd637590c8db67736f3d",
+    "title": "Last free seat can still be invited",
+    "objective": "Verify that an invitation that fills exactly the last seat is accepted.",
+    "priority": "HIGH",
+    "test_basis": "DERIVED",
+    "primary_type": "BOUNDARY",
+    "status": "READY",
+    "execution": {
+     "eligibility": "ELIGIBLE",
+     "blocking_questions": [],
+     "readiness": "READY",
+     "readiness_blockers": [],
+     "automation_suitability": "HIGH",
+     "automation_layer": "UI"
+    },
+    "preconditions": [
+     "ACCOUNT_ONE_LEFT has exactly one free seat."
+    ],
+    "test_data": [
+     {
+      "name": "ACCOUNT_ONE_LEFT",
+      "description": "account with active members equal to the seat limit minus one"
+     },
+     {
+      "name": "EMAIL_NEW",
+      "description": "an email address not yet invited to ACCOUNT_A"
+     }
+    ],
+    "steps": [
+     {
+      "step": 1,
+      "action": "Open the member management page of ACCOUNT_ONE_LEFT as its owner.",
+      "expected_result": "The invite form is shown."
+     },
+     {
+      "step": 2,
+      "action": "Submit an invitation for EMAIL_NEW.",
+      "expected_result": "The invitation is created because the seat limit is not exceeded."
+     }
+    ],
+    "oracle_steps": [
+     2
+    ],
+    "postconditions": [],
+    "cleanup": [],
+    "state_contract": "REQUIRES_FIXTURE_RESET",
+    "request_contract": null,
+    "execution_variants": [],
+    "configuration_applicability": null,
+    "questions": [],
+    "trace": {
+     "requirement_refs": [
+      "REQ-003"
+     ],
+     "source_identifiers": [
+      "BR-01"
+     ],
+     "source_refs": [
+      {
+       "source": "docs/requirements.md",
+       "reference": "BR-01 (line 10)"
+      },
+      {
+       "source": "docs/requirements.md",
+       "reference": "BR-01"
+      }
+     ]
+    },
+    "lineage": {
+     "origin": "CANONICAL",
+     "state": "ACTIVE",
+     "aliases": [],
+     "superseded_by": null,
+     "consolidated_into": null,
+     "declared": {},
+     "maintenance": []
+    }
+   },
+   {
+    "export_key": "canonical:TC-010",
+    "case_id": "TC-010",
+    "definition_digest": "220d4b0839bc3b409c844173fb768e5244608b878266f21d4f28742647330668",
+    "title": "Simultaneous acceptance never exceeds the seat limit",
+    "objective": "Verify that concurrent acceptances cannot push active members beyond the seat limit.",
+    "priority": "HIGH",
+    "test_basis": "DERIVED",
+    "primary_type": "CONCURRENCY",
+    "status": "READY",
+    "execution": {
+     "eligibility": "ELIGIBLE",
+     "blocking_questions": [],
+     "readiness": "READY",
+     "readiness_blockers": [],
+     "automation_suitability": "MEDIUM",
+     "automation_layer": "API"
+    },
+    "preconditions": [
+     "ACCOUNT_ONE_LEFT has one free seat and two pending invitations for EMAIL_X and EMAIL_Y."
+    ],
+    "test_data": [
+     {
+      "name": "EMAIL_X",
+      "description": "first pending invitee"
+     },
+     {
+      "name": "EMAIL_Y",
+      "description": "second pending invitee"
+     },
+     {
+      "name": "ACCOUNT_ONE_LEFT",
+      "description": "account with active members equal to the seat limit minus one"
+     }
+    ],
+    "steps": [
+     {
+      "step": 1,
+      "action": "Prepare two sessions, one for EMAIL_X and one for EMAIL_Y, each on its invitation page.",
+      "expected_result": "Both invitation pages offer the accept action."
+     },
+     {
+      "step": 2,
+      "action": "Accept both invitations at the same moment.",
+      "expected_result": "At most one acceptance succeeds."
+     },
+     {
+      "step": 3,
+      "action": "Count the active members of ACCOUNT_ONE_LEFT.",
+      "expected_result": "Active members stay within the seat limit after both acceptances."
+     }
+    ],
+    "oracle_steps": [
+     3
+    ],
+    "postconditions": [],
+    "cleanup": [],
+    "state_contract": "REQUIRES_FIXTURE_RESET",
+    "request_contract": null,
+    "execution_variants": [],
+    "configuration_applicability": null,
+    "questions": [],
+    "trace": {
+     "requirement_refs": [
+      "REQ-003"
+     ],
+     "source_identifiers": [
+      "BR-01"
+     ],
+     "source_refs": [
+      {
+       "source": "docs/requirements.md",
+       "reference": "BR-01 (line 10)"
+      },
+      {
+       "source": "docs/requirements.md",
+       "reference": "BR-01"
+      }
+     ]
+    },
+    "lineage": {
+     "origin": "CANONICAL",
+     "state": "ACTIVE",
+     "aliases": [],
+     "superseded_by": null,
+     "consolidated_into": null,
+     "declared": {},
+     "maintenance": []
+    }
+   },
+   {
+    "export_key": "canonical:TC-011",
+    "case_id": "TC-011",
+    "definition_digest": "8ef41f9dc57ea6d6d497358ed26d74afc3b6f098b2e397a423748d20bf5cca13",
+    "title": "Invitation when email delivery fails",
+    "objective": "Explore what the owner observes when the email provider rejects the invitation email.",
+    "priority": "MEDIUM",
+    "test_basis": "EXPLORATORY",
+    "primary_type": "INTEGRATION",
+    "status": "EXPLORATORY",
+    "execution": {
+     "eligibility": "EXPLORATORY_ONLY",
+     "blocking_questions": [],
+     "readiness": "NEEDS_POLICY",
+     "readiness_blockers": [
+      "AMBIGUOUS_POLICY"
+     ],
+     "automation_suitability": "LOW",
+     "automation_layer": "INTEGRATION"
+    },
+    "preconditions": [
+     "The email provider used by the product is made unavailable in the test environment."
+    ],
+    "test_data": [
+     {
+      "name": "USER_OWNER_A",
+      "description": "user with the Owner role in ACCOUNT_A"
+     },
+     {
+      "name": "EMAIL_NEW",
+      "description": "an email address not yet invited to ACCOUNT_A"
+     }
+    ],
+    "steps": [
+     {
+      "step": 1,
+      "action": "Submit an invitation for EMAIL_NEW as USER_OWNER_A.",
+      "expected_result": "The product responds to the submission."
+     },
+     {
+      "step": 2,
+      "action": "Check the invitation list and any message shown.",
+      "expected_result": "No invitation is reported as delivered while the provider is failing."
+     }
+    ],
+    "oracle_steps": [
+     2
+    ],
+    "postconditions": [],
+    "cleanup": [],
+    "state_contract": "REQUIRES_FIXTURE_RESET",
+    "request_contract": null,
+    "execution_variants": [],
+    "configuration_applicability": null,
+    "questions": [
+     {
+      "id": "Q-002",
+      "question": "What must the owner see when the email provider fails to deliver an invitation?",
+      "blocking": false,
+      "impact": "EXPECTED_RESULT"
+     }
+    ],
+    "trace": {
+     "requirement_refs": [
+      "REQ-001"
+     ],
+     "source_identifiers": [
+      "FR-01"
+     ],
+     "source_refs": [
+      {
+       "source": "docs/requirements.md",
+       "reference": "FR-01 (line 3)"
+      },
+      {
+       "source": "docs/requirements.md",
+       "reference": "FR-01"
+      }
+     ]
+    },
+    "lineage": {
+     "origin": "CANONICAL",
+     "state": "ACTIVE",
+     "aliases": [],
+     "superseded_by": null,
+     "consolidated_into": null,
+     "declared": {},
+     "maintenance": []
+    }
+   },
+   {
+    "export_key": "canonical:TC-012",
+    "case_id": "TC-012",
+    "definition_digest": "54249b827c43509e17035f3a33d6db50ef1a2638ed2c8164b80bb4732d2b4b3d",
+    "title": "Onboard a teammate end to end",
+    "objective": "Verify the complete onboarding journey from invitation to member list.",
+    "priority": "HIGH",
+    "test_basis": "E2E",
+    "primary_type": "E2E",
+    "status": "READY",
+    "execution": {
+     "eligibility": "ELIGIBLE",
+     "blocking_questions": [],
+     "readiness": "READY",
+     "readiness_blockers": [],
+     "automation_suitability": "HIGH",
+     "automation_layer": "UI"
+    },
+    "preconditions": [
+     "ACCOUNT_A has free seats and USER_OWNER_A is signed in."
+    ],
+    "test_data": [
+     {
+      "name": "USER_OWNER_A",
+      "description": "user with the Owner role in ACCOUNT_A"
+     },
+     {
+      "name": "EMAIL_NEW",
+      "description": "address of the teammate"
+     },
+     {
+      "name": "ACCOUNT_A",
+      "description": "account owned by USER_OWNER_A with free seats below its seat limit"
+     }
+    ],
+    "steps": [
+     {
+      "step": 1,
+      "action": "Submit an invitation for EMAIL_NEW as USER_OWNER_A.",
+      "expected_result": "A pending invitation is created."
+     },
+     {
+      "step": 2,
+      "action": "Open the invitation link as EMAIL_NEW and accept it.",
+      "expected_result": "EMAIL_NEW joins with the Member role."
+     },
+     {
+      "step": 3,
+      "action": "Open the member list as USER_OWNER_A.",
+      "expected_result": "The teammate appears in the member list with the Member role."
+     }
+    ],
+    "oracle_steps": [
+     3
+    ],
+    "postconditions": [],
+    "cleanup": [],
+    "state_contract": "REQUIRES_FIXTURE_RESET",
+    "request_contract": null,
+    "execution_variants": [],
+    "configuration_applicability": null,
+    "questions": [],
+    "trace": {
+     "requirement_refs": [
+      "REQ-001",
+      "REQ-002",
+      "REQ-005"
+     ],
+     "source_identifiers": [
+      "FR-01",
+      "FR-02",
+      "UC-01"
+     ],
+     "source_refs": [
+      {
+       "source": "docs/requirements.md",
+       "reference": "FR-01 (line 3)"
+      },
+      {
+       "source": "docs/requirements.md",
+       "reference": "FR-02 (line 6)"
+      },
+      {
+       "source": "docs/requirements.md",
+       "reference": "UC-01 (line 16)"
+      },
+      {
+       "source": "docs/requirements.md",
+       "reference": "FR-01"
+      },
+      {
+       "source": "docs/requirements.md",
+       "reference": "FR-02"
+      },
+      {
+       "source": "docs/requirements.md",
+       "reference": "UC-01"
+      }
+     ]
+    },
+    "lineage": {
+     "origin": "CANONICAL",
+     "state": "ACTIVE",
+     "aliases": [],
+     "superseded_by": null,
+     "consolidated_into": null,
+     "declared": {},
+     "maintenance": []
+    }
+   },
+   {
+    "export_key": "adr:TC-013",
+    "case_id": "TC-013",
+    "definition_digest": "5690b9b426788b1a57978d5d302dfabc3502d83ed741e62dded496acb63efaf8",
+    "title": "Expired invitation is refused at acceptance",
+    "objective": "Verify that accepting an expired invitation is refused.",
+    "priority": "HIGH",
+    "test_basis": "ACCEPTANCE",
+    "primary_type": "NEGATIVE",
+    "status": "READY",
+    "execution": {
+     "eligibility": "BLOCKED",
+     "blocking_questions": [],
+     "readiness": "NEEDS_FIXTURE",
+     "readiness_blockers": [
+      "MISSING_FIXTURE"
+     ],
+     "automation_suitability": "MEDIUM",
+     "automation_layer": "UI",
+     "retired": true
+    },
+    "preconditions": [
+     "The invitation of EMAIL_OLD to ACCOUNT_A has expired."
+    ],
+    "test_data": [
+     {
+      "name": "EMAIL_OLD",
+      "description": "invited address with an expired invitation"
+     },
+     {
+      "name": "ACCOUNT_A",
+      "description": "account with free seats"
+     }
+    ],
+    "steps": [
+     {
+      "step": 1,
+      "action": "Open the invitation link received by EMAIL_OLD.",
+      "expected_result": "The invitation page loads."
+     },
+     {
+      "step": 2,
+      "action": "Accept the invitation.",
+      "expected_result": "The acceptance is refused and the user is not added as a member."
+     }
+    ],
+    "oracle_steps": [
+     2
+    ],
+    "postconditions": [],
+    "cleanup": [],
+    "state_contract": "REQUIRES_FIXTURE_RESET",
+    "request_contract": null,
+    "execution_variants": [],
+    "configuration_applicability": null,
+    "questions": [],
+    "trace": {
+     "requirement_refs": [
+      "REQ-002",
+      "REQ-001"
+     ],
+     "source_identifiers": [
+      "FR-02",
+      "FR-01"
+     ],
+     "source_refs": [
+      {
+       "source": "adr-010-expired-refusal.md",
+       "reference": "body"
+      }
+     ]
+    },
+    "lineage": {
+     "origin": "ADR",
+     "state": "CONSOLIDATED",
+     "aliases": [],
+     "superseded_by": null,
+     "consolidated_into": "TC-004",
+     "declared": {
+      "change_kind": "CONSOLIDATE",
+      "consolidated_into": "canonical:TC-004"
+     },
+     "maintenance": [
+      {
+       "adr_run_id": "adr-001",
+       "action": "CREATE",
+       "intent": null,
+       "previous_definition_digest": null,
+       "effective_definition_digest": "5690b9b426788b1a57978d5d302dfabc3502d83ed741e62dded496acb63efaf8"
+      },
+      {
+       "adr_run_id": "adr-002",
+       "action": "CONSOLIDATE",
+       "intent": null,
+       "previous_definition_digest": "5690b9b426788b1a57978d5d302dfabc3502d83ed741e62dded496acb63efaf8",
+       "effective_definition_digest": "5690b9b426788b1a57978d5d302dfabc3502d83ed741e62dded496acb63efaf8"
+      }
+     ]
+    }
+   }
+  ],
+  "package_digest": "799364224cb6db3e56913b18ef1deda174e3616d119b17ea056aa0f80defd91e"
+ },
+ "wire": {
+  "question_plain": {
+   "System.Title": "TC-001 — Lend a copy",
+   "Microsoft.VSTS.Common.Priority": 2,
+   "Microsoft.VSTS.TCM.Steps": "<steps id=\"0\" last=\"2\"><step id=\"2\" type=\"ValidateStep\"><parameterizedString isformatted=\"true\">Lend.</parameterizedString><parameterizedString isformatted=\"true\">Lent.</parameterizedString><description/></step></steps>",
+   "System.Description": "<h3>FTD execution status</h3><ul><li>Status: READY</li><li>Source: CANONICAL</li><li>Questions: Q-001, Q-002</li></ul><h3>State contract</h3><ul><li>REQUIRES_FIXTURE_RESET</li></ul><h3>FTD metadata</h3><pre>FTD_METADATA_V1 {&quot;automation&quot;:{&quot;layer&quot;:null,&quot;readiness&quot;:null,&quot;readiness_blockers&quot;:[],&quot;suitability&quot;:null,&quot;tool_hint&quot;:null},&quot;export_key&quot;:&quot;canonical:TC-001&quot;,&quot;question_refs&quot;:[&quot;Q-001&quot;,&quot;Q-002&quot;],&quot;related_test_cases&quot;:[],&quot;request_contract&quot;:null,&quot;requirement_refs&quot;:[],&quot;schema&quot;:&quot;FTD_METADATA_V1&quot;,&quot;source_kind&quot;:&quot;CANONICAL&quot;,&quot;status&quot;:&quot;READY&quot;}</pre>",
+   "System.Tags": "ftd-managed; ftd-key:canonical:TC-001; FTD_STATUS:READY"
+  },
+  "question_blocking": {
+   "System.Title": "TC-001 — Lend a copy",
+   "Microsoft.VSTS.Common.Priority": 2,
+   "Microsoft.VSTS.TCM.Steps": "<steps id=\"0\" last=\"2\"><step id=\"2\" type=\"ValidateStep\"><parameterizedString isformatted=\"true\">Lend.</parameterizedString><parameterizedString isformatted=\"true\">Lent.</parameterizedString><description/></step></steps>",
+   "System.Description": "<h3>FTD execution status</h3><ul><li>Status: READY</li><li>Source: CANONICAL</li><li>Questions: Q-001, Q-002</li></ul><h3>Open questions</h3><ul><li>Q-001 (blocking): How long is a hold?</li><li>Q-002: Exact message?</li></ul><h3>State contract</h3><ul><li>REQUIRES_FIXTURE_RESET</li></ul><h3>FTD metadata</h3><pre>FTD_METADATA_V1 {&quot;automation&quot;:{&quot;layer&quot;:null,&quot;readiness&quot;:null,&quot;readiness_blockers&quot;:[],&quot;suitability&quot;:null,&quot;tool_hint&quot;:null},&quot;blocking_question_refs&quot;:[&quot;Q-001&quot;],&quot;export_key&quot;:&quot;canonical:TC-001&quot;,&quot;question_refs&quot;:[&quot;Q-001&quot;,&quot;Q-002&quot;],&quot;related_test_cases&quot;:[],&quot;request_contract&quot;:null,&quot;requirement_refs&quot;:[],&quot;schema&quot;:&quot;FTD_METADATA_V1&quot;,&quot;source_kind&quot;:&quot;CANONICAL&quot;,&quot;status&quot;:&quot;READY&quot;}</pre>",
+   "System.Tags": "ftd-managed; ftd-key:canonical:TC-001; FTD_STATUS:READY"
+  },
+  "before_adr_round": {
+   "canonical:TC-002": {
+    "System.Title": "TC-002 — Invitation expires after seven days",
+    "Microsoft.VSTS.Common.Priority": 3,
+    "Microsoft.VSTS.TCM.Steps": "<steps id=\"0\" last=\"3\"><step id=\"2\" type=\"ValidateStep\"><parameterizedString isformatted=\"true\">Open the invitation link received by EMAIL_OLD.</parameterizedString><parameterizedString isformatted=\"true\">The invitation page loads.</parameterizedString><description/></step><step id=\"3\" type=\"ValidateStep\"><parameterizedString isformatted=\"true\">Check the invitation status shown.</parameterizedString><parameterizedString isformatted=\"true\">The invitation status is expired because more than 7 days passed.</parameterizedString><description/></step></steps>",
+    "System.Description": "<h3>FTD execution status</h3><ul><li>Status: READY</li><li>Source: CANONICAL</li><li>Automation suitability: MEDIUM</li><li>Automation readiness: NEEDS_FIXTURE</li><li>Automation layer: UI</li><li>Tool hint: NONE</li><li>Readiness blockers: MISSING_FIXTURE</li></ul><h3>Preconditions</h3><ul><li>An invitation for EMAIL_OLD was sent to ACCOUNT_A eight days ago.</li></ul><h3>Test data</h3><ul><li>EMAIL_OLD: invited address whose invitation is older than seven days</li><li>ACCOUNT_A: account owned by USER_OWNER_A with free seats below its seat limit</li></ul><h3>State contract</h3><ul><li>REQUIRES_FIXTURE_RESET</li></ul><h3>FTD metadata</h3><pre>FTD_METADATA_V1 {&quot;automation&quot;:{&quot;layer&quot;:&quot;UI&quot;,&quot;readiness&quot;:&quot;NEEDS_FIXTURE&quot;,&quot;readiness_blockers&quot;:[&quot;MISSING_FIXTURE&quot;],&quot;suitability&quot;:&quot;MEDIUM&quot;,&quot;tool_hint&quot;:&quot;NONE&quot;},&quot;export_key&quot;:&quot;canonical:TC-002&quot;,&quot;question_refs&quot;:[],&quot;related_test_cases&quot;:[],&quot;request_contract&quot;:null,&quot;requirement_refs&quot;:[&quot;FR-01&quot;],&quot;schema&quot;:&quot;FTD_METADATA_V1&quot;,&quot;source_kind&quot;:&quot;CANONICAL&quot;,&quot;status&quot;:&quot;READY&quot;}</pre>",
+    "System.Tags": "ftd-managed; ftd-key:canonical:TC-002; FTD_STATUS:READY; FTD_READINESS:NEEDS_FIXTURE; FTD_SUITABILITY:MEDIUM; FTD_LAYER:UI; FTD_TOOL:NONE; FR-01"
+   }
+  },
+  "adr_round": {
+   "canonical:TC-002": {
+    "System.Title": "TC-002 — Invitation expires after three days",
+    "Microsoft.VSTS.Common.Priority": 3,
+    "Microsoft.VSTS.TCM.Steps": "<steps id=\"0\" last=\"3\"><step id=\"2\" type=\"ValidateStep\"><parameterizedString isformatted=\"true\">Open the invitation link received by EMAIL_RECENT.</parameterizedString><parameterizedString isformatted=\"true\">The invitation page loads.</parameterizedString><description/></step><step id=\"3\" type=\"ValidateStep\"><parameterizedString isformatted=\"true\">Check the invitation status shown.</parameterizedString><parameterizedString isformatted=\"true\">The invitation status is expired because more than 3 days passed.</parameterizedString><description/></step></steps>",
+    "System.Description": "<h3>FTD execution status</h3><ul><li>Status: READY</li><li>Source: CANONICAL</li><li>Automation suitability: MEDIUM</li><li>Automation readiness: NEEDS_FIXTURE</li><li>Automation layer: UI</li><li>Tool hint: NONE</li><li>Readiness blockers: MISSING_FIXTURE</li></ul><h3>Preconditions</h3><ul><li>An invitation for EMAIL_RECENT was sent to ACCOUNT_A four days ago, after the decision.</li></ul><h3>Test data</h3><ul><li>EMAIL_RECENT: invited address whose invitation is four days old</li><li>ACCOUNT_A: account with free seats below its seat limit</li></ul><h3>State contract</h3><ul><li>REQUIRES_FIXTURE_RESET</li></ul><h3>FTD metadata</h3><pre>FTD_METADATA_V1 {&quot;automation&quot;:{&quot;layer&quot;:&quot;UI&quot;,&quot;readiness&quot;:&quot;NEEDS_FIXTURE&quot;,&quot;readiness_blockers&quot;:[&quot;MISSING_FIXTURE&quot;],&quot;suitability&quot;:&quot;MEDIUM&quot;,&quot;tool_hint&quot;:&quot;NONE&quot;},&quot;export_key&quot;:&quot;canonical:TC-002&quot;,&quot;maintenance&quot;:{&quot;change_kind&quot;:&quot;UPDATE&quot;},&quot;question_refs&quot;:[],&quot;related_test_cases&quot;:[],&quot;request_contract&quot;:null,&quot;requirement_refs&quot;:[&quot;FR-01&quot;],&quot;schema&quot;:&quot;FTD_METADATA_V1&quot;,&quot;source_kind&quot;:&quot;CANONICAL&quot;,&quot;status&quot;:&quot;READY&quot;}</pre><h3>FTD ADR metadata</h3><pre>FTD_ADR_METADATA_V1 {&quot;action&quot;:&quot;UPDATE&quot;,&quot;adr_run_id&quot;:&quot;adr-001&quot;,&quot;decision_refs&quot;:[&quot;ADR-007&quot;],&quot;effective_definition_digest&quot;:&quot;770630c8c88ae966a60ed424b2ed1e4fb6a7236f441cb35432dd303f9cb8646e&quot;,&quot;export_key&quot;:&quot;canonical:TC-002&quot;,&quot;previous_definition_digest&quot;:&quot;a0fad6a9f83265d777b665a417b24a53b61869e1e6e365bc9b917e62929df576&quot;,&quot;schema&quot;:&quot;FTD_ADR_METADATA_V1&quot;,&quot;source_refs&quot;:[{&quot;reference&quot;:&quot;Decision paragraph&quot;,&quot;source&quot;:&quot;adr-007-invitation-window.md&quot;},{&quot;reference&quot;:&quot;Last paragraph&quot;,&quot;source&quot;:&quot;adr-007-invitation-window.md&quot;}],&quot;supersedes&quot;:null}</pre>",
+    "System.Tags": "ftd-managed; ftd-key:canonical:TC-002; FTD_STATUS:READY; FTD_READINESS:NEEDS_FIXTURE; FTD_SUITABILITY:MEDIUM; FTD_LAYER:UI; FTD_TOOL:NONE; FR-01"
+   },
+   "adr:TC-013": {
+    "System.Title": "TC-013 — Earlier invitation keeps the seven-day window",
+    "Microsoft.VSTS.Common.Priority": 3,
+    "Microsoft.VSTS.TCM.Steps": "<steps id=\"0\" last=\"3\"><step id=\"2\" type=\"ValidateStep\"><parameterizedString isformatted=\"true\">Open the invitation link received by EMAIL_LEGACY.</parameterizedString><parameterizedString isformatted=\"true\">The invitation page loads.</parameterizedString><description/></step><step id=\"3\" type=\"ValidateStep\"><parameterizedString isformatted=\"true\">Check the invitation status shown.</parameterizedString><parameterizedString isformatted=\"true\">The invitation status is valid because the 7-day window still applies.</parameterizedString><description/></step></steps>",
+    "System.Description": "<h3>FTD execution status</h3><ul><li>Status: READY</li><li>Source: CANONICAL</li><li>Automation suitability: MEDIUM</li><li>Automation readiness: NEEDS_FIXTURE</li><li>Automation layer: UI</li><li>Tool hint: NONE</li><li>Readiness blockers: MISSING_FIXTURE</li></ul><h3>Preconditions</h3><ul><li>An invitation for EMAIL_LEGACY was sent to ACCOUNT_A four days ago, before the decision.</li></ul><h3>Test data</h3><ul><li>EMAIL_LEGACY: invited address whose invitation predates the decision</li><li>ACCOUNT_A: account with free seats below its seat limit</li></ul><h3>State contract</h3><ul><li>REQUIRES_FIXTURE_RESET</li></ul><h3>FTD metadata</h3><pre>FTD_METADATA_V1 {&quot;automation&quot;:{&quot;layer&quot;:&quot;UI&quot;,&quot;readiness&quot;:&quot;NEEDS_FIXTURE&quot;,&quot;readiness_blockers&quot;:[&quot;MISSING_FIXTURE&quot;],&quot;suitability&quot;:&quot;MEDIUM&quot;,&quot;tool_hint&quot;:&quot;NONE&quot;},&quot;export_key&quot;:&quot;adr:TC-013&quot;,&quot;maintenance&quot;:{&quot;change_kind&quot;:&quot;CREATE&quot;},&quot;question_refs&quot;:[],&quot;related_test_cases&quot;:[],&quot;request_contract&quot;:null,&quot;requirement_refs&quot;:[&quot;FR-01&quot;],&quot;schema&quot;:&quot;FTD_METADATA_V1&quot;,&quot;source_kind&quot;:&quot;CANONICAL&quot;,&quot;status&quot;:&quot;READY&quot;}</pre><h3>FTD ADR metadata</h3><pre>FTD_ADR_METADATA_V1 {&quot;action&quot;:&quot;CREATE&quot;,&quot;adr_run_id&quot;:&quot;adr-001&quot;,&quot;decision_refs&quot;:[&quot;ADR-007&quot;],&quot;effective_definition_digest&quot;:&quot;e57dbf73dc7310aec2e821038a213e0ff5128b184d379ad07754d07faaac937f&quot;,&quot;export_key&quot;:&quot;adr:TC-013&quot;,&quot;previous_definition_digest&quot;:null,&quot;schema&quot;:&quot;FTD_ADR_METADATA_V1&quot;,&quot;source_refs&quot;:[{&quot;reference&quot;:&quot;Decision paragraph&quot;,&quot;source&quot;:&quot;adr-007-invitation-window.md&quot;},{&quot;reference&quot;:&quot;Last paragraph&quot;,&quot;source&quot;:&quot;adr-007-invitation-window.md&quot;}],&quot;supersedes&quot;:null}</pre>",
+    "System.Tags": "ftd-managed; ftd-key:adr:TC-013; FTD_STATUS:READY; FTD_READINESS:NEEDS_FIXTURE; FTD_SUITABILITY:MEDIUM; FTD_LAYER:UI; FTD_TOOL:NONE; FR-01"
+   }
+  },
+  "consolidation_rounds": {
+   "adr-001": {
+    "adr:TC-013": {
+     "System.Title": "TC-013 — Expired invitation is refused at acceptance",
+     "Microsoft.VSTS.Common.Priority": 2,
+     "Microsoft.VSTS.TCM.Steps": "<steps id=\"0\" last=\"3\"><step id=\"2\" type=\"ValidateStep\"><parameterizedString isformatted=\"true\">Open the invitation link received by EMAIL_OLD.</parameterizedString><parameterizedString isformatted=\"true\">The invitation page loads.</parameterizedString><description/></step><step id=\"3\" type=\"ValidateStep\"><parameterizedString isformatted=\"true\">Accept the invitation.</parameterizedString><parameterizedString isformatted=\"true\">The acceptance is refused and the user is not added as a member.</parameterizedString><description/></step></steps>",
+     "System.Description": "<h3>FTD execution status</h3><ul><li>Status: READY</li><li>Source: CANONICAL</li><li>Automation suitability: MEDIUM</li><li>Automation readiness: NEEDS_FIXTURE</li><li>Automation layer: UI</li><li>Tool hint: NONE</li><li>Readiness blockers: MISSING_FIXTURE</li></ul><h3>Preconditions</h3><ul><li>The invitation of EMAIL_OLD to ACCOUNT_A has expired.</li></ul><h3>Test data</h3><ul><li>EMAIL_OLD: invited address with an expired invitation</li><li>ACCOUNT_A: account with free seats</li></ul><h3>State contract</h3><ul><li>REQUIRES_FIXTURE_RESET</li></ul><h3>FTD metadata</h3><pre>FTD_METADATA_V1 {&quot;automation&quot;:{&quot;layer&quot;:&quot;UI&quot;,&quot;readiness&quot;:&quot;NEEDS_FIXTURE&quot;,&quot;readiness_blockers&quot;:[&quot;MISSING_FIXTURE&quot;],&quot;suitability&quot;:&quot;MEDIUM&quot;,&quot;tool_hint&quot;:&quot;NONE&quot;},&quot;export_key&quot;:&quot;adr:TC-013&quot;,&quot;maintenance&quot;:{&quot;change_kind&quot;:&quot;CREATE&quot;},&quot;question_refs&quot;:[],&quot;related_test_cases&quot;:[],&quot;request_contract&quot;:null,&quot;requirement_refs&quot;:[&quot;FR-02&quot;,&quot;FR-01&quot;],&quot;schema&quot;:&quot;FTD_METADATA_V1&quot;,&quot;source_kind&quot;:&quot;CANONICAL&quot;,&quot;status&quot;:&quot;READY&quot;}</pre><h3>FTD ADR metadata</h3><pre>FTD_ADR_METADATA_V1 {&quot;action&quot;:&quot;CREATE&quot;,&quot;adr_run_id&quot;:&quot;adr-001&quot;,&quot;decision_refs&quot;:[&quot;ADR-010&quot;],&quot;effective_definition_digest&quot;:&quot;5690b9b426788b1a57978d5d302dfabc3502d83ed741e62dded496acb63efaf8&quot;,&quot;export_key&quot;:&quot;adr:TC-013&quot;,&quot;previous_definition_digest&quot;:null,&quot;schema&quot;:&quot;FTD_ADR_METADATA_V1&quot;,&quot;source_refs&quot;:[{&quot;reference&quot;:&quot;body&quot;,&quot;source&quot;:&quot;adr-010-expired-refusal.md&quot;}],&quot;supersedes&quot;:null}</pre>",
+     "System.Tags": "ftd-managed; ftd-key:adr:TC-013; FTD_STATUS:READY; FTD_READINESS:NEEDS_FIXTURE; FTD_SUITABILITY:MEDIUM; FTD_LAYER:UI; FTD_TOOL:NONE; FR-02; FR-01"
+    }
+   },
+   "adr-002": {
+    "canonical:TC-004": {
+     "System.Title": "TC-004 — Expired invitation cannot be accepted",
+     "Microsoft.VSTS.Common.Priority": 2,
+     "Microsoft.VSTS.TCM.Steps": "<steps id=\"0\" last=\"3\"><step id=\"2\" type=\"ValidateStep\"><parameterizedString isformatted=\"true\">Open the invitation link as EMAIL_OLD.</parameterizedString><parameterizedString isformatted=\"true\">The invitation page loads.</parameterizedString><description/></step><step id=\"3\" type=\"ValidateStep\"><parameterizedString isformatted=\"true\">Accept the invitation.</parameterizedString><parameterizedString isformatted=\"true\">The page shows &quot;Invitation expired&quot; and no membership is created for EMAIL_OLD.</parameterizedString><description/></step></steps>",
+     "System.Description": "<h3>FTD execution status</h3><ul><li>Status: READY</li><li>Source: CANONICAL</li><li>Automation suitability: HIGH</li><li>Automation readiness: READY</li><li>Automation layer: UI</li><li>Tool hint: NONE</li></ul><h3>Preconditions</h3><ul><li>An expired invitation exists for EMAIL_OLD in ACCOUNT_A.</li></ul><h3>Test data</h3><ul><li>EMAIL_OLD: invited address whose invitation expired</li><li>ACCOUNT_A: account owned by USER_OWNER_A with free seats below its seat limit</li></ul><h3>State contract</h3><ul><li>REQUIRES_FIXTURE_RESET</li></ul><h3>FTD metadata</h3><pre>FTD_METADATA_V1 {&quot;automation&quot;:{&quot;layer&quot;:&quot;UI&quot;,&quot;readiness&quot;:&quot;READY&quot;,&quot;readiness_blockers&quot;:[],&quot;suitability&quot;:&quot;HIGH&quot;,&quot;tool_hint&quot;:&quot;NONE&quot;},&quot;export_key&quot;:&quot;canonical:TC-004&quot;,&quot;maintenance&quot;:{&quot;change_kind&quot;:&quot;ABSORB&quot;,&quot;retired_aliases&quot;:[&quot;adr:TC-013&quot;]},&quot;question_refs&quot;:[],&quot;related_test_cases&quot;:[],&quot;request_contract&quot;:null,&quot;requirement_refs&quot;:[&quot;FR-02&quot;,&quot;FR-01&quot;],&quot;schema&quot;:&quot;FTD_METADATA_V1&quot;,&quot;source_kind&quot;:&quot;CANONICAL&quot;,&quot;status&quot;:&quot;READY&quot;}</pre><h3>FTD ADR metadata</h3><pre>FTD_ADR_METADATA_V1 {&quot;action&quot;:&quot;ABSORB&quot;,&quot;adr_run_id&quot;:&quot;adr-002&quot;,&quot;decision_refs&quot;:[&quot;ADR-DEC-001&quot;],&quot;effective_definition_digest&quot;:&quot;4f1be38979879ec1d1968d2fb8bdbc6c2a66afd8703e06d3b7a7707213062514&quot;,&quot;export_key&quot;:&quot;canonical:TC-004&quot;,&quot;previous_definition_digest&quot;:&quot;66ba63da2603294a8de7ea0c292dbb4f66275ca9caf4ae0cd18b99d1c79580ed&quot;,&quot;schema&quot;:&quot;FTD_ADR_METADATA_V1&quot;,&quot;source_refs&quot;:[{&quot;reference&quot;:&quot;body&quot;,&quot;source&quot;:&quot;qa-review-duplicates.md&quot;}],&quot;supersedes&quot;:null}</pre>",
+     "System.Tags": "ftd-managed; ftd-key:canonical:TC-004; FTD_STATUS:READY; FTD_READINESS:READY; FTD_SUITABILITY:HIGH; FTD_LAYER:UI; FTD_TOOL:NONE; FR-02; FR-01"
+    }
+   }
+  },
+  "before_consolidation": {
+   "canonical:TC-004": {
+    "System.Title": "TC-004 — Expired invitation cannot be accepted",
+    "Microsoft.VSTS.Common.Priority": 2,
+    "Microsoft.VSTS.TCM.Steps": "<steps id=\"0\" last=\"3\"><step id=\"2\" type=\"ValidateStep\"><parameterizedString isformatted=\"true\">Open the invitation link as EMAIL_OLD.</parameterizedString><parameterizedString isformatted=\"true\">The invitation page loads.</parameterizedString><description/></step><step id=\"3\" type=\"ValidateStep\"><parameterizedString isformatted=\"true\">Accept the invitation.</parameterizedString><parameterizedString isformatted=\"true\">The page shows &quot;Invitation expired&quot; and no membership is created for EMAIL_OLD.</parameterizedString><description/></step></steps>",
+    "System.Description": "<h3>FTD execution status</h3><ul><li>Status: READY</li><li>Source: CANONICAL</li><li>Automation suitability: HIGH</li><li>Automation readiness: READY</li><li>Automation layer: UI</li><li>Tool hint: NONE</li></ul><h3>Preconditions</h3><ul><li>An expired invitation exists for EMAIL_OLD in ACCOUNT_A.</li></ul><h3>Test data</h3><ul><li>EMAIL_OLD: invited address whose invitation expired</li><li>ACCOUNT_A: account owned by USER_OWNER_A with free seats below its seat limit</li></ul><h3>State contract</h3><ul><li>REQUIRES_FIXTURE_RESET</li></ul><h3>FTD metadata</h3><pre>FTD_METADATA_V1 {&quot;automation&quot;:{&quot;layer&quot;:&quot;UI&quot;,&quot;readiness&quot;:&quot;READY&quot;,&quot;readiness_blockers&quot;:[],&quot;suitability&quot;:&quot;HIGH&quot;,&quot;tool_hint&quot;:&quot;NONE&quot;},&quot;export_key&quot;:&quot;canonical:TC-004&quot;,&quot;question_refs&quot;:[],&quot;related_test_cases&quot;:[],&quot;request_contract&quot;:null,&quot;requirement_refs&quot;:[&quot;FR-02&quot;],&quot;schema&quot;:&quot;FTD_METADATA_V1&quot;,&quot;source_kind&quot;:&quot;CANONICAL&quot;,&quot;status&quot;:&quot;READY&quot;}</pre>",
+    "System.Tags": "ftd-managed; ftd-key:canonical:TC-004; FTD_STATUS:READY; FTD_READINESS:READY; FTD_SUITABILITY:HIGH; FTD_LAYER:UI; FTD_TOOL:NONE; FR-02"
+   }
+  }
+ }
+}

@@ -1,0 +1,61 @@
+{
+ "schema": "fte.qualification-record.v1",
+ "date": "2026-12-07",
+ "kind": "release candidate checks",
+ "tested_commit": "abf6d73",
+ "source": "git archive of the tested commit (no working-tree files)",
+ "suite": [
+  {
+   "os": "Windows 10 (10.0.19045)",
+   "python": "3.12.6",
+   "tests": 210,
+   "result": "OK",
+   "skipped": 1,
+   "skip": "test_traversal_and_symlink_escape_rejected: symlink half needs link privilege"
+  },
+  {
+   "os": "Linux container python:3.11-slim",
+   "python": "3.11.17",
+   "tests": 210,
+   "result": "OK",
+   "skipped": 0,
+   "isolation": "--network none, read-only mount"
+  },
+  {
+   "os": "Linux container python:3.12-slim",
+   "python": "3.12.15",
+   "tests": 210,
+   "result": "OK",
+   "skipped": 0,
+   "isolation": "--network none, read-only mount"
+  }
+ ],
+ "installed_skill": {
+  "layout": "archive copy placed as skills/functional-test-executor",
+  "version": "fte 0.2.0 (python -I scripts/fte.py --version)",
+  "frontmatter": {
+   "name": "functional-test-executor",
+   "name_valid": true,
+   "description_chars": 402,
+   "metadata_version": "0.2.0"
+  },
+  "subcommands": {
+   "count": 11,
+   "help_failures": 0,
+   "mode": "python -I"
+  },
+  "offline_handoff": "fte.py handoff on the consolidated FTD v2.7.0 release fixture: rc 0, 11 NEEDS_AGENT_REVIEW, 1 NOT_RUNNABLE_PER_METADATA, 1 RETIRED_DO_NOT_EXECUTE",
+  "links": "no broken relative links in SKILL, READMEs, docs and references"
+ },
+ "privacy_scan": "added lines of origin/main..abf6d73 searched for personal names, emails, user paths, cloud keys, PEM blocks, tokens, passwords and non-synthetic Azure organizations: none found; Azure URLs are synthetic. Every linked GitHub repository is public (a link to a private repository was removed in abf6d73). No co-author trailers in commits.",
+ "compatibility": "FTD v2.6.0 tag fixture (tests/test_ftd_compat.py) and FTD v2.7.0 tag fixture (tests/test_ftd_handoff.py) pass in every run above; plain manual cases without FTD metadata pass",
+ "note": "This record is committed after the tested commit; the following commit adds only this file.",
+ "publication": "NORMATIVE_PUBLICATION_ENABLED = False (scripts/native_evidence.py)",
+ "earlier_runs": [
+  {
+   "tested_commit": "c4593aa",
+   "tests": 198,
+   "result": "OK on Windows and Linux"
+  }
+ ]
+}

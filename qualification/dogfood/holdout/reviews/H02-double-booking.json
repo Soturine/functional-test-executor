@@ -1,0 +1,24 @@
+{"schema":"fte.review.v1",
+ "reviewer":{"kind":"agent","identity":"independent-reviewer-subagent","independent_of_author":true,
+             "limitations":"Same model family as the automation author; reviewed static source and recorded native evidence only; no live re-execution."},
+ "items":[
+  {"test_case_id":3002,"test_point_id":7002,"iteration":null,
+   "case_digest":"461176fd85ee7ee11b60b8095e4cf1b2176c2d86fe42c9f9079233f49851eb90",
+   "automation_sha256":"019c9b764d3e19d54de130e8528d839c9373e14113d5ac15af4701178e5cfb49",
+   "evidence_sha256":"e276a9a5280dd81157d1d979442d128e007c04a0d4341bb1b0d421faea167636",
+   "verdict":"FAIL",
+   "steps":{
+    "1":{"verdict":"FAITHFUL","rationale":"signIn(page,'PAT_ELI') fills PAT_ELI credentials (pat.eli) in the real sign-in form and submits."},
+    "2":{"verdict":"FAITHFUL","rationale":"Clicks the 'Book 11:00' button in the UI as Eli."},
+    "3":{"verdict":"FAITHFUL","rationale":"Creates a separate API request context, signs in with PAT_FAY credentials via POST /signin, then POSTs {time:'11:00'} to /book, i.e. requests the 11:00 slot through the booking endpoint as Fay. Minor caveat: the sign-in response is not checked, but the actor and data are the written ones."}},
+   "assertions":{
+    "A1.1":{"verdict":"FAITHFUL","rationale":"Asserts the exact identity label 'Eli (patient)' is visible after sign-in."},
+    "A2.1":{"verdict":"FAITHFUL","rationale":"Asserts the status region has exactly 'Booked 11:00.'."},
+    "A3.1":{"verdict":"FAITHFUL","rationale":"Asserts the real HTTP status of Fay's booking request equals 409, matching the written rejection."},
+    "A3.2":{"verdict":"FAITHFUL","rationale":"Asserts the response's error message equals 'This slot is no longer available.' Correct target; not executed in this run because A3.1 failed first."}},
+   "interception":"NONE",
+   "diagnosis":{"classification":"PRODUCT_DEFECT","failed_step":3,
+    "expected":"The request is rejected with HTTP 409 and 'This slot is no longer available.'",
+    "actual":"After Eli's booking of 11:00 was confirmed ('Booked 11:00.' passed), the second POST /book for 11:00 from the PAT_FAY context returned HTTP 201 instead of 409; the message assertion was not reached.",
+    "rationale":"Faithful assertion A3.1 observed the application accepting (201) a booking of an already-booked slot. Whether Fay's session was authenticated was not verified, but an acceptance of the duplicate booking contradicts the expected rejection either way. No interception or environment errors."}}
+ ]}
