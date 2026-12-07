@@ -175,6 +175,12 @@ class MetadataV1AdditiveKeyTests(unittest.TestCase):
             self.assertIn(f"FTD_METADATA_INVALID_FIELD:{key}", case["ftd_metadata_issues"], key)
             self.assertNotEqual("NEEDS_AGENT_REVIEW", fte.diagnose_readiness(case)["classification"], key)
 
+    def test_adr_created_case_has_a_valid_identity_on_the_wire(self):
+        case, item = self.readiness(FIXTURE["wire"]["adr_round"]["adr:TC-013"])
+        self.assertEqual({"ftd_key": "adr:TC-013", "ftd_id": "TC-013", "source_kind": "CANONICAL", "diagnostics": []},
+                         {k: case["ftd"][k] for k in ("ftd_key", "ftd_id", "source_kind", "diagnostics")})
+        self.assertEqual(([], "NEEDS_AGENT_REVIEW"), (case["ftd_metadata_issues"], item["classification"]))
+
     def test_reexecution_after_a_real_adr_update_round(self):
         before = azure(FIXTURE["wire"]["before_adr_round"]["canonical:TC-002"])
         after = azure(FIXTURE["wire"]["adr_round"]["canonical:TC-002"], FIXTURE["wire"]["adr_round"]["adr:TC-013"], rev=2)

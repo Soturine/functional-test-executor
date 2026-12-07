@@ -879,8 +879,10 @@ def _single(items: list[str] | None) -> str | None:
     return "\n".join(items)
 
 
+# canonical:TC-NNN, adr:TC-NNN (a case created by an FTD ADR round; a canonical-suite case whose key never
+# embeds the round) and chaos:<run>:CH-NNN.
 _FTD_KEY = re.compile(
-    r"^(?:(?P<canonical>canonical):(?P<tc>[A-Za-z]+-\d+)"
+    r"^(?:(?P<canonical>canonical|adr):(?P<tc>[A-Za-z]+-\d+)"
     r"|(?P<chaos>chaos):(?P<run>[^:\s]+):(?P<ch>[A-Za-z]+-\d+))$"
 )
 

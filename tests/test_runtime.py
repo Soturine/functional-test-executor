@@ -361,6 +361,14 @@ class FtdIdentityTests(unittest.TestCase):
         self.assertEqual(("CH-003", "CHAOS", "chaos-001"),
                          (identity["ftd_id"], identity["source_kind"], identity["chaos_run_id"]))
 
+    def test_adr_key_of_a_case_created_by_an_adr_round(self) -> None:
+        # FTD (since v2.5.0) publishes ADR-created cases with `ftd-key:adr:TC-NNN`; they are canonical-suite cases.
+        identity = ado.parse_ftd_identity(["ftd-managed", "ftd-key:adr:TC-013"])
+        self.assertEqual(("adr:TC-013", "TC-013", "CANONICAL", []),
+                         (identity["ftd_key"], identity["ftd_id"], identity["source_kind"], identity["diagnostics"]))
+        for key in ("adr:TC 13", "adr:adr-001:TC-013", "adr:", "adr:TC-013:x", "ADR-TC-013"):
+            self.assertEqual(["FTD_KEY_MALFORMED"], ado.parse_ftd_identity([f"ftd-key:{key}"])["diagnostics"], key)
+
     def test_missing_malformed_and_ambiguous_keys_are_diagnostics(self) -> None:
         self.assertEqual(["FTD_KEY_MISSING"], ado.parse_ftd_identity(["smoke"])["diagnostics"])
         malformed = ado.parse_ftd_identity(["ftd-key:TC 42"])
