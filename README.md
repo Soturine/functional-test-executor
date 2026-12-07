@@ -1,66 +1,168 @@
 # Functional Test Executor (FTE)
 
-Agent-led, native-first, tool-native, adaptive and evidence-grounded functional test execution.
+**Run functional test cases with AI agents. Trust the evidence, not just the green checkmark.**
 
-**Version 0.2.0 — qualified for local execution.** Normative PASS/FAIL publication to Azure stays blocked until a live, authorized qualification; see [release readiness](docs/release-readiness.md). FTE reads approved Test Cases, helps the host agent execute them with native tools, generate reusable automation when useful, and verifies execution evidence for publication. No custom browser or semantic keyword engine; no mandatory LLM SDK or cloud service.
+[![Release v0.2.0](https://img.shields.io/badge/release-v0.2.0-blue)](https://github.com/Soturine/functional-test-executor/releases/tag/v0.2.0)
+[![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue)](LICENSE)
+![Python 3.11+](https://img.shields.io/badge/Python-3.11%2B-3776AB)
+![Playwright](https://img.shields.io/badge/Playwright-local%20execution-2EAD33)
+
+[Português (Brasil)](README.pt-BR.md) · [Getting started](#getting-started) · [Roadmap](docs/roadmap.md) · [Documentation](docs/README.md) · [Release notes](docs/release-notes-0.2.0.md)
+
+## What is FTE?
+
+Functional Test Executor is an **AI agent skill for functional QA, test automation and regression testing**. Give your coding agent approved test cases, and it helps turn them into real actions, meaningful assertions and evidence-backed test reports.
+
+FTE works with local test cases, [Functional Test Designer (FTD)](https://github.com/Soturine/functional-test-designer) handoffs and Azure DevOps Test Plans. It uses existing tools such as Playwright instead of reinventing a browser or an AI engine.
+
+Built for QA engineers, SDETs, software developers and teams that want AI-assisted testing without blindly trusting an AI-generated result.
+
+> **Current release:** v0.2.0 is qualified for local execution on synthetic web applications. Live Azure DevOps fetching and publication are not qualified; functional PASS/FAIL publication is deliberately disabled. Mobile, IoT and other engines are future work.
+
+## Why FTE?
+
+Imagine a test case that says a saved record must remain visible after reloading the page. An automation that only checks whether the Save button was clicked may pass in Playwright — even if the record was never saved.
+
+FTE requires the expected observation to be linked to an executed assertion, checks the evidence and uses a separate semantic review. A green native runner is not automatically a functional PASS.
+
+| Without an execution contract | With FTE |
+| --- | --- |
+| A passing script may miss the real requirement | Written expected results are mapped to executed assertions |
+| A missing feature can look like a successful negative test | Missing evidence, setup or capabilities are surfaced instead of guessed |
+| Results can be confused across configurations | Exact case revisions, iterations and Test Points are tracked |
+| Retries can obscure earlier failures | Attempts and historical results remain visible |
+| A runner error can look like a product defect | Diagnosis separates product failure, harness error and blockers |
+
+## How it works
+
+```mermaid
+flowchart TD
+    A["Approved local Test Cases"] --> C["FTE: interpret and assess readiness"]
+    B["Azure DevOps Test Plans"] --> C
+    F["FTD execution handoff"] --> C
+    C --> D["Agent selects native tools"]
+    D --> E["Execute actions and assertions"]
+    E --> G["Evidence integrity + separate semantic review"]
+    G --> H["Local verified results and reports"]
+    H -. "Future: authorized live qualification" .-> I["Azure functional result publication"]
+```
+
+The agent handles interpretation, tool selection and automation. The Python runtime enforces identity, integrity, evidence contracts, reporting and approval boundaries.
+
+## What you can do today
+
+- Analyze approved test cases and identify missing fixtures, permissions and blockers.
+- Generate and run Playwright automation, with assertion-level evidence and separate review.
+- Consume FTD v2.6.0 metadata and v2.7.0 execution handoffs, including blocking questions and ADR lineage.
+- Handle Shared Steps, Shared Parameters, iterations and exact Test Point identities.
+- Track retries, plan safe case-level restarts and select cases for re-execution after maintenance.
+- Produce local HTML, Markdown, JSON and CTRF reports with verified versus claimed results.
+- Prepare publication and validate recovery against a simulated Azure REST API.
+
+No mandatory LLM SDK, cloud account, paid testing service or installation of other skills.
+
+## Getting started
+
+Requirements: Git, Python 3.11+ and an AI coding agent supporting local Agent Skills. For web execution, use an authorized test environment and a working Playwright installation (Node.js and browsers as required by your project). Azure read access is optional.
+
+### 1. Install in Claude Code
+
+From the **project you want to test**, clone the skill into the project-local skills directory:
+
+```bash
+git clone https://github.com/Soturine/functional-test-executor.git .claude/skills/functional-test-executor
+python .claude/skills/functional-test-executor/scripts/fte.py --version
+```
+
+For other coding agents, use their documented local skill directory and preserve the entire repository structure. The skill entrypoint is [SKILL.md](SKILL.md). Installation and offline commands have been checked; automatic activation in a fresh host remains unqualified. No claim of compatibility with every agent host.
+
+### 2. Ask your agent
+
+Try a natural-language request, explicitly naming the skill if your host does not select it:
 
 ```text
-Approved cases → agent interprets → discover native tools
-→ direct / generate & execute / replay / hybrid
-→ native evidence → verify → local report → approved publication
+Use Functional Test Executor to read the approved checkout test cases.
+Assess readiness and run the eligible cases against my local test environment
+using Playwright. Verify every expected result, keep the evidence and generate
+a report. Do not publish anything to Azure.
 ```
 
-The Test Case is the execution oracle. The agent owns comprehension, tool selection, automation authoring and diagnosis. Runtime owns protocol, identity, structural validation, evidence integrity and transport. Read [SKILL.md](SKILL.md) for the agent entrypoint.
+Or, with FTD:
 
-## Quick start
+```text
+Inspect this FTD execution handoff. Identify blocked and eligible cases,
+preserve their exact expected results and plan the local execution.
+Do not run or publish anything yet.
+```
 
-Ask your agent in natural language: "Read the selected Test Plan, analyze readiness, execute the approved cases using suitable local tools, and collect evidence. Do not publish yet." Or request export-only; no execution is implied by export.
+FTE does not invent missing requirements or modify approved expected results. An inspection-only request does not execute tests.
 
-Python 3.11+, Azure CLI or PAT/Bearer environment variable; optional azure-identity for interactive sign-in. Copy config.example.json to fte.config.json outside version control.
+### 3. Optional: inspect Azure or an FTD handoff
 
-```sh
+The following commands run from the skill repository directory. Copy [config.example.json](config.example.json) to a private `fte.config.json`, configure your authorized Azure organization/project, and authenticate with Azure CLI or an appropriate environment variable. Never commit credentials.
+
+```bash
 python scripts/fte.py fetch --config fte.config.json --plan-id 12
 python scripts/fte.py inspect --config fte.config.json --plan-id 12 --out .fte/inspection
+python scripts/fte.py handoff --handoff handoff.json --out plan.json
 ```
 
-Both commands are GET-only. Omit suite ID to fetch the whole plan. Offline inspect accepts --raw. Optional --ftd-package is an audit comparison only. An FTD v2.7.0 execution handoff can be checked and joined offline: `python scripts/fte.py handoff --handoff handoff.json [--cases cases.json] --out plan.json`; it never makes a case runnable by itself. Readiness is structural; the agent determines executability.
+Fetch and inspect are read-only; live Azure access remains unqualified. An offline handoff check is a readiness plan, not proof of executability. For native runner setup and result import, see the [execution guide](procedures/execution.md) and [execution contract](references/execution-contract.md).
 
-For real runner import see [execution contract](references/execution-contract.md). Publication is separate, requires explicit --approve --approved-digest SHA256 and strict evidence checks; --dry-run is local. No silent fan-out to multiple Test Points. Live publication has not been qualified.
+## Tested, not just promised
 
-## Implemented versus planned
+| Qualification evidence | Recorded result |
+| --- | --- |
+| Linux, Python 3.11 and 3.12 | 210 tests passed on each |
+| Windows 10, Python 3.12 | 209 passed, 1 environment-related skip |
+| Shelfwise synthetic library app | 36/36 instances matched frozen gold; 0 critical false PASS and 0 false FAIL |
+| Appointly held-out booking app | 6/6 instances matched |
+| Defective automation controls | 9/9 kept off PASS despite green native runner results |
 
-Implemented in this candidate:
+The web dogfoods were performed on December 6, 2026; the candidate was developed on Shelfwise, and the held-out app is the less biased check. The reviewer was a separate subagent from the same model family. These results are scoped evidence, not universal guarantees. See the [qualification ledger](docs/qualification-ledger.md), [release readiness](docs/release-readiness.md) and [recorded results](qualification/results/).
 
-- Azure fetch and normalization, with Shared Steps, Shared Parameters and per-iteration identity.
-- Versioned FTD metadata.
-- Point and revision checks.
-- Assertion-level Playwright evidence: an FTE reporter plus an independent, digest-bound semantic review.
-- Earliest-failure diagnosis.
-- A resumable execution journal.
-- Re-execution planning after case maintenance.
-- Publication reconciliation by read-back.
-- Local reports that separate verified results from claimed ones, plus CTRF export.
+## Roadmap
 
-Native runner success alone is never functional PASS.
+| Version | Focus |
+| --- | --- |
+| **v0.2.0 — released** | Evidence-backed local functional execution |
+| v0.2.1 — proposed | Distribution, activation, onboarding and real-use fixes |
+| v0.3.0 — proposed | Authorized live Azure DevOps qualification |
+| v0.4.0 — proposed | Additional native execution modalities |
+| v0.5.0 — proposed | Safe automation reuse, recovery and healing |
+| v0.6.0 — proposed | Optional ecosystem interoperability |
+| v1.0.0 — proposed | Stable contracts and independent qualification |
 
-Qualified locally:
+[Full roadmap, milestone status and release gates →](docs/roadmap.md)
 
-- Shelfwise dogfood: 36/36 instances matched frozen gold, 0 critical false PASS, 0 false FAIL. Every one of the 9 defective-automation controls ran green on the native runner and was kept off PASS.
-- Held-out Appointly app: 6/6 instances matched, run without runtime changes.
-- Baselines on the same corpus: v0.1.0 had 10 critical false PASS out of 36; the candidate had none.
-- Suite on Windows 10 and Linux (Python 3.11, 3.12); mutation testing of the decision module.
-- FTD v2.6.0 and FTD v2.7.0, including the v2.7.0 execution handoff.
+## Part of a quality engineering ecosystem
 
-Not qualified:
+| Project | Role |
+| --- | --- |
+| [Functional Test Designer](https://github.com/Soturine/functional-test-designer) | Designs and maintains functional test cases |
+| **Functional Test Executor** | Executes approved cases and verifies evidence |
+| [Assertiva](https://github.com/Soturine/Assertiva) | Audits test effectiveness |
+| [Product Backlog Designer](https://github.com/Soturine/product-backlog-designer) | Structures requirements and backlog |
+| [QE Engineering](https://github.com/Soturine/qe-engineering-skill) | Broader quality engineering practices |
 
-- Live Azure. Functional PASS/FAIL publication stays blocked.
-- Mobile and physical devices.
-- Fresh-host skill activation and unassisted-agent baselines.
+All integrations are optional; FTD compatibility is tested, while other cross-skill exchanges have their own qualification status.
 
-See the [qualification ledger](docs/qualification-ledger.md).
+## Documentation and contributions
 
-## Documentation
+- [Documentation index](docs/README.md) and [agent/runtime boundaries](docs/agent-runtime-boundaries.md)
+- [Skill instructions](SKILL.md), [native tools](references/tools.md), [report semantics](references/reporting.md)
+- [FTD compatibility](references/ftd-compatibility.md), [security](docs/security.md), [changelog](CHANGELOG.md)
 
-[Docs](docs/README.md) · [Agent/runtime boundaries](docs/agent-runtime-boundaries.md) · [Contract](references/execution-contract.md) · [Tools](references/tools.md) · [Roadmap](docs/roadmap.md) · [Qualification ledger](docs/qualification-ledger.md) · [Release readiness](docs/release-readiness.md) · [Release notes](docs/release-notes-0.2.0.md)
+Feedback, bug reports and pull requests are welcome. Reproduce issues with synthetic or authorized public inputs, include the version and relevant sanitized evidence, and preserve functional oracles and publication safeguards. Never attach private project files, tokens, customer data or raw sensitive logs.
 
-FTE interoperates with [FTD](https://github.com/Soturine/functional-test-designer), [PBD](https://github.com/Soturine/product-backlog-designer), [Assertiva](https://github.com/Soturine/Assertiva), [QE Engineering](https://github.com/Soturine/qe-engineering-skill) and Derivanta via explicit artifacts, not mandatory dependencies. No private project information belongs in this repository.
+Run the local suite from the repository root:
+
+```bash
+python -m unittest discover -s tests -v
+```
+
+## License
+
+[Apache License 2.0](LICENSE). See the license for its permissions, conditions and limitations. Third-party tools retain their respective licenses.
+
+Created and maintained by [Soturine](https://github.com/Soturine).
