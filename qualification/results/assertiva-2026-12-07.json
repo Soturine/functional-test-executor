@@ -1,0 +1,41 @@
+{
+  "schema": "fte.qualification-result.v1",
+  "date": "2026-12-06/07",
+  "kind": "independent test-suite audit",
+  "tool_installs": "throwaway virtualenvs outside the repository, from git archive of the Assertiva tags; Cosmic Ray 8.7.0 pinned by Assertiva's constraints.txt",
+  "assertiva_0_10_1": {
+    "audit_execute": {
+      "runner": "unittest (engine-executed)",
+      "invocations": 130,
+      "status": "PASS",
+      "commit": "83c5de7"
+    },
+    "findings": [
+      {
+        "code": "FALSE_GREEN_CANDIDATE",
+        "evidence": "qualification/dogfood/automation/variants/k07.spec.js (SWALLOWED_EXCEPTION)",
+        "disposition": "true positive on a deliberate defective-automation control (C06); FTE also rejects it at runtime (SWALLOWED_ERROR)"
+      },
+      {
+        "code": "CI_SINGLE_OS",
+        "disposition": "CI declares Linux only; Windows evidence here is local"
+      }
+    ],
+    "tool_limitations": [
+      {
+        "id": "unittest file selection",
+        "observed": "--mutate-tests tests/test_assertion_evidence.py ran `unittest discover -s <file>` -> ImportError 'Start directory is not importable'; no mutant ran"
+      },
+      {
+        "id": "unittest start directory",
+        "observed": "--mutate without selection: the mutation baseline ran 0 tests (`NO TESTS RAN`) because the suite lives under `discover -s tests`; no mutant ran"
+      }
+    ]
+  },
+  "assertiva_1_2_0": {
+    "released": "2026-11-30",
+    "recheck": "Both v0.10.1 limitations reproduced against FTE with --mutation-scope function=scripts/native_evidence.py:_flag: full-suite baseline ran and 27 mutants were evaluated; file selection (tests/test_decision_rules.py) also ran 27 mutants.",
+    "upstream_fix": "Assertiva 1.2.0 CHANGELOG: mutation baseline and mutants run in the execution run's runner context (declared unittest suites with their start directory; a selected test file is named as its suite's discovery imports it). No new report needed."
+  },
+  "mutation_testing": "see mutation-2026-12-07.json"
+}
