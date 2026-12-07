@@ -532,6 +532,81 @@ class AssertionEvidenceTests(unittest.TestCase):
             self.case["point_assignments"] = copy.deepcopy(order)
             self.assertEqual(1, self.run_import()["results"][0]["configuration_id"])
 
+    # --- targeted review of the open, closed-vocabulary and identity survivors -----------------
+    # Evidence goes through JSON, as in a real import, so string identity cannot stand in for equality.
+    def analyze(self, attempt):
+        attempt = json.loads(json.dumps(attempt))
+        return native_evidence.analyze_attempt(attempt, json.loads(json.dumps(self.binding)), self.case)
+
+    @staticmethod
+    def at(trace, seq):
+        return next(s for s in trace if s["seq"] == seq)
+
+    def flag_codes(self, analysis):
+        return [(f["code"], f.get("step")) for f in analysis["flags"]]
+
+    def test_dangling_parent_is_an_assertion_outside_its_step(self):  # line 95
+        self.at(self.attempts[0]["steps"], 8)["parent_seq"] = 999
+        self.assertIn(("ASSERTION_OUTSIDE_STEP", 2), self.flag_codes(self.analyze(self.attempts[0])))
+        self.assertNotEqual("PASS", self.status()[0])
+
+    def test_assertion_in_a_nested_step_belongs_to_the_top_step(self):  # line 103
+        trace = self.attempts[0]["steps"]
+        trace.append({"seq": 50, "parent_seq": 6, "title": "2a: details", "category": "test.step", "file": SPEC,
+                      "line": 1, "duration_ms": 1, "annotations": [], "error": None, "source": None})
+        self.at(trace, 8)["parent_seq"] = 50
+        self.assertNotIn("ASSERTION_OUTSIDE_STEP", [c for c, _ in self.flag_codes(self.analyze(self.attempts[0]))])
+        self.assertEqual("PASS", self.status()[0])
+
+    def test_failure_in_a_hook_nested_in_a_hook_is_setup(self):  # line 111
+        trace = steps(setup_error=True)
+        self.at(trace, 2).update(category="hook", title="beforeEach hook")
+        attempt = dict(self.attempts[0], status="failed", steps=trace)
+        self.assertEqual("SETUP_FAILED", self.analyze(attempt)["earliest_failure"]["category"])
+
+    def test_assertion_id_on_a_non_expect_step_is_not_an_executed_assertion(self):  # line 168
+        self.at(self.attempts[0]["steps"], 8).update(category="test.step", source=None)
+        self.assertIn(("ASSERTION_NOT_EXECUTED", 2), self.flag_codes(self.analyze(self.attempts[0])))
+        self.assertNotEqual("PASS", self.status()[0])
+
+    def test_assertion_under_a_non_step_with_the_bound_title_is_outside(self):  # line 188
+        trace = self.attempts[0]["steps"]
+        trace.append({"seq": 60, "parent_seq": None, "title": "2: Add book", "category": "pw:api", "file": SPEC,
+                      "line": 1, "duration_ms": 1, "annotations": [], "error": None, "source": None})
+        self.at(trace, 8)["parent_seq"] = 60
+        self.assertIn(("ASSERTION_OUTSIDE_STEP", 2), self.flag_codes(self.analyze(self.attempts[0])))
+        self.assertNotEqual("PASS", self.status()[0])
+
+    def test_a_missing_bound_assertion_is_not_also_reported_unbound(self):  # line 196
+        self.attempts[0]["steps"] = [s for s in self.attempts[0]["steps"] if s["seq"] != 8]
+        codes = self.flag_codes(self.analyze(self.attempts[0]))
+        self.assertIn(("ASSERTION_NOT_EXECUTED", 2), codes)
+        self.assertNotIn("UNBOUND_ASSERTION_ID", [c for c, _ in codes])
+
+    def test_target_is_read_from_the_bound_project_by_exact_name(self):  # line 358
+        self.projects = [{"name": "standard", "base_url_origin": "http://127.0.0.1:9"},
+                         {"name": "compact", "base_url_origin": "http://127.0.0.1:4310"}]
+        self.binding.update(test_point_id=12, project="compact")
+        status, row = self.status()
+        self.assertNotIn("WRONG_TARGET", self.codes(row))
+        self.assertEqual("PASS", status)
+
+    def test_retries_ending_in_failure_or_timeout_are_not_flaky_passes(self):  # line 370
+        self.failing()
+        self.attempts = [dict(self.attempts[0], retry=0), dict(self.attempts[0], retry=1)]
+        self.review_item.update(verdict="FAIL", diagnosis={"classification": "PRODUCT_DEFECT"})
+        status, row = self.status()
+        self.assertEqual("FAIL", status)
+        self.assertNotIn("FLAKY_RETRY_PASS", self.codes(row))
+        self.attempts[1] = dict(self.attempts[1], status="timedOut")
+        self.assertNotIn("FLAKY_RETRY_PASS", self.codes(self.status()[1]))
+
+    def test_an_unknown_review_verdict_is_reported(self):  # line 304
+        self.review_item["verdict"] = "UNSURE"
+        status, row = self.status()
+        self.assertEqual("INCONCLUSIVE", status)
+        self.assertIn("REVIEW_DISAGREES_WITH_RUNNER:UNSURE", row["verification"]["iterations"][0]["reasons"])
+
     def test_review_template_lists_every_step_and_assertion_unreviewed(self):
         self.case["iterations"] = [{"iteration": 1}, {"iteration": 2}]
         self.binding["iteration"] = 1
