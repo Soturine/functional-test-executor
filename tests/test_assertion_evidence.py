@@ -471,6 +471,67 @@ class AssertionEvidenceTests(unittest.TestCase):
             status, reasons = native_evidence.aggregate(case, present)
             self.assertEqual("INCONCLUSIVE", status, present)
 
+    # --- gaps left by the final mutation run (8c5c002) -----------------------------------------
+    def rewrite_evidence(self, change):
+        cases, review = self.write()
+        doc = json.loads((self.root / "evidence.json").read_text(encoding="utf-8"))
+        change(doc)
+        (self.root / "evidence.json").write_text(json.dumps(doc), encoding="utf-8")
+        if review is not None:  # keep the review bound to the rewritten evidence
+            data = json.loads(review.read_text(encoding="utf-8"))
+            for item in data["items"]:
+                item["evidence_sha256"] = hashlib.sha256((self.root / "evidence.json").read_bytes()).hexdigest()
+            review.write_text(json.dumps(data), encoding="utf-8")
+        return lambda: evidence.import_playwright(cases, self.root / "mapping.json", None, self.root,
+                                                  evidence_path=self.root / "evidence.json", review_path=review)
+
+    def test_a_later_evidence_schema_is_refused(self):
+        run = self.rewrite_evidence(lambda doc: doc.update(schema="fte.native-evidence.v2"))
+        with self.assertRaisesRegex(ValueError, "evidence"):
+            run()
+
+    def test_duplicate_native_test_in_the_evidence_is_ambiguous(self):
+        run = self.rewrite_evidence(lambda doc: doc["tests"].append(copy.deepcopy(doc["tests"][0])))
+        with self.assertRaisesRegex(ValueError, "Ambiguous"):
+            run()
+
+    def test_duplicate_iteration_binding_is_refused(self):
+        self.case["iterations"] = [{"iteration": 1}, {"iteration": 2}]
+        self.binding["iteration"] = 1
+        self.second(1, review=False)
+        with self.assertRaisesRegex(ValueError, "duplicate iteration"):
+            self.run_import()
+
+    def test_duration_sums_every_attempt(self):
+        self.attempts = [dict(self.attempts[0], status="failed", retry=0, duration_ms=7), dict(self.attempts[0], retry=1)]
+        self.assertEqual(12, self.status()[1]["duration_ms"])
+
+    def test_automation_deleted_after_the_run_is_detected(self):
+        cases, review = self.write()
+        (self.root / "automation").mkdir()
+        row = evidence.import_playwright(cases, self.root / "mapping.json", None, self.root,
+                                         evidence_path=self.root / "evidence.json", review_path=review,
+                                         automation_root=self.root / "automation")["results"][0]
+        self.assertIn("AUTOMATION_CHANGED_AFTER_RUN", self.codes(row))
+
+    def test_iterations_are_reported_in_iteration_order_whatever_the_binding_order(self):
+        self.case["iterations"] = [{"iteration": 1}, {"iteration": 2}]
+        self.binding["iteration"] = 2
+        self.second(1)
+        row = self.run_import()["results"][0]
+        self.assertEqual([1, 2], [it["iteration"] for it in row["verification"]["iterations"]])
+
+    def test_result_carries_the_bound_points_configuration(self):
+        self.binding.update(test_point_id=12, project="compact")
+        for order in (CASE["point_assignments"], list(reversed(CASE["point_assignments"]))):
+            self.case["point_assignments"] = copy.deepcopy(order)
+            row = self.run_import()["results"][0]
+            self.assertEqual((12, 2), (row["test_point_id"], row["configuration_id"]))
+        self.binding.update(test_point_id=11, project="standard")
+        for order in (CASE["point_assignments"], list(reversed(CASE["point_assignments"]))):
+            self.case["point_assignments"] = copy.deepcopy(order)
+            self.assertEqual(1, self.run_import()["results"][0]["configuration_id"])
+
     def test_review_template_lists_every_step_and_assertion_unreviewed(self):
         self.case["iterations"] = [{"iteration": 1}, {"iteration": 2}]
         self.binding["iteration"] = 1
