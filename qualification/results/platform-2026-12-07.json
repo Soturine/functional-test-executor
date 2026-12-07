@@ -1,0 +1,25 @@
+{
+ "schema": "fte.qualification-record.v1",
+ "date": "2026-12-07",
+ "kind": "release candidate checks",
+ "tested_commit": "c4593aa",
+ "source": "git archive of the tested commit (no working-tree files)",
+ "suite": [
+  {"os": "Windows 10 (10.0.19045)", "python": "3.12.6", "tests": 198, "result": "OK", "skipped": 1,
+   "skip": "test_traversal_and_symlink_escape_rejected: symlink half needs link privilege"},
+  {"os": "Linux container python:3.11-slim", "python": "3.11.17", "tests": 198, "result": "OK", "skipped": 0,
+   "isolation": "--network none, read-only mount"},
+  {"os": "Linux container python:3.12-slim", "python": "3.12.15", "tests": 198, "result": "OK", "skipped": 0,
+   "isolation": "--network none, read-only mount"}
+ ],
+ "installed_skill": {
+  "layout": "archive copy placed as skills/functional-test-executor",
+  "version": "fte 0.2.0 (python -I scripts/fte.py --version)",
+  "frontmatter": {"name": "functional-test-executor", "name_valid": true, "description_chars": 402, "metadata_version": "0.2.0"},
+  "subcommands": {"count": 11, "help_failures": 0, "mode": "python -I"},
+  "offline_handoff": "fte.py handoff on the consolidated v2.7.0 candidate fixture: rc 0, 11 NEEDS_AGENT_REVIEW, 1 NOT_RUNNABLE_PER_METADATA, 1 RETIRED_DO_NOT_EXECUTE"
+ },
+ "privacy_scan": "added lines of origin/main..c4593aa searched for personal names, emails, user paths, cloud keys, PEM blocks, passwords and non-synthetic Azure organizations: only synthetic organization URLs found; no co-author trailers in commits",
+ "compatibility": "FTD v2.6.0 producer fixture (tests/test_ftd_compat.py) and v2.7.0 candidate fixture (tests/test_ftd_handoff.py) pass in every run above",
+ "note": "This record is committed after the tested commit; the following commit adds only this file."
+}
