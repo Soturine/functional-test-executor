@@ -1,27 +1,65 @@
 # Qualification ledger and exit criteria
 
-Status describes evidence, not aspiration. No real agent-led benchmark or live Azure run has been performed in this corrective round.
+Status describes recorded evidence, not aspiration. Each row names the record or test that supports it.
+`NOT_RUN` means no evidence exists; it is never counted as a pass. All fixtures are synthetic.
 
-| ID | Exit criterion | Status |
-|---|---|---|
-| M0 | Audit all agent/runtime boundaries; record upstream reuse/license/version decisions | PARTIAL |
-| M1 | Fresh host installs skill and completes one natural-language request; no semantic bypass, fixed model or fabricated evidence | NOT_RUN |
-| M2a | FTD producer wire round-trip, managed/legacy/universal cases, exact point/revision, malformed metadata | PARTIAL |
-| M2b | Shared Steps, parameter variants, Azure per-action/iteration results, exact plan approval and read-back; no duplicate writes after interruption | PARTIAL |
-| M3a | Real native runner with command/code/environment/exit receipt and meaningful assertion events; empty step and tautological assertion cannot become PASS | NOT_RUN |
-| M3b | Independent review distinguishes product FAIL from harness ERROR/BLOCKED; correct and faulty builds | NOT_RUN |
-| M4 | Replay bound to oracle, tool version, configuration and fixture; isolation, retries and safe healing measured | NOT_RUN |
-| M5 | Direct, manual, hybrid, API/mobile/IoT and physical vs simulated evidence using native capabilities | NOT_RUN |
-| M6a | Full denominator and offline reports; filters, localization, evidence, JUnit when verdicts qualified | PARTIAL |
-| M6b | FTD/PBD trace, Assertiva evidence contract, QE feedback and Derivanta checks via versioned artifacts | NOT_RUN |
-| M7 | Independent holdout, baseline comparison, Windows/Linux, privacy and real dogfood; zero critical false PASS | NOT_RUN |
+Records live in [`qualification/results/`](../qualification/results/). The dogfood (2026-12-06) and holdout
+(2026-12-06) records are the historical executions. The 2026-12-07 replay re-decided their committed evidence
+with the candidate runtime; it is not a new execution.
 
-## Open blockers
-- Native JSON contains step titles, not assertion proof. Normative publication intentionally unavailable.
-- No trusted runner receipt; no assertion-level evidence, code review binding or independent semantic evaluation.
-- No live tracker read-back or automatic idempotent recovery. Local reservation limits accidental replay only.
-- No formal schema suite, packaging, cross-host qualification or multidomain proof.
-- No real external tool benchmarks, no automatic installation.
-- Report is local diagnostic; no claimed PASS becomes a verified PASS.
+| ID | Exit criterion | Status | Evidence |
+|---|---|---|---|
+| M0 | Audit agent/runtime boundaries; upstream reuse, license and version decisions | DONE | [reconciliation](reconciliation.md), [external research](external-research.md), [boundaries](agent-runtime-boundaries.md) |
+| M1 | Fresh host installs the skill and completes a natural-language request; no semantic bypass, fixed model or fabricated evidence | PARTIAL | Installed-skill check from a `git archive` copy (frontmatter, links, all subcommands, offline commands). Generate-and-execute and hybrid exercised in the dogfood. **Fresh-session activation without naming the skill: NOT_RUN** (token-heavy agentic run, awaiting owner authorization). |
+| M2a | FTD producer wire round-trip; managed, legacy and plain manual cases; exact point and revision; malformed metadata | DONE | `tests/test_ftd_compat.py` (v2.6.0 producer fixture), `tests/test_ftd_handoff.py` (v2.7.0 candidate `5a26669`, unreleased), [matrix](../references/ftd-compatibility.md) |
+| M2b | Shared Steps, parameters, per-iteration results, exact plan approval, read-back; no duplicate writes after interruption | PARTIAL | Fetch and publication reconciliation tested against a REST double. **Live Azure: NOT_RUN** (no remote writes authorized). |
+| M3a | Real native runner with command, code, environment and exit receipt and assertion events; empty steps and tautological assertions cannot become PASS | DONE (local) | Shelfwise dogfood 36/36 (2026-12-06); 9/9 defective-automation controls kept off PASS; `tests/test_assertion_evidence.py` |
+| M3b | Independent review separates product FAIL from harness ERROR/BLOCKED on correct and faulty builds | DONE (local) | Dogfood and Appointly holdout 6/6 (2026-12-06), including the cancel-noop faulty build. Reviewer: independent subagent, same model family (limitation recorded). |
+| M4 | Replay bound to oracle, tool version, configuration and fixture; isolation, retries, resume | PARTIAL | Deterministic replay 2026-12-07 (34/36 + 6/6 + identity 9/9; the 2 S02 points refused as REVIEW_STALE, fail-closed); journal and retry tests. Interrupted live run not dogfooded. |
+| M5 | Direct, manual, hybrid, API, mobile, IoT; physical vs simulated evidence | PARTIAL | Web and API through Playwright; hybrid with a manual step (MANUAL_REQUIRED). **Mobile, IoT, physical devices: NOT_RUN** (no tools in this environment). |
+| M6a | Full denominator and offline reports; verified vs claimed; exports | DONE | `tests/test_reporting.py`; CTRF 0.3.0 with required root fields. JUnit deliberately not exported. |
+| M6b | FTD/PBD trace, Assertiva evidence contract, QE feedback, Derivanta via versioned artifacts | PARTIAL | FTD handoff consumer; Assertiva 0.10.1 audit and 1.2.0 recheck (2026-12-07). PBD, QE and Derivanta exchanges: NOT_RUN. |
+| M7 | Independent holdout, baseline comparison, Windows/Linux, privacy, mutation; zero critical false PASS | PARTIAL | Holdout 6/6; arms C/D/E (2026-12-06); Windows and Linux suites; [security](security.md); mutation (below). **Arms A (agent without FTE), B (runner-only gate), F (human expert): NOT_RUN.** |
 
-Use [protocol](../benchmarks/protocol.md). Keep all gold and benchmark fixtures synthetic and public-safe. No confidential source or evidence in Git. A green unit suite is necessary but not sufficient for closure.
+## Comparison arms (same 36-instance Shelfwise corpus)
+
+| Arm | Matches | Critical false PASS | False FAIL |
+|---|---|---|---|
+| C: v0.1.0 (`main` 33ce895), agent-claimed outcome + validate | 21/36 | 10 | 4 |
+| D: `develop` 8e15eab, native import only | 13/36 | 0 | 0 (never PASS or FAIL) |
+| E: candidate | 36/36 | 0 | 0 |
+
+The candidate was developed on this corpus, so arm E is biased upward; the held-out Appointly record is the
+less biased check.
+
+## Mutation testing (decision module `scripts/native_evidence.py`)
+
+Cosmic Ray 8.7.0, full run on `8c5c002` (record `mutation-2026-12-07.json`): 1069 mutants, 835 killed
+(78.1 %), 234 survived. Every survivor is classified individually:
+
+| Survivor category | Count |
+|---|---|
+| Equivalent: postponed type annotations | 155 |
+| Equivalent by construction (single-element lists, set vs list size, ordering facts) | 22 |
+| `is` on interned strings and small ints | 21 |
+| Order comparison over a closed vocabulary (likely equivalent, not proven) | 13 |
+| Killed afterwards by targeted tests in `59ff308` (re-applied, not a full re-run) | 8 |
+| Remaining gaps (listed in the record) | 15 |
+
+History: 1090/478 survivors on `83c5de7` → 377 after new tests → 1069/307 after the `decide()` refactor →
+1069/234.
+
+## Platforms
+
+Full suite at the release candidate commit (record `platform-2026-12-07.json`): Windows 10 with Python 3.12,
+and Linux containers (`python:3.11-slim`, `python:3.12-slim`, no network, read-only `git archive` copy). The
+symlink-escape test is skipped on Windows (no link privilege) and runs on Linux. CI (Linux) is green on every push.
+
+## Open blockers to normative PASS/FAIL publication
+
+- No authorized live Azure qualification. `NORMATIVE_PUBLICATION_ENABLED` stays `False`.
+- The semantic reviewer was the same model family as the automation author.
+- No fresh-session activation evidence and no unassisted-agent baseline (arms A and B).
+- Mobile, IoT and physical-device execution are procedures only.
+
+Use the [protocol](../benchmarks/protocol.md). A green unit suite is necessary but not sufficient for closure.
