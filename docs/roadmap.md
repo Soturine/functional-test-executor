@@ -51,3 +51,7 @@ PBD owns planning and backlog; FTD owns functional test design; QE Engineering o
 See [protocol](../benchmarks/protocol.md). Use only synthetic public examples, no private customer source or credentials. All unexecuted claims remain NOT_RUN.
 
 See [qualification ledger](qualification-ledger.md) for explicit exit criteria and open gaps.
+
+## Cross-tool journey qualification (proposed)
+
+See [journey fidelity and effective handoff qualification](history/journey-effective-handoff-qualification.md). Reconcile JF-01–07 with existing qualification/reconciliation entries; NOT_RUN, no live publication authorization.
