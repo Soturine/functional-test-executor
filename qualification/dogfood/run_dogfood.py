@@ -143,7 +143,7 @@ def run(names):
                        *[(HERE / "automation" / f).relative_to(DOGFOOD).as_posix() for f in files], "--grep", grep,
                        *[f"--project={p}" for p in projects], f"--reporter=list,json,{REPORTER.as_posix()}"]
             started = time.time()
-            completed = subprocess.run(command, cwd=DOGFOOD, env=run_env, capture_output=True, text=True)
+            completed = subprocess.run(command, cwd=DOGFOOD, env=run_env, capture_output=True, text=True, encoding="utf-8", errors="replace")
             (target / "runner.log").write_text(completed.stdout[-20000:] + completed.stderr[-5000:], encoding="utf-8")
             meta = {"scenario": name, "faults": scenario["faults"], "exit_code": completed.returncode,
                     "elapsed_s": round(time.time() - started, 2), "command": " ".join(command[1:])}
@@ -156,7 +156,7 @@ def run(names):
                                          "--mapping", str(target / "mapping.json"), "--evidence", str(target / "evidence.json"),
                                          "--report", str(target / "report.json"), "--root", str(OUT),
                                          "--automation-root", str(HERE / "automation"),
-                                         "--out", str(target / "results-runner-only.json")], capture_output=True, text=True)
+                                         "--out", str(target / "results-runner-only.json")], capture_output=True, text=True, encoding="utf-8", errors="replace")
         subprocess.run(FTE + ["review-template", "--cases", str(OUT / "inspection" / "cases.json"),
                               "--mapping", str(target / "mapping.json"), "--evidence", str(target / "evidence.json"),
                               "--root", str(OUT), "--out", str(target / "review-template.json")], capture_output=True)
@@ -175,7 +175,7 @@ def review(names):
                                          "--mapping", str(target / "mapping.json"), "--evidence", str(target / "evidence.json"),
                                          "--report", str(target / "report.json"), "--review", str(target / "review.json"),
                                          "--root", str(OUT), "--automation-root", str(HERE / "automation"),
-                                         "--out", str(target / "results.json")], capture_output=True, text=True)
+                                         "--out", str(target / "results.json")], capture_output=True, text=True, encoding="utf-8", errors="replace")
         manual = json.loads((HERE / "manual-rows.json").read_text(encoding="utf-8")).get(name, [])
         if manual and (target / "results.json").exists():
             # Hybrid mode: authorized manual observations sit beside native rows; never merged into them.

@@ -39,6 +39,12 @@ WAITING_FOR_TARGET = re.compile(r"waiting for (?:locator|getBy|selector)", re.I)
 BROWSER_CLOSED = re.compile(r"Target (?:page, context or browser|closed)|browser has disconnected|Browser closed|crash", re.I)
 NETWORK = re.compile(r"net::ERR_|ECONNREFUSED|ECONNRESET|ENOTFOUND|EAI_AGAIN")
 ACTION_TIMEOUT = re.compile(r"Timeout \d+ms exceeded", re.I)
+# Playwright's own titles for a page navigation (1.64: "Navigate"; earlier releases: "page.goto(...)").
+# Tool vocabulary, not project vocabulary: it marks where a step opened a URL directly instead of acting
+# through the interface. Whether the case allows that is the reviewer's judgment, never this runtime's.
+NAVIGATION = re.compile(r"^(?:Navigate\b|page\.goto\()")
+MAX_ACTIONS = 40
+UNKNOWN = "UNKNOWN"
 
 FAITHFUL = "FAITHFUL"
 DIAGNOSES = ("PRODUCT_DEFECT", "HARNESS_DEFECT", "ENVIRONMENT", "TEST_CASE_DEFECT", "UNKNOWN")
@@ -140,7 +146,7 @@ def analyze_attempt(attempt: dict[str, Any], binding: dict[str, Any], case: dict
         index = bound["index"]
         occurrences = [s for s in top_steps if s.get("title") == bound["native_step"]]
         record = {"index": index, "native_step": bound["native_step"], "executed": False, "error": None,
-                  "assertions": []}
+                  "assertions": [], "actions": []}
         if not occurrences:
             flags.append(_flag("STEP_NOT_EXECUTED", step=index))
         elif len(occurrences) > 1:
@@ -155,6 +161,11 @@ def analyze_attempt(attempt: dict[str, Any], binding: dict[str, Any], case: dict
             subtree = _subtree(native["seq"], children)
             if not any(s.get("category") in ("pw:api", "expect") for s in subtree):
                 flags.append(_flag("EMPTY_STEP", step=index))
+            # The native actions inside the step, in order, for the reviewer (JF-01). Objective facts only.
+            actions = [s.get("title") for s in sorted(subtree, key=lambda s: s["seq"]) if s.get("category") == "pw:api"]
+            record["actions"] = actions[:MAX_ACTIONS] + (["..."] if len(actions) > MAX_ACTIONS else [])
+            if any(NAVIGATION.match(a or "") for a in actions):
+                flags.append(_flag("STEP_NAVIGATES", step=index, blocking=False))
         step_records.append(record)
     if [i for _, i in sorted(executed_order)] != sorted(i for _, i in executed_order):
         flags.append(_flag("STEP_ORDER_MISMATCH"))
@@ -364,6 +375,14 @@ def evaluate_binding(binding: dict[str, Any], case: dict[str, Any], test: dict[s
             flags.append(_flag("BUILD_NOT_OBSERVED"))
         elif any(value != environment["build"] for value in observed):
             flags.append(_flag("WRONG_BUILD", detail=observed))
+    # JF-02: a declared actor (a role or fixture alias, never a credential) must be observed by the run itself,
+    # through an `fte:actor` annotation the automation adds after it has established who is acting.
+    actors = [a.get("description") for a in final.get("annotations") or [] if a.get("type") == "fte:actor"]
+    if binding.get("actor"):
+        if not actors:
+            flags.append(_flag("ACTOR_NOT_OBSERVED"))
+        elif any(value != binding["actor"] for value in actors):
+            flags.append(_flag("WRONG_ACTOR", detail=actors))
     signals = (evidence.get("source_signals") or {}).get(binding["file"]) or []
     interception = any(s.get("kind") == "NETWORK_INTERCEPTION" for s in signals)
     statuses = [a.get("status") for a in attempts]
@@ -392,11 +411,30 @@ def evaluate_binding(binding: dict[str, Any], case: dict[str, Any], test: dict[s
         "earliest_failure": earliest, "native_test": {"file": binding["file"], "title": binding["title"],
                                                       "project": binding["project"]},
         "automation_sha256": automation,
+        "execution_context": _execution_context(binding, final, evidence, environment, project, attempts),
     }
     if earliest and earliest.get("step"):
         written = next((s for s in case["steps"] if s["index"] == earliest["step"]), {})
         row.update(failed_step=earliest["step"], expected=written.get("expected"), actual=earliest.get("message"))
     return row
+
+
+def _execution_context(binding: dict[str, Any], final: dict[str, Any], evidence: dict[str, Any],
+                       environment: dict[str, Any], project: dict[str, Any], attempts: list) -> dict[str, Any]:
+    """Who, where and on what this instance ran (JF-02). A value the run did not observe is UNKNOWN,
+    never copied from the declaration."""
+    def observed(kind: str) -> Any:
+        values = sorted({a.get("description") for a in final.get("annotations") or [] if a.get("type") == kind})
+        return values[0] if len(values) == 1 else (values or UNKNOWN)
+    return {"actor": {"declared": binding.get("actor") or UNKNOWN, "observed": observed("fte:actor")},
+            "build": {"declared": environment.get("build") or UNKNOWN, "observed": observed("fte:build")},
+            "target_origin": {"declared": environment.get("base_url_origin") or UNKNOWN,
+                              "observed": project.get("base_url_origin") or UNKNOWN},
+            "native_project": binding.get("project"), "browser": project.get("browser_name") or UNKNOWN,
+            "browser_channel": project.get("channel") or UNKNOWN,
+            "runner": {"playwright": evidence.get("playwright_version") or UNKNOWN,
+                       "reporter": evidence.get("reporter_version") or UNKNOWN, "run_nonce": evidence.get("run_nonce")},
+            "attempts": len(attempts)}
 
 
 def aggregate(case: dict[str, Any], rows: list[dict[str, Any]]) -> tuple[str, list[str]]:
@@ -527,13 +565,26 @@ def review_template(cases: dict[int, dict[str, Any]], mapping: dict[str, Any], e
     evidence_bytes = evidence_path.read_bytes()
     evidence = json.loads(evidence_bytes.decode("utf-8"))
     items = []
+    tests = {(t.get("file"), t.get("title"), t.get("project")): t for t in evidence.get("tests") or []}
     for binding in mapping.get("bindings") or []:
         case = cases[binding["test_case_id"]]
+        # The native actions per step, so the reviewer sees whether a step acted through the interface or
+        # opened a URL directly (JF-01). Informational: the reviewer judges fidelity against the case.
+        test = tests.get((binding.get("file"), binding.get("title"), binding.get("project")))
+        actions: dict[int, list] = {}
+        if test and test.get("attempts"):
+            try:
+                analysis = analyze_attempt(test["attempts"][-1], binding, case)
+                actions = {s["index"]: s.get("actions", []) for s in analysis["steps"]}
+            except (KeyError, TypeError, ValueError):
+                actions = {}
         items.append({"test_case_id": case["id"], "test_point_id": binding["test_point_id"],
                       "iteration": binding.get("iteration"), "case_digest": case_digest(case),
                       "automation_sha256": (evidence.get("sources") or {}).get(binding["file"]),
                       "evidence_sha256": sha256_bytes(evidence_bytes), "verdict": "UNREVIEWED",
-                      "steps": {str(s["index"]): {"verdict": "UNREVIEWED", "rationale": ""} for s in binding["steps"]},
+                      "steps": {str(s["index"]): {"verdict": "UNREVIEWED", "rationale": "",
+                                                  "observed_actions": actions.get(s["index"], [])}
+                                for s in binding["steps"]},
                       "assertions": {a: {"verdict": "UNREVIEWED", "rationale": ""}
                                      for s in binding["steps"] for a in s.get("assertions") or []},
                       "interception": "NONE", "diagnosis": None})

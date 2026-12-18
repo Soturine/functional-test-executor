@@ -16,7 +16,7 @@ const path = require('path');
 const crypto = require('crypto');
 
 const SCHEMA = 'fte.native-evidence.v1';
-const REPORTER_VERSION = '0.2.0';
+const REPORTER_VERSION = '0.3.0';
 const MAX_MESSAGE = 2000;
 
 const os = require('os');
@@ -98,7 +98,7 @@ class FteEvidenceReporter {
     this.projects = config.projects.map(p => {
       let origin = null;
       try { origin = p.use && p.use.baseURL ? new URL(p.use.baseURL).origin : null; } catch { origin = null; }
-      return { name: p.name, browser_name: (p.use && p.use.browserName) || null, base_url_origin: origin,
+      return { name: p.name, browser_name: (p.use && p.use.browserName) || null, channel: (p.use && p.use.channel) || null, base_url_origin: origin,
                retries: p.retries, repeat_each: p.repeatEach };
     });
     this.total = suite.allTests().length;
