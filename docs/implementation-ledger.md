@@ -32,9 +32,9 @@ PRs #4 and #5 are left open for the owner to close as superseded by the integrat
 |---|---|---|---|
 | JF-01 | A direct route must not pass for a case whose journey requires the UI path; an explicitly allowed route may | **PARTIAL** | Playwright 1.64 reports generic action titles (`Navigate`, `Click`, `GET`), with no URL or target (seen on real Shelfwise runs). So the runtime records the native actions per step, marks `STEP_NAVIGATES` (non-blocking) and shows the actions in the review template. The reviewer judges the route (`tests/test_journey_context.py`). Remaining: a real-run control where a shortcut replaces a required menu, with an independent review (two-shell library app from the proposal); NOT_RUN. |
 | JF-02 | Bind actor, environment, configuration, build, revision, attempt; unknown is not confirmed | **QUALIFIED (API)** | Bindings may declare `actor` (one or several). It must be observed through `fte:actor`, else `ACTOR_NOT_OBSERVED`/`WRONG_ACTOR`. Each instance records declared vs observed actor, build, target, browser/channel, runner versions and attempts; unobserved is `UNKNOWN`. A real Q1 run found and fixed the multi-actor rule. Deployment identity beyond the `fte:build` annotation stays the automation's responsibility. |
-| JF-03 | Invalidate automation and bindings when case, oracle, flow or state changes | **PARTIAL** | Existing: case digest, `automation_sha256`, review staleness, `plan-reexecution`, FTD lineage. New: handoff/context binding refuses a context of another suite version (`CONTEXT_FOR_ANOTHER_SUITE_VERSION`). Remaining: a binding does not yet carry the FTD `definition_digest` for joining results of handoff-only (non-Azure) runs. |
+| JF-03 | Invalidate automation and bindings when case, oracle, flow or state changes | **QUALIFIED (handoff-only)** | Case digest, `automation_sha256`, review staleness, `plan-reexecution`, FTD lineage; context of another suite version refused. `fte.py handoff-cases` makes local cases bound to `export_key` + `definition_digest` (revision `ftd:<digest>`), so a changed FTD definition changes the case digest and stales bindings and reviews. Results carry the `ftd` block. Used by the Q-FTD run. |
 | JF-04 | Actionable readiness: fixtures, setup/reset, blockers, human actions | **IMPLEMENTED** | Handoff plan carries fixture guidance (`entity`, `eligibility`, `how_to_obtain`, `differs_from`), `restoration` with `RESET_REQUIRED:*`, cleanup, mandatory predecessors as waits (BLOCKED, not FAIL), blocking Questions. Not exercised on a human-run case. |
-| JF-05 | Meaningful observations: persistence, backend state, races, rollback, retries | **PARTIAL** | Q1 cases assert persisted state read back, not status alone; the status-only control is the "success notification" trap. Async ordering, concurrency barriers, file content, rollback and lost-response retries: NOT_RUN (no harness yet). |
+| JF-05 | Meaningful observations: persistence, backend state, races, rollback, retries | **PARTIAL** | Q1 cases assert persisted state read back, not status alone; the status-only control is the "success notification" trap. Lost-response retries: the journal now needs a typed `reconcile` finding after an UNCERTAIN effect, even when the attempt ended (tests); a real lost-response run is NOT_RUN. Async ordering, concurrency barriers, file content, rollback: NOT_RUN. |
 | JF-06 | Read-back/recovery and exact result scope | **PARTIAL** (unchanged) | v0.2.0 publication reconciliation against a REST double. Live Azure: BLOCKED (owner authorization). |
 | JF-07 | Selectivity, resume, risk order, typed feedback, checkpoints | **PARTIAL** | Selection scope (never a full-suite result), schedule, per-check verdicts, typed observations to FTD (`ftd-execution-observation/1`). Journal unchanged. Risk-ordered scheduling across hosts: NOT_RUN. |
 | FTE-S1 | Evidence mechanism is not the functional requirement | **IMPLEMENTED (API)** | The same `fte.binding.v2` contract carries API steps through `APIRequestContext` (no browser). No other runner adapter was added. |
@@ -42,20 +42,21 @@ PRs #4 and #5 are left open for the owner to close as superseded by the integrat
 
 ## FTD v2.9.0 candidate and project context (CP2)
 
-Producer snapshot `d39ce14` (unreleased, VERSION 2.9.0). The fixture comes from FTD's own code and synthetic packs (`qualification/ftd-compat/generate_v2_9_fixture.py`). The PR #8 head moved to `7c48286` during this round; it is not integrated here.
+Producer snapshot `d39ce14` (unreleased, VERSION 2.9.0). The fixture comes from FTD's own code and synthetic packs (`qualification/ftd-compat/generate_v2_9_fixture.py`). The fixture was regenerated at PR #8 head `720a133` (scripts and references unchanged since `d39ce14`; PM-32 runner steps were already present). The v2.9.0 tag did not exist on 2026-12-18.
 
 | ID | Item | Status | Evidence |
 |---|---|---|---|
 | FTD29-01 | v0.2.0 consumer on v2.9 output | **QUALIFIED (finding)** | It accepted every package but dropped the new semantics. A 1/12 smoke selection read like a full package. |
 | FTD29-02 | Execution selection (FULL/CRITICAL/SMOKE/IMPACTED) | **QUALIFIED** | Plan `scope`: SELECTION with counts, excluded inventory and full-package digest; "never a full-suite result". Tampered inventories and unknown modes are refused. |
 | FTD29-03 | `execution_plan`/`execution_order` | **QUALIFIED** | Plan `schedule`: phases (recommendation), mandatory predecessors as waits, `NOT_IN_THIS_PACKAGE`, unplanned ADR cases, retired predecessors needing explicit restoration; cycles are refused. |
-| FTD29-04 | Consolidated `checks` | **QUALIFIED (contract)** | Validated (distinct steps, explicit `continue_after_failure`). `fte.py checks` derives per-check verdicts from verified results only. A check after a failure is `NOT_EVALUATED_DEPENDENCY`. Unverified PASS/FAIL splits into INCONCLUSIVE (a defect in the first draft, caught by its test). No real consolidated run yet. |
-| FTD29-05 | `variant_rows`/`variant_matrices` | **PARTIAL** | Plan lists one execution instance per declared row, with `judged_with`, and names partners outside a selection. Results cannot yet carry a row identity; two runs of one point are refused as a duplicate binding (fail-closed). |
+| FTD29-04 | Consolidated `checks` | **QUALIFIED (synthetic handoff, real run)** | Validated (distinct steps, explicit `continue_after_failure`). `fte.py checks` uses verified results only; unverified PASS/FAIL gives INCONCLUSIVE. With continuation, a later independent oracle that ran keeps its own PASS unless its steps carry a blocking flag or review objection; a second FAIL needs the reviewer's per-check PRODUCT_DEFECT. Without continuation, later checks are `NOT_EVALUATED_DEPENDENCY`. Q-FTD: wrong-total gives TC-101 {TOTAL FAIL, STOCK PASS} and TC-103 {TOTAL FAIL, STOCK NOT_EVALUATED_DEPENDENCY}. |
+| FTD29-05 | `variant_rows`/`variant_matrices` | **QUALIFIED (synthetic handoff, real run)** | Plan lists one instance per declared row with `judged_with`. Bindings declare `variant_row` (undeclared rows refused); results, reviews, reports and CTRF keep one row per (case, point, row); a row result is never published to Azure. Q-FTD: bulk-cancel-noop fails only the "Bulk cancel" row; the "Single cancel" row of the same point stays PASS. |
 | FTD29-06 | `restoration`, fixture details | **QUALIFIED** | Surfaced from real output (see JF-04). |
 | FTD29-07 | ADR effective suite | **QUALIFIED** (v2.7.0 behaviour preserved) | Effective handoff and context of an ADR round; TC-013 unplanned. |
 | FTD29-08 | `ftd-project-context/1` | **QUALIFIED** | `fte.py context` re-derives the context and entry digests, checks authority vocabulary, binds to a handoff (BOUND / NOT_BOUND, `CONTEXT_FOR_ANOTHER_SUITE_VERSION`), surfaces HYPOTHESIS oracles, OPEN fixtures, blocking Questions and instruction-like text. A slice cannot prove case identity. |
 | FTD29-09 | `ftd-execution-observation/1` | **QUALIFIED** | `fte.py observe` writes locally, once by content digest. A RESULT needs a verified row. Credentials are refused, including in URLs. Round trip through FTD's own `contribute`: 3 accepted, idempotent, fields preserved, context unchanged; an observation bound to another context version is refused (`qualification/results/ftd-v2.9-observation-roundtrip-2026-12-18.json`). |
 | FTD29-10 | Generation profiles (atomic, balanced, …) | **NOT_APPLICABLE** | The handoff does not carry the generation profile. Its effects (`checks`, fixture details) are consumed. Profile is not selection or eligibility. |
+| FTD29-12 | PM-32 Azure runner setup/cleanup steps (`runner_step_offset`, `runner_trailing_steps`) | **IMPLEMENTED** | Validated in `FTD_METADATA_V1`; roles SETUP/CANONICAL/CLEANUP; the join compares canonical steps (false DEFINITION_MISMATCH before); oracle and check indexes stay canonical with the Azure index beside them; failed setup is BLOCKED/INCONCLUSIVE, failed cleanup a residual-state note (`tests/test_ftd_runner_steps.py`). Fixture `runner_wire` comes from FTD's own code at `720a133`. No live Azure read. |
 | FTD29-11 | Producer gaps reported to FTD | **Owner: FTD maintainer** | See [FTD compatibility](../references/ftd-compatibility.md#interoperability-observations-for-ftd-not-changed-from-here): URL credentials and unverified RESULT observations are accepted by `contribute`. |
 
 ## Native execution (PR #5) (CP3)
@@ -95,6 +96,25 @@ Real runs on 2026-12-18: Windows 11, Python 3.12.10, Node 26.13.0, Playwright 1.
 13/13 match gold, 0 critical false PASS, 0 false FAIL. Without a review, all 13 imported as INCONCLUSIVE.
 
 Disclosure: the multi-actor rule was corrected after the runner-only import and before the review. With the first rule, 3002 FAIL@1 would have been INCONCLUSIVE (a missed failure, not a false PASS). This is one small corpus written by the same author as the runtime change; it is evidence for the mechanism, not a general API benchmark.
+
+### Q-FTD result (consolidated checks and variant rows)
+
+Real runs on 2026-12-18, same host and stack as Q1. The handoff is synthetic and contract-conformant, written for
+FTE (`qualification/dogfood/api/build_handoff.py`), not FTD output; FTD producer conformance is covered by the
+fixture. Local cases come from `fte.py handoff-cases`. Gold frozen before the automation was written
+(`gold-ftd.json`). Fresh independent reviewer on blinded packets (shuffled names, no gold), same model family,
+with per-check judgements. Record: `qualification/results/api-qftd-2026-12-18.json`.
+
+| Scenario | TC-101 (continue) | TC-102 rows | TC-103 (stop) |
+|---|---|---|---|
+| correct | PASS; checks PASS/PASS | Single PASS, Bulk PASS | PASS; checks PASS/PASS |
+| wrong-total | FAIL@2; TOTAL FAIL, STOCK PASS | PASS, PASS | FAIL@2; TOTAL FAIL, STOCK NOT_EVALUATED_DEPENDENCY |
+| bulk-cancel-noop | PASS | Single PASS, **Bulk FAIL@2** | PASS |
+
+18/18 match gold (12 results, 6 check sets), 0 critical false PASS. Runner-only import: 12/12 INCONCLUSIVE.
+Limits: one author for service, cases, automation and runtime change; the reviewer marked steps that did not run
+(after a hard failure) FAITHFUL from code. FTE does not let that turn into a check PASS, because the check rule
+requires executed steps.
 
 ## Efficiency, portability, distribution (CP4)
 

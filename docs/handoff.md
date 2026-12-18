@@ -11,8 +11,8 @@ commits; nothing depends on chat memory, temporary files or local credentials.
 - Item status: [implementation ledger](implementation-ledger.md). The v0.2.0 history is in
   [reconciliation](reconciliation.md).
 - `VERSION` is still 0.2.0. Version bump, merge, tag and release wait for the owner.
-- FTD reference: PR #8 snapshot `d39ce14` (fixture pinned). The PR head was `7c48286` at the end of the round and is
-  not integrated. Re-generate the fixture at the integration milestone or the v2.9.0 tag.
+- FTD reference: PR #8 head `720a133` (fixture regenerated there; PM-32 runner steps included). FTD v2.9.0 is not
+  tagged yet: re-generate the fixture at the tag.
 
 ## Reproduce
 
@@ -23,6 +23,8 @@ commits; nothing depends on chat memory, temporary files or local credentials.
 | Observation round trip | `python -I qualification/ftd-compat/observation_roundtrip.py FTD_CHECKOUT OUT.json` |
 | Tool inventory | `python scripts/fte.py doctor --cwd qualification/dogfood` |
 | API Q1 | `cd qualification/dogfood && npm ci`, then `python qualification/dogfood/api/run_api.py run`, an independent review into `qualification/dogfood/api/reviews/`, then `run_api.py score` |
+| Q-FTD (checks, variant rows) | `python qualification/dogfood/api/build_handoff.py`, `run_qftd.py run`, an independent review into `qualification/dogfood/api/reviews-ftd/`, then `run_qftd.py score` |
+| Handoff-only local cases | `python scripts/fte.py handoff-cases --handoff H --out .fte/cases.json` |
 | Shelfwise/Appointly | `qualification/dogfood/README.md`. If the Playwright 1.64 browser build is not cached, `FTE_BROWSER_CHANNEL=msedge` (or `chrome`) uses an installed browser. |
 
 Committed API reviews are bound to evidence digests from the 2026-12-18 run. A fresh run needs a fresh review;
@@ -30,7 +32,7 @@ the raw evidence under `.fte/` is not committed.
 
 ## Last checks
 
-Full suite at the integration branch head, on Windows 11: Python 3.12.10 and 3.11.18, 260 tests, 1 skip
+Full suite at the integration branch head, on Windows 11: Python 3.12.10 and 3.11.18, 286 tests, 1 skip
 (symlink, no privilege). Linux containers were not re-run; CI (Linux, 3.11) runs on push.
 
 ## Open work, in priority order
@@ -38,10 +40,11 @@ Full suite at the integration branch head, on Windows 11: Python 3.12.10 and 3.1
 1. Owner decisions: close PRs #4/#5, review the integration PR, decide the version (proposed 0.3.0 once the
    FTD v2.9.0 tag is re-checked).
 2. JF-01 real-run control: a shortcut that replaces a required menu, two shells, with an independent review.
-3. Variant-row result identity (FTD29-05) and the FTD `definition_digest` in bindings for handoff-only runs (JF-03).
-4. A second API runner (Hurl or Bruno) only when a case needs it, with installation approved. The same applies to
+3. A real lost-response run through the journal (`certainty=UNCERTAIN`, `reconcile`).
+4. Egress/destination controls for native runs (Q6) and schedule-driven isolation/parallel phases.
+5. A second API runner (Hurl or Bruno) only when a case needs it, with installation approved. The same applies to
    Schemathesis and k6 in an authorized lab.
-5. Live Azure qualification, fresh-session activation, arms A/B and a different-model or human reviewer: each needs
+6. Live Azure qualification, fresh-session activation, arms A/B and a different-model or human reviewer: each needs
    owner authorization.
 
 ## Rules that carry over

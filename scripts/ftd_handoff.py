@@ -398,10 +398,12 @@ def check_verdicts(row: dict[str, Any], result: dict[str, Any], offset: int = 0)
                 verdict, why = "FAIL", f"verified failure at step {failed}"
             elif max(refs) < failed and all(_step_passed(steps.get(r)) for r in refs):
                 verdict, why = "PASS", f"its steps completed with passing assertions before step {failed} failed"
-            elif not row.get("continue_after_failure"):
+            elif min(refs) > failed and not row.get("continue_after_failure"):
                 verdict, why = CHECK_NOT_EVALUATED, f"FTD declares no continuation after a failed check (step {failed})"
+            elif min(refs) > failed:
+                verdict, why = _later_check(check, refs, result, steps, failed)
             else:
-                verdict, why = CHECK_NOT_EVALUATED, f"not verified after the failure at step {failed}"
+                verdict, why = CHECK_NOT_EVALUATED, f"its steps straddle the failure at step {failed}"
         elif status in ("PASS", "FAIL"):  # a PASS/FAIL without assertion-level verification decides nothing
             verdict, why = "INCONCLUSIVE", f"unverified {status} ({(result.get('verification') or {}).get('level')})"
         else:
@@ -409,6 +411,29 @@ def check_verdicts(row: dict[str, Any], result: dict[str, Any], offset: int = 0)
         verdicts.append({"claim_id": check["claim_id"], "step_refs": check["step_refs"],
                          **({"runner_steps": refs} if offset else {}), "verdict": verdict, "basis": why})
     return verdicts
+
+
+def _later_check(check: dict[str, Any], refs: list[int], result: dict[str, Any], steps: dict, failed: int) -> tuple[str, str]:
+    """A check after an earlier failed check, when FTD allows continuing: its own independent oracle decides, but only
+    from executed evidence with no blocking flag or review objection on its steps. A second FAIL also needs the
+    reviewer's per-check diagnosis; otherwise it is not evaluated."""
+    iterations = (result.get("verification") or {}).get("iterations") or []
+    if len(iterations) != 1:
+        return CHECK_NOT_EVALUATED, "per-check evidence needs exactly one bound execution"
+    iteration = iterations[0]
+    objections = [f for f in iteration.get("blocking_flags") or [] if f.get("step") in refs
+                  or (f.get("step") is None and f["code"].startswith("REVIEW_"))]
+    if objections:
+        return CHECK_NOT_EVALUATED, "blocking evidence or review objection on its steps: " + \
+            ",".join(sorted({f["code"] for f in objections}))
+    if all(_step_passed(steps.get(r)) for r in refs):
+        return "PASS", f"its own oracle was executed and passed after the failure at step {failed}"
+    executed = all(steps.get(r) and steps[r].get("executed") and all(a.get("executed") for a in steps[r].get("assertions") or [])
+                   for r in refs)
+    judged = ((iteration.get("review") or {}).get("checks") or {}).get(check["claim_id"]) or {}
+    if executed and judged.get("verdict") == "FAIL" and judged.get("diagnosis") == "PRODUCT_DEFECT":
+        return "FAIL", f"its own oracle failed after the failure at step {failed}; reviewer diagnosed a product defect"
+    return CHECK_NOT_EVALUATED, f"not verified after the failure at step {failed}"
 
 
 def _step_passed(step: dict[str, Any] | None) -> bool:

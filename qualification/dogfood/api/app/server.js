@@ -3,6 +3,7 @@
 //   wrong-total         order total ignores the quantity
 //   auditor-can-create  the read-only AUDITOR role may create orders
 //   cancel-noop         cancel answers 200 but changes nothing (the status-only false green)
+//   bulk-cancel-noop    the bulk cancel endpoint answers 200 but changes nothing; single cancel works
 'use strict';
 const http = require('http');
 
@@ -63,6 +64,17 @@ const server = http.createServer(async (req, res) => {
     const order = { id: nextId++, item_id: item.id, quantity, total_cents: total, status: 'OPEN', created_by: who.user };
     orders.set(order.id, order);
     return send(res, 201, order);
+  }
+  if (req.method === 'POST' && url.pathname === '/api/orders/cancel') {
+    if (who.role !== 'CLERK') return send(res, 403, { error: 'forbidden' });
+    const input = await body(req);
+    const ids = input && Array.isArray(input.ids) ? input.ids : [];
+    const found = ids.map(id => orders.get(Number(id)));
+    if (!ids.length || found.some(o => !o || o.status === 'CANCELLED')) return send(res, 409, { error: 'not cancellable' });
+    if (!FAULTS.has('bulk-cancel-noop')) {
+      for (const order of found) { order.status = 'CANCELLED'; items[order.item_id].stock += order.quantity; }
+    }
+    return send(res, 200, { ok: true, cancelled: ids.length });
   }
   if (parts[1] === 'orders' && parts[2]) {
     const order = orders.get(Number(parts[2]));

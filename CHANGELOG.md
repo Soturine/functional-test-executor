@@ -17,6 +17,22 @@ Not released. Ledger: `docs/implementation-ledger.md`.
 - `fte.py doctor`: read-only native tool inventory.
 - Qualification: Tallyhouse synthetic API (Q1), real Playwright `APIRequestContext` runs, independent review,
   13/13 against frozen gold. Harness: UTF-8 runner output on Windows, optional `FTE_BROWSER_CHANNEL`.
+- FTD PM-32 Azure runner steps: `runner_step_offset`/`runner_trailing_steps` in `FTD_METADATA_V1` give each Azure
+  step a role (SETUP, CANONICAL, CLEANUP). The definition join compares canonical steps only (it reported a false
+  mismatch before) and oracle and check indexes stay canonical. A failed setup step is BLOCKED/INCONCLUSIVE, a
+  failed cleanup step is a non-blocking residual-state note.
+- Variant-row identity: a binding may declare `variant_row` (one of the case's declared rows); results, reviews,
+  reports and CTRF keep one row per (case, point, row). A row result is never published as an Azure outcome.
+- `fte.py handoff-cases`: local cases (`fte.local-cases.v1`) from a handoff, bound to `export_key` +
+  `definition_digest`, for runs without Azure; results carry the `ftd` binding.
+- Consolidated checks with `continue_after_failure: true`: a later check whose own oracle ran keeps its own PASS
+  (no blocking flag or review objection on its steps); a second FAIL needs the reviewer's per-check diagnosis.
+- Journal: `reconcile` event with a typed finding (NO_EFFECT_FOUND, EFFECT_FOUND_COMPENSATED, EFFECT_FOUND_KEPT,
+  UNDETERMINED) and `external-effect certainty=UNCERTAIN`. An uncertain effect needs reconciliation even when the
+  attempt ended; a kept or undetermined effect is MANUAL_RECONCILIATION_REQUIRED. The bare `reconciled=true` flag
+  no longer releases a retry.
+- Q-FTD dogfood: synthetic handoff (consolidated, no-continuation and two variant rows) run for real on Tallyhouse,
+  independent review, 18/18 against frozen gold.
 - Docs: PR #4, PR #5 and the adaptive assurance note are carried in under `docs/history/`.
 
 ## 0.2.0 (2026-12-07)

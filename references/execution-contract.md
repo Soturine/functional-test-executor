@@ -14,6 +14,10 @@ configuration. A case in several suites is still one definition; nothing fans ou
 may legitimately disagree. Parameter iterations are separate instances. A case aggregates to PASS only when every
 selected instance is PASS.
 
+A binding may also declare `variant_row` (`{"matrix", "values"}`), one of the case's declared FTD variant rows.
+The instance is then `(case, point, iteration, row)`; reviews and reports carry the row, and a row result is reported
+locally only, never published as an Azure Test Point outcome. Undeclared rows are refused.
+
 ## Native Playwright path (binding `fte.binding.v2`)
 
 1. The agent reads the case and writes automation with **one `test.step` per written step**. Each step's title
@@ -113,7 +117,16 @@ The plan also carries (FTD v2.8–v2.9, all optional, malformed values refused):
   human guidance.
 
 `fte.py checks --handoff H --cases C --results R` splits a consolidated case into per-check verdicts using only a
-verified result. A check after a failure is `NOT_EVALUATED_DEPENDENCY`. An unverified PASS/FAIL gives INCONCLUSIVE.
+verified result. Checks before the failure keep their PASS when their steps passed. After the failure:
+`continue_after_failure: false` gives `NOT_EVALUATED_DEPENDENCY`; with `true`, a later check whose own oracle ran
+(one bound execution, no blocking flag or review objection on its steps) keeps its PASS, and a later FAIL needs the
+reviewer's per-check judgement (`checks: {claim_id: {verdict, diagnosis}}` in the review item) with a
+PRODUCT_DEFECT diagnosis. An unverified PASS/FAIL gives INCONCLUSIVE. Azure runner setup/cleanup steps (PM-32) are
+mapped back: `step_refs` stay canonical, `runner_steps` gives the Azure index.
+
+`fte.py handoff-cases --handoff H --out C` writes `fte.local-cases.v1` local cases for a run without Azure: each
+case is bound to `export_key` + `definition_digest`, carries its declared variant rows and handoff facets, and has
+one local point. Results of such runs carry `ftd: {export_key, definition_digest}`; they are never published.
 
 `fte.py context --context F [--handoff H]` validates an optional `ftd-project-context/1` document or slice and
 binds it to the handoff. `fte.py observe` writes an `ftd-execution-observation/1` record locally. A RESULT
@@ -130,9 +143,12 @@ expected result, never just a runner failure.
 
 `fte.py journal init|record|status` keeps an append-only, hash-chained journal (`fte.journal.v1`). Events:
 `attempt-start`, `setup-done`, `external-effect`, `evidence`, `native-complete`, `result-materialized`,
-`cleanup`, `attempt-end`. `status` derives a conservative next action per instance (`EXECUTE`,
-`SAFE_CASE_RESTART`, `REIMPORT_EVIDENCE`, `RECONCILE_BEFORE_RETRY`, `CLEANUP_FAILED_REVIEW_RESIDUAL_STATE`,
-`STALE_CASE_REVISION`). Restart is case-level only, and only when no external effect or fixture state may remain. A later success never replaces an earlier failed attempt.
+`cleanup`, `attempt-end`, `reconcile`. `status` derives a conservative next action per instance (`EXECUTE`,
+`SAFE_CASE_RESTART`, `REIMPORT_EVIDENCE`, `RECONCILE_BEFORE_RETRY`, `MANUAL_RECONCILIATION_REQUIRED`,
+`CLEANUP_FAILED_REVIEW_RESIDUAL_STATE`, `STALE_CASE_REVISION`). An `external-effect` with `certainty=UNCERTAIN`
+(response lost, timeout) needs a `reconcile` event even when the attempt ended. The agent reads the system of record
+and records `finding` (NO_EFFECT_FOUND, EFFECT_FOUND_COMPENSATED, EFFECT_FOUND_KEPT, UNDETERMINED) and `observed`.
+Only the first two release a retry; the runtime never decides the system state. Restart is case-level only, and only when no external effect or fixture state may remain. A later success never replaces an earlier failed attempt.
 
 ## Maintenance (`fte.reexecution-plan.v1`)
 

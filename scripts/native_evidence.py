@@ -283,6 +283,10 @@ def review_flags(item: dict[str, Any] | None, reviewer: dict[str, Any] | None, b
     summary = {"present": item is not None, "independent": bool(reviewer and reviewer.get("independent_of_author")),
                "reviewer": (reviewer or {}).get("identity"), "verdict": (item or {}).get("verdict"),
                "diagnosis": _diagnosis(item)}
+    if isinstance((item or {}).get("checks"), dict):
+        # optional per-check judgement of a consolidated FTD case (one verdict per independent oracle)
+        summary["checks"] = {str(k): {"verdict": (v or {}).get("verdict"), "diagnosis": _diagnosis(v)}
+                             for k, v in item["checks"].items()}
     if item is None:
         return [_flag("REVIEW_MISSING")], summary
     flags = []
@@ -428,6 +432,7 @@ def evaluate_binding(binding: dict[str, Any], case: dict[str, Any], test: dict[s
         "duration_ms": sum(int(a.get("duration_ms") or 0) for a in attempts),
         "steps": analysis["steps"], "flags": flags, "review": review_summary,
         "review_flags": [f["code"] for f in review], "level": level, "reasons": reasons,
+        "blocking_flags": [{"code": f["code"], "step": f.get("step")} for f in flags + review if f["blocking"]],
         "earliest_failure": earliest, "native_test": {"file": binding["file"], "title": binding["title"],
                                                       "project": binding["project"]},
         "automation_sha256": automation,

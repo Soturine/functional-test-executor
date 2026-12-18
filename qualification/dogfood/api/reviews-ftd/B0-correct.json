@@ -1,0 +1,273 @@
+{
+ "schema": "fte.review.v1",
+ "reviewer": {
+  "kind": "agent",
+  "identity": "independent-reviewer-subagent",
+  "independent_of_author": true,
+  "limitations": "same model family as the automation author; reviewed from packets only"
+ },
+ "items": [
+  {
+   "test_case_id": 1,
+   "test_point_id": 1,
+   "iteration": null,
+   "case_digest": "c52a5fc825b83ed3ae502973a26adffc6838e022f177c3019df86c717653419c",
+   "automation_sha256": "0387f7b4c85bab617d92161c67412062c7f342eb75d60e00d09a1bcc193edca8",
+   "evidence_sha256": "c1ba5ac88e9f87f5328bb65b1e6950253e544b3819bf9cdf7810d2806b7757f3",
+   "verdict": "PASS",
+   "steps": {
+    "1": {
+     "verdict": "FAITHFUL",
+     "rationale": "Creates an isolated CLERK_A context (identity confirmed via /api/me) and POSTs an order for 3 units of ITEM-X; checks 201 and status OPEN.",
+     "observed_actions": [
+      "Create request context",
+      "GET",
+      "POST"
+     ]
+    },
+    "2": {
+     "verdict": "FAITHFUL",
+     "rationale": "GETs the order by its returned id and compares total_cents to 3 x the unit_price_cents read from ITEM-X.",
+     "observed_actions": [
+      "GET",
+      "GET"
+     ]
+    },
+    "3": {
+     "verdict": "FAITHFUL",
+     "rationale": "GETs ITEM-X and checks stock equals 7.",
+     "observed_actions": [
+      "GET"
+     ]
+    }
+   },
+   "assertions": {
+    "A1.1": {
+     "verdict": "FAITHFUL",
+     "rationale": "Status 201 verifies the order was created (step 1 expected)."
+    },
+    "A1.2": {
+     "verdict": "FAITHFUL",
+     "rationale": "Checks returned status is OPEN, matching step 1 expected."
+    },
+    "A2.1": {
+     "verdict": "FAITHFUL",
+     "rationale": "Compares the persisted (read-back) total to 3 x ITEM_X unit price, matching step 2 expected."
+    },
+    "A3.1": {
+     "verdict": "FAITHFUL",
+     "rationale": "Checks ITEM_X stock equals 7, matching step 3 expected."
+    }
+   },
+   "interception": "NONE",
+   "diagnosis": null,
+   "checks": {
+    "CLAIM-TOTAL": {
+     "verdict": "PASS",
+     "diagnosis": null
+    },
+    "CLAIM-STOCK": {
+     "verdict": "PASS",
+     "diagnosis": null
+    }
+   }
+  },
+  {
+   "test_case_id": 2,
+   "test_point_id": 2,
+   "iteration": null,
+   "variant_row": {
+    "matrix": "Cancel channel",
+    "values": [
+     "Single cancel"
+    ]
+   },
+   "case_digest": "799e2b0b142d45034287d1504579c3cec9d192a66ae6e2b239df970986cb2bbd",
+   "automation_sha256": "0387f7b4c85bab617d92161c67412062c7f342eb75d60e00d09a1bcc193edca8",
+   "evidence_sha256": "c1ba5ac88e9f87f5328bb65b1e6950253e544b3819bf9cdf7810d2806b7757f3",
+   "verdict": "PASS",
+   "steps": {
+    "1": {
+     "verdict": "FAITHFUL",
+     "rationale": "Creates CLERK_A context, POSTs an order for 2 units of ITEM-X, checks 201, then reads ITEM-X and checks stock is 8.",
+     "observed_actions": [
+      "Create request context",
+      "GET",
+      "POST",
+      "GET"
+     ]
+    },
+    "2": {
+     "verdict": "FAITHFUL",
+     "rationale": "Cancels via the channel of the variant row (single: POST /orders/{id}/cancel; bulk: POST /orders/cancel with ids), checks 200, reads the order back and checks CANCELLED.",
+     "observed_actions": [
+      "POST",
+      "GET"
+     ]
+    },
+    "3": {
+     "verdict": "FAITHFUL",
+     "rationale": "GETs ITEM-X and checks stock equals 10.",
+     "observed_actions": [
+      "GET"
+     ]
+    }
+   },
+   "assertions": {
+    "A1.1": {
+     "verdict": "FAITHFUL",
+     "rationale": "Status 201 verifies the order was created (step 1 expected)."
+    },
+    "A1.2": {
+     "verdict": "FAITHFUL",
+     "rationale": "Checks ITEM_X stock is 8 after creation, matching step 1 expected."
+    },
+    "A2.1": {
+     "verdict": "FAITHFUL",
+     "rationale": "Checks the cancel request was accepted (200); supporting check for step 2."
+    },
+    "A2.2": {
+     "verdict": "FAITHFUL",
+     "rationale": "Reads the order back and checks status CANCELLED, matching step 2 expected."
+    },
+    "A3.1": {
+     "verdict": "FAITHFUL",
+     "rationale": "Checks ITEM_X stock is back to 10, matching step 3 expected."
+    }
+   },
+   "interception": "NONE",
+   "diagnosis": null
+  },
+  {
+   "test_case_id": 2,
+   "test_point_id": 2,
+   "iteration": null,
+   "variant_row": {
+    "matrix": "Cancel channel",
+    "values": [
+     "Bulk cancel"
+    ]
+   },
+   "case_digest": "799e2b0b142d45034287d1504579c3cec9d192a66ae6e2b239df970986cb2bbd",
+   "automation_sha256": "0387f7b4c85bab617d92161c67412062c7f342eb75d60e00d09a1bcc193edca8",
+   "evidence_sha256": "c1ba5ac88e9f87f5328bb65b1e6950253e544b3819bf9cdf7810d2806b7757f3",
+   "verdict": "PASS",
+   "steps": {
+    "1": {
+     "verdict": "FAITHFUL",
+     "rationale": "Creates CLERK_A context, POSTs an order for 2 units of ITEM-X, checks 201, then reads ITEM-X and checks stock is 8.",
+     "observed_actions": [
+      "Create request context",
+      "GET",
+      "POST",
+      "GET"
+     ]
+    },
+    "2": {
+     "verdict": "FAITHFUL",
+     "rationale": "Cancels via the channel of the variant row (single: POST /orders/{id}/cancel; bulk: POST /orders/cancel with ids), checks 200, reads the order back and checks CANCELLED.",
+     "observed_actions": [
+      "POST",
+      "GET"
+     ]
+    },
+    "3": {
+     "verdict": "FAITHFUL",
+     "rationale": "GETs ITEM-X and checks stock equals 10.",
+     "observed_actions": [
+      "GET"
+     ]
+    }
+   },
+   "assertions": {
+    "A1.1": {
+     "verdict": "FAITHFUL",
+     "rationale": "Status 201 verifies the order was created (step 1 expected)."
+    },
+    "A1.2": {
+     "verdict": "FAITHFUL",
+     "rationale": "Checks ITEM_X stock is 8 after creation, matching step 1 expected."
+    },
+    "A2.1": {
+     "verdict": "FAITHFUL",
+     "rationale": "Checks the cancel request was accepted (200); supporting check for step 2."
+    },
+    "A2.2": {
+     "verdict": "FAITHFUL",
+     "rationale": "Reads the order back and checks status CANCELLED, matching step 2 expected."
+    },
+    "A3.1": {
+     "verdict": "FAITHFUL",
+     "rationale": "Checks ITEM_X stock is back to 10, matching step 3 expected."
+    }
+   },
+   "interception": "NONE",
+   "diagnosis": null
+  },
+  {
+   "test_case_id": 3,
+   "test_point_id": 3,
+   "iteration": null,
+   "case_digest": "bff0ed8d12fad75db03bf8d25e4adbd1ea318d76f40838f4599d08fda35c127d",
+   "automation_sha256": "0387f7b4c85bab617d92161c67412062c7f342eb75d60e00d09a1bcc193edca8",
+   "evidence_sha256": "c1ba5ac88e9f87f5328bb65b1e6950253e544b3819bf9cdf7810d2806b7757f3",
+   "verdict": "PASS",
+   "steps": {
+    "1": {
+     "verdict": "FAITHFUL",
+     "rationale": "Creates an isolated CLERK_A context (identity confirmed via /api/me) and POSTs an order for 3 units of ITEM-X; checks 201 and status OPEN.",
+     "observed_actions": [
+      "Create request context",
+      "GET",
+      "POST"
+     ]
+    },
+    "2": {
+     "verdict": "FAITHFUL",
+     "rationale": "GETs the order by its returned id and compares total_cents to 3 x the unit_price_cents read from ITEM-X.",
+     "observed_actions": [
+      "GET",
+      "GET"
+     ]
+    },
+    "3": {
+     "verdict": "FAITHFUL",
+     "rationale": "GETs ITEM-X and checks stock equals 7.",
+     "observed_actions": [
+      "GET"
+     ]
+    }
+   },
+   "assertions": {
+    "A1.1": {
+     "verdict": "FAITHFUL",
+     "rationale": "Status 201 verifies the order was created (step 1 expected)."
+    },
+    "A1.2": {
+     "verdict": "FAITHFUL",
+     "rationale": "Checks returned status is OPEN, matching step 1 expected."
+    },
+    "A2.1": {
+     "verdict": "FAITHFUL",
+     "rationale": "Compares the persisted (read-back) total to 3 x ITEM_X unit price, matching step 2 expected."
+    },
+    "A3.1": {
+     "verdict": "FAITHFUL",
+     "rationale": "Checks ITEM_X stock equals 7, matching step 3 expected."
+    }
+   },
+   "interception": "NONE",
+   "diagnosis": null,
+   "checks": {
+    "CLAIM-TOTAL": {
+     "verdict": "PASS",
+     "diagnosis": null
+    },
+    "CLAIM-STOCK": {
+     "verdict": "PASS",
+     "diagnosis": null
+    }
+   }
+  }
+ ]
+}

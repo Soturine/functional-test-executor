@@ -74,6 +74,15 @@ candidate consumes them (see the [execution contract](execution-contract.md#opti
   is NOT_BOUND), and FTE's observations are accepted by FTD's `contribute` (record
   `qualification/results/ftd-v2.9-observation-roundtrip-2026-12-18.json`).
 
+Azure runner steps (FTD PM-32, `--setup-step`, already in `d39ce14`, unchanged at `720a133`): Azure steps are
+`[setup] + canonical + [cleanup]`, declared by `runner_step_offset` and `runner_trailing_steps` in
+`FTD_METADATA_V1`. FTE validates both (non-negative integers, at least one canonical step left), gives each step a
+`runner_role`, compares only canonical steps with the handoff (without this, a valid case was a false
+DEFINITION_MISMATCH), keeps `oracle_steps` and check `step_refs` canonical and reports the Azure index beside them.
+A failed setup step is never a product FAIL; a failed cleanup step leaves a residual-state note.
+
+The fixture is regenerated at PR #8 head `720a133`; the FTD v2.9.0 tag did not exist on 2026-12-18.
+
 Generation profiles are not in the handoff; FTE consumes their effects (checks, fixture details), not the profile.
 
 ## Interoperability observations for FTD (not changed from here)

@@ -57,8 +57,40 @@ class JournalTests(unittest.TestCase):
         self.assertEqual("RECONCILE_BEFORE_RETRY", self.action())
         with self.assertRaisesRegex(ValueError, "reconcile"):
             self.rec("attempt-start")
-        self.rec("attempt-start", reconciled=True)
+        with self.assertRaisesRegex(ValueError, "reconcile"):
+            self.rec("attempt-start", reconciled=True)  # a bare flag is no longer a reconciliation
+        self.rec("reconcile", finding="NO_EFFECT_FOUND", observed="fixture reset confirmed by read-back")
+        self.assertEqual("SAFE_CASE_RESTART", self.action())
+        self.rec("attempt-start")
         self.assertEqual(2, journal.status(self.path)["instances"][self.key]["attempts"])
+
+    def test_an_uncertain_effect_needs_reconciliation_even_after_the_attempt_ended(self):
+        self.rec("attempt-start")
+        self.rec("external-effect", description="POST /orders sent; response lost", certainty="UNCERTAIN")
+        self.rec("attempt-end", outcome="ERROR")
+        self.assertEqual("RECONCILE_BEFORE_RETRY", self.action())
+        with self.assertRaisesRegex(ValueError, "reconcile"):
+            self.rec("attempt-start")
+        for bad in ({"finding": "MAYBE", "observed": "x"}, {"finding": "NO_EFFECT_FOUND", "observed": " "}):
+            with self.subTest(bad=bad), self.assertRaises(ValueError):
+                self.rec("reconcile", **bad)
+        self.rec("reconcile", finding="UNDETERMINED", observed="order list unavailable")
+        self.assertEqual("MANUAL_RECONCILIATION_REQUIRED", self.action())
+        with self.assertRaisesRegex(ValueError, "human"):
+            self.rec("attempt-start")
+        self.rec("reconcile", finding="EFFECT_FOUND_COMPENSATED", observed="orphan order 7 found and cancelled")
+        self.assertEqual("DONE", self.action())
+        self.rec("attempt-start")
+        self.assertEqual(["ERROR"], journal.status(self.path)["instances"][self.key]["outcomes"])
+
+    def test_a_confirmed_effect_of_a_completed_attempt_needs_no_reconciliation(self):
+        self.rec("attempt-start")
+        self.rec("external-effect", description="order created")
+        self.rec("cleanup", status="ok")
+        self.rec("attempt-end", outcome="PASS")
+        self.assertEqual("DONE", self.action())
+        with self.assertRaises(ValueError):
+            self.rec("external-effect", description="x", certainty="PERHAPS")
 
     def test_interrupted_after_external_action_before_evidence(self):
         self.rec("attempt-start")

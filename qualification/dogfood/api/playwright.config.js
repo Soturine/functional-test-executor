@@ -5,7 +5,8 @@ const { defineConfig } = require('@playwright/test');
 const variant = process.env.FTE_VARIANT;
 module.exports = defineConfig({
   testDir: './automation',
-  ...(variant ? { testMatch: [`variants/${variant}`] } : { testIgnore: ['**/variants/**'] }),
+  // FTE_SPEC selects another spec (e.g. handoff.spec.js); by default only the Q1 cases run.
+  testMatch: variant ? [`variants/${variant}`] : [process.env.FTE_SPEC || 'orders.spec.js'],
   fullyParallel: false,
   workers: 1,
   retries: 0,

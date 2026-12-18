@@ -181,6 +181,27 @@ class ConsolidatedCheckTests(unittest.TestCase):
         result = self.result("FAIL", 2, [self.step(1), self.step(2, False), self.step(3)])
         self.assertEqual("NOT_EVALUATED_DEPENDENCY", self.verdicts(result, row)["CLAIM-003"])
 
+    def continued(self, step3_passed=True, flags=(), checks=None):
+        result = self.result("FAIL", 2, [self.step(1), self.step(2, False), self.step(3, step3_passed)])
+        result["verification"]["iterations"] = [{"blocking_flags": list(flags),
+                                                 "review": {"checks": checks} if checks else {}}]
+        return result
+
+    def test_a_later_independent_oracle_that_ran_after_a_failure_keeps_its_own_pass(self):
+        self.assertEqual({"CLAIM-002": "FAIL", "CLAIM-003": "PASS"}, self.verdicts(self.continued()))
+
+    def test_a_later_pass_is_withheld_when_its_step_carries_blocking_evidence(self):
+        for flag in ({"code": "LITERAL_ASSERTION", "step": 3}, {"code": "REVIEW_STEP_NOT_FAITHFUL", "step": None}):
+            with self.subTest(flag=flag):
+                self.assertEqual("NOT_EVALUATED_DEPENDENCY", self.verdicts(self.continued(flags=[flag]))["CLAIM-003"])
+
+    def test_a_second_failure_needs_the_reviewer_per_check_diagnosis(self):
+        self.assertEqual("NOT_EVALUATED_DEPENDENCY", self.verdicts(self.continued(False))["CLAIM-003"])
+        judged = {"CLAIM-003": {"verdict": "FAIL", "diagnosis": "PRODUCT_DEFECT"}}
+        self.assertEqual("FAIL", self.verdicts(self.continued(False, checks=judged))["CLAIM-003"])
+        judged = {"CLAIM-003": {"verdict": "FAIL", "diagnosis": "HARNESS_DEFECT"}}
+        self.assertEqual("NOT_EVALUATED_DEPENDENCY", self.verdicts(self.continued(False, checks=judged))["CLAIM-003"])
+
     def test_unverified_or_inconclusive_results_are_never_split_into_pass_or_fail(self):
         for result in (self.result("INCONCLUSIVE"), self.result("FAIL", 2, level="RUNNER_ONLY"),
                        self.result("PASS", level="RUNNER_ONLY")):

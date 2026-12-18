@@ -1,0 +1,356 @@
+{
+ "schema": "ftd-execution-handoff/1",
+ "producer": {
+  "release": "synthetic, not FTD output",
+  "generator": "qualification/dogfood/api/build_handoff.py"
+ },
+ "source": {
+  "run_id": "tallyhouse-synthetic",
+  "canonical_digest": "90cebb8f2f97f59a1490546182032ba30dce33ce8f5f536689259452b71022ad",
+  "adr_run_id": null,
+  "effective_digest": "90cebb8f2f97f59a1490546182032ba30dce33ce8f5f536689259452b71022ad"
+ },
+ "output_locale": "en",
+ "rules": [
+  "identity is export_key + definition_digest, never the title"
+ ],
+ "variant_matrices": [
+  {
+   "name": "Cancel channel",
+   "axes": [
+    "Channel"
+   ],
+   "rows": [
+    {
+     "values": [
+      "Single cancel"
+     ],
+     "cases": [
+      "TC-102"
+     ],
+     "evidence": {
+      "source": "docs/orders.md",
+      "reference": "cancel"
+     }
+    },
+    {
+     "values": [
+      "Bulk cancel"
+     ],
+     "cases": [
+      "TC-102"
+     ],
+     "evidence": {
+      "source": "docs/orders.md",
+      "reference": "bulk cancel"
+     }
+    }
+   ]
+  }
+ ],
+ "test_cases": [
+  {
+   "export_key": "canonical:TC-101",
+   "case_id": "TC-101",
+   "definition_digest": "e0967612d3a037a91b17b13268bcb88e64c63abdddbe11d418c9f17bd565d4e1",
+   "title": "Order creation persists its total and reserves stock",
+   "objective": "Order creation persists its total and reserves stock",
+   "priority": "HIGH",
+   "test_basis": "ACCEPTANCE",
+   "primary_type": "FUNCTIONAL",
+   "status": "READY",
+   "execution": {
+    "eligibility": "ELIGIBLE",
+    "blocking_questions": [],
+    "readiness": "READY",
+    "readiness_blockers": [],
+    "automation_suitability": "HIGH",
+    "automation_layer": "API"
+   },
+   "preconditions": [
+    "The Tallyhouse service is reset: ITEM_X has unit price 1250 cents and stock 10."
+   ],
+   "test_data": [
+    {
+     "name": "CLERK_A",
+     "description": "synthetic clerk role allowed to create and cancel orders",
+     "how_to_obtain": "use the synthetic clerk token of the test service"
+    },
+    {
+     "name": "ITEM_X",
+     "description": "catalog item with stock 10 after reset"
+    }
+   ],
+   "steps": [
+    {
+     "step": 1,
+     "action": "As CLERK_A, create an order for 3 units of ITEM_X.",
+     "expected_result": "The order is created with status OPEN."
+    },
+    {
+     "step": 2,
+     "action": "Read the created order back by its id.",
+     "expected_result": "The persisted total is 3 times the ITEM_X unit price."
+    },
+    {
+     "step": 3,
+     "action": "Read ITEM_X.",
+     "expected_result": "The ITEM_X stock is 7."
+    }
+   ],
+   "oracle_steps": [
+    2,
+    3
+   ],
+   "postconditions": [],
+   "cleanup": [],
+   "state_contract": "REQUIRES_FIXTURE_RESET",
+   "restoration": "REQUIRES_FIXTURE_RESET",
+   "request_contract": null,
+   "execution_variants": [],
+   "configuration_applicability": null,
+   "questions": [],
+   "trace": {
+    "requirement_refs": [
+     "REQ-ORD"
+    ],
+    "source_identifiers": [],
+    "source_refs": []
+   },
+   "lineage": {
+    "origin": "CANONICAL",
+    "state": "ACTIVE",
+    "aliases": [],
+    "superseded_by": null,
+    "consolidated_into": null,
+    "declared": {},
+    "maintenance": []
+   },
+   "checks": [
+    {
+     "claim_id": "CLAIM-TOTAL",
+     "step_refs": [
+      2
+     ],
+     "failure_domain": "order pricing",
+     "expected": "The persisted total is 3 times the ITEM_X unit price."
+    },
+    {
+     "claim_id": "CLAIM-STOCK",
+     "step_refs": [
+      3
+     ],
+     "failure_domain": "stock reservation",
+     "expected": "The ITEM_X stock is 7."
+    }
+   ],
+   "continue_after_failure": true
+  },
+  {
+   "export_key": "canonical:TC-102",
+   "case_id": "TC-102",
+   "definition_digest": "c580c2e6d1d368e96c29a9eae5bfa3e48613ac114970bf086cc7ecd4b278a959",
+   "title": "Cancelling an order releases its stock",
+   "objective": "Cancelling an order releases its stock",
+   "priority": "HIGH",
+   "test_basis": "ACCEPTANCE",
+   "primary_type": "FUNCTIONAL",
+   "status": "READY",
+   "execution": {
+    "eligibility": "ELIGIBLE",
+    "blocking_questions": [],
+    "readiness": "READY",
+    "readiness_blockers": [],
+    "automation_suitability": "HIGH",
+    "automation_layer": "API"
+   },
+   "preconditions": [
+    "The Tallyhouse service is reset: ITEM_X has unit price 1250 cents and stock 10."
+   ],
+   "test_data": [
+    {
+     "name": "CLERK_A",
+     "description": "synthetic clerk role allowed to create and cancel orders",
+     "how_to_obtain": "use the synthetic clerk token of the test service"
+    },
+    {
+     "name": "ITEM_X",
+     "description": "catalog item with stock 10 after reset"
+    }
+   ],
+   "steps": [
+    {
+     "step": 1,
+     "action": "As CLERK_A, create an order for 2 units of ITEM_X.",
+     "expected_result": "The order is created and ITEM_X stock is 8."
+    },
+    {
+     "step": 2,
+     "action": "Cancel the order through the channel of the variant row.",
+     "expected_result": "Reading the order back shows CANCELLED."
+    },
+    {
+     "step": 3,
+     "action": "Read ITEM_X.",
+     "expected_result": "The ITEM_X stock is back to 10."
+    }
+   ],
+   "oracle_steps": [
+    2,
+    3
+   ],
+   "postconditions": [],
+   "cleanup": [],
+   "state_contract": "REQUIRES_FIXTURE_RESET",
+   "restoration": "REQUIRES_FIXTURE_RESET",
+   "request_contract": null,
+   "execution_variants": [],
+   "configuration_applicability": null,
+   "questions": [],
+   "trace": {
+    "requirement_refs": [
+     "REQ-ORD"
+    ],
+    "source_identifiers": [],
+    "source_refs": []
+   },
+   "lineage": {
+    "origin": "CANONICAL",
+    "state": "ACTIVE",
+    "aliases": [],
+    "superseded_by": null,
+    "consolidated_into": null,
+    "declared": {},
+    "maintenance": []
+   },
+   "variant_rows": [
+    {
+     "matrix": "Cancel channel",
+     "axes": [
+      "Channel"
+     ],
+     "values": [
+      "Single cancel"
+     ],
+     "judged_with": [],
+     "evidence": {
+      "source": "docs/orders.md",
+      "reference": "cancel"
+     }
+    },
+    {
+     "matrix": "Cancel channel",
+     "axes": [
+      "Channel"
+     ],
+     "values": [
+      "Bulk cancel"
+     ],
+     "judged_with": [],
+     "evidence": {
+      "source": "docs/orders.md",
+      "reference": "bulk cancel"
+     }
+    }
+   ]
+  },
+  {
+   "export_key": "canonical:TC-103",
+   "case_id": "TC-103",
+   "definition_digest": "6aa81bc334038ac3613ead0332af104f2d4c139b1caba3d455bed7f0c1d4c54a",
+   "title": "Order creation persists its total and reserves stock, stopping at the first failed check",
+   "objective": "Order creation persists its total and reserves stock, stopping at the first failed check",
+   "priority": "HIGH",
+   "test_basis": "ACCEPTANCE",
+   "primary_type": "FUNCTIONAL",
+   "status": "READY",
+   "execution": {
+    "eligibility": "ELIGIBLE",
+    "blocking_questions": [],
+    "readiness": "READY",
+    "readiness_blockers": [],
+    "automation_suitability": "HIGH",
+    "automation_layer": "API"
+   },
+   "preconditions": [
+    "The Tallyhouse service is reset: ITEM_X has unit price 1250 cents and stock 10."
+   ],
+   "test_data": [
+    {
+     "name": "CLERK_A",
+     "description": "synthetic clerk role allowed to create and cancel orders",
+     "how_to_obtain": "use the synthetic clerk token of the test service"
+    },
+    {
+     "name": "ITEM_X",
+     "description": "catalog item with stock 10 after reset"
+    }
+   ],
+   "steps": [
+    {
+     "step": 1,
+     "action": "As CLERK_A, create an order for 3 units of ITEM_X.",
+     "expected_result": "The order is created with status OPEN."
+    },
+    {
+     "step": 2,
+     "action": "Read the created order back by its id.",
+     "expected_result": "The persisted total is 3 times the ITEM_X unit price."
+    },
+    {
+     "step": 3,
+     "action": "Read ITEM_X.",
+     "expected_result": "The ITEM_X stock is 7."
+    }
+   ],
+   "oracle_steps": [
+    2,
+    3
+   ],
+   "postconditions": [],
+   "cleanup": [],
+   "state_contract": "REQUIRES_FIXTURE_RESET",
+   "restoration": "REQUIRES_FIXTURE_RESET",
+   "request_contract": null,
+   "execution_variants": [],
+   "configuration_applicability": null,
+   "questions": [],
+   "trace": {
+    "requirement_refs": [
+     "REQ-ORD"
+    ],
+    "source_identifiers": [],
+    "source_refs": []
+   },
+   "lineage": {
+    "origin": "CANONICAL",
+    "state": "ACTIVE",
+    "aliases": [],
+    "superseded_by": null,
+    "consolidated_into": null,
+    "declared": {},
+    "maintenance": []
+   },
+   "checks": [
+    {
+     "claim_id": "CLAIM-TOTAL",
+     "step_refs": [
+      2
+     ],
+     "failure_domain": "order pricing",
+     "expected": "The persisted total is 3 times the ITEM_X unit price."
+    },
+    {
+     "claim_id": "CLAIM-STOCK",
+     "step_refs": [
+      3
+     ],
+     "failure_domain": "stock reservation",
+     "expected": "The ITEM_X stock is 7."
+    }
+   ],
+   "continue_after_failure": false
+  }
+ ],
+ "package_digest": "d2146a90090b099fcb64da19c22d56846b09a93c5804cbdb10f925089ed94f28"
+}

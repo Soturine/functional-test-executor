@@ -5,6 +5,11 @@ selected instance. Step-level resumption is never inferred: an interrupted attem
 level, and only when no externally visible effect or fixture state may remain. Every attempt stays
 in the journal; a later success never replaces an earlier failure.
 
+An external effect may be recorded with certainty=UNCERTAIN (a request was sent but its response was lost, a
+timeout, a crash mid-call). Such an effect needs a `reconcile` event even when the attempt ended: the agent reads the
+system of record and states what it found. Only NO_EFFECT_FOUND or EFFECT_FOUND_COMPENSATED allow a retry; a kept or
+undetermined effect needs a human decision. The runtime never decides what the system state is.
+
 Each line is JSON with `prev` = SHA-256 of the previous line, so truncation or edits are detectable.
 """
 from __future__ import annotations
@@ -17,7 +22,9 @@ from typing import Any
 
 SCHEMA = "fte.journal.v1"
 EVENTS = ("attempt-start", "setup-done", "external-effect", "evidence", "native-complete",
-          "result-materialized", "cleanup", "attempt-end")
+          "result-materialized", "cleanup", "attempt-end", "reconcile")
+FINDINGS = ("NO_EFFECT_FOUND", "EFFECT_FOUND_COMPENSATED", "EFFECT_FOUND_KEPT", "UNDETERMINED")
+RETRY_FINDINGS = ("NO_EFFECT_FOUND", "EFFECT_FOUND_COMPENSATED")
 OUTCOMES = ("PASS", "FAIL", "BLOCKED", "ERROR", "NOT_RUN", "SKIPPED", "MANUAL_REQUIRED", "INCONCLUSIVE", "ABORTED")
 
 
@@ -80,11 +87,23 @@ def record(journal_path: Path, key: str, event: str, /, *, root: Path | None = N
     state = status(path)["instances"][key]
     open_attempt = state["open_attempt"]
     if event == "attempt-start":
-        if state["next_action"] == "RECONCILE_BEFORE_RETRY" and not data.get("reconciled"):
-            raise ValueError(f"{key}: the interrupted attempt left external effects; reconcile and pass reconciled=true")
+        if state["next_action"] == "RECONCILE_BEFORE_RETRY":
+            raise ValueError(f"{key}: the previous attempt may have left external effects; read the system of record "
+                             "and record a reconcile event with its finding first")
+        if state["next_action"] == "MANUAL_RECONCILIATION_REQUIRED":
+            raise ValueError(f"{key}: the reconciliation found a kept or undetermined effect; a human must restore "
+                             "the state and record a reconcile event with NO_EFFECT_FOUND or EFFECT_FOUND_COMPENSATED")
         if state["next_action"] == "REIMPORT_EVIDENCE" and not data.get("reconciled"):
             raise ValueError(f"{key}: native evidence exists; re-import it instead of executing again")
         data["attempt"] = state["attempts"] + 1
+    elif event == "reconcile":
+        if not state["attempts"]:
+            raise ValueError(f"{key}: nothing to reconcile; no attempt was recorded")
+        if data.get("finding") not in FINDINGS:
+            raise ValueError("reconcile needs finding: " + ", ".join(FINDINGS))
+        if not isinstance(data.get("observed"), str) or not data["observed"].strip():
+            raise ValueError("reconcile needs observed: what was read from the system of record")
+        data["attempt"] = state["attempts"]
     elif open_attempt is None:
         raise ValueError(f"{key}: no open attempt; record attempt-start first")
     else:
@@ -99,6 +118,8 @@ def record(journal_path: Path, key: str, event: str, /, *, root: Path | None = N
         data["sha256"] = hashlib.sha256(file.read_bytes()).hexdigest()
     if event == "attempt-end" and data.get("outcome") not in OUTCOMES:
         raise ValueError("attempt-end needs a canonical outcome")
+    if event == "external-effect" and data.get("certainty", "CONFIRMED") not in ("CONFIRMED", "UNCERTAIN"):
+        raise ValueError("external-effect certainty must be CONFIRMED or UNCERTAIN")
     if event == "cleanup" and data.get("status") not in ("ok", "failed", "not_needed"):
         raise ValueError("cleanup status must be ok, failed or not_needed")
     entry = {"event": event, "instance": key, **data}
@@ -122,10 +143,15 @@ def status(path: Path, cases_doc: dict[str, Any] | None = None, case_digest: Any
         for event in events:
             attempt = attempts.setdefault(event["attempt"], {"attempt": event["attempt"], "events": [], "outcome": None,
                                                              "external_effects": 0, "setup": False, "cleanup": None,
-                                                             "evidence": []})
+                                                             "evidence": [], "uncertain_effects": 0,
+                                                             "reconciliation": None})
             attempt["events"].append(event["event"])
             if event["event"] == "external-effect":
                 attempt["external_effects"] += 1
+                attempt["uncertain_effects"] += event.get("certainty") == "UNCERTAIN"
+                attempt["reconciliation"] = None  # an effect after a reconciliation needs another one
+            elif event["event"] == "reconcile":
+                attempt["reconciliation"] = event["finding"]
             elif event["event"] == "setup-done":
                 attempt["setup"] = True
             elif event["event"] == "cleanup":
@@ -137,16 +163,23 @@ def status(path: Path, cases_doc: dict[str, Any] | None = None, case_digest: Any
         ordered = [attempts[n] for n in sorted(attempts)]
         last = ordered[-1] if ordered else None
         open_attempt = last["attempt"] if last and last["outcome"] is None else None
+        interrupted = open_attempt is not None and "native-complete" not in last["events"] and (
+            last["external_effects"] or (last["setup"] and last["cleanup"] != "ok"))
+        needs_reconcile = bool(last) and (interrupted or last["uncertain_effects"] > 0)
         if not ordered:
             action = "EXECUTE"
+        elif needs_reconcile and last["reconciliation"] is None:
+            action = "RECONCILE_BEFORE_RETRY"
+        elif needs_reconcile and last["reconciliation"] not in RETRY_FINDINGS:
+            action = "MANUAL_RECONCILIATION_REQUIRED"
+        elif needs_reconcile and open_attempt is not None:
+            action = "SAFE_CASE_RESTART"
         elif open_attempt is None:
             action = "DONE"
             if last["cleanup"] == "failed":
                 action = "CLEANUP_FAILED_REVIEW_RESIDUAL_STATE"
         elif "native-complete" in last["events"] and "result-materialized" not in last["events"]:
             action = "REIMPORT_EVIDENCE"
-        elif last["external_effects"] or (last["setup"] and last["cleanup"] != "ok"):
-            action = "RECONCILE_BEFORE_RETRY"
         else:
             action = "SAFE_CASE_RESTART"
         case_id = int(key.split(":")[0])
