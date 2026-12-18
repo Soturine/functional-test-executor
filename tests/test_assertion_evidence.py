@@ -76,6 +76,8 @@ class AssertionEvidenceTests(unittest.TestCase):
         self.projects = [{"name": "standard", "base_url_origin": "http://127.0.0.1:4310"},
                          {"name": "compact", "base_url_origin": "http://127.0.0.1:4310"}]
         self.extra = []  # (binding, attempts, review_item) for additional native tests
+        self.dependencies = {SPEC: {"fingerprint": "f" * 64, "complete": True},
+                             "other.spec.js": {"fingerprint": "o" * 64, "complete": True}}
 
     def write(self):
         entries = [(self.binding, self.attempts, self.review_item)] + list(self.extra)
@@ -91,6 +93,7 @@ class AssertionEvidenceTests(unittest.TestCase):
         doc = {"schema": "fte.native-evidence.v1", "reporter_version": "0.2.0-dev", "playwright_version": "1.64.0",
                "run_nonce": "n", "started_at": "t", "projects": self.projects,
                "sources": {SPEC: SPEC_SHA}, "source_signals": {SPEC: self.signals}, "global_errors": [],
+               "dependencies": self.dependencies,
                "tests": [{"file": SPEC, "title": b["title"], "project": b["project"], "attempts": a}
                          for b, a, _ in entries]}
         ev = self.root / "evidence.json"
@@ -279,6 +282,19 @@ class AssertionEvidenceTests(unittest.TestCase):
         self.review = True
         attestation = self.prior_run(attest_automation=True)
         (attestation.parent / "evidence.json").write_text("{}", encoding="utf-8")  # review no longer bound to its run
+        self.assertEqual("INCONCLUSIVE", self.replay(attestation)["results"][0]["status"])
+
+    def test_attestation_follows_the_dependency_closure(self):
+        attestation = self.prior_run()
+        self.dependencies["other.spec.js"]["fingerprint"] = "p" * 64  # an unrelated spec's helper changed
+        self.assertEqual("PASS", self.replay(attestation)["results"][0]["status"])
+        self.dependencies[SPEC]["fingerprint"] = "g" * 64  # a helper or config this spec loads changed
+        row = self.replay(attestation)["results"][0]
+        self.assertEqual("INCONCLUSIVE", row["status"])
+        self.assertIn("ATTESTATION_REFUSED", self.codes(row))
+        self.dependencies[SPEC] = {"fingerprint": "f" * 64, "complete": False}  # dynamic or unresolved import
+        self.assertEqual("INCONCLUSIVE", self.replay(attestation)["results"][0]["status"])
+        del self.dependencies[SPEC]  # evidence from a reporter without closures
         self.assertEqual("INCONCLUSIVE", self.replay(attestation)["results"][0]["status"])
 
     def test_objective_flags_still_block_an_attested_replay(self):

@@ -118,8 +118,11 @@ def plan(workspace: Path, *, cases: Path | None = None, handoff: Path | None = N
             summary = [{"file": m["data"]["file"], "title": m["data"]["title"], "qualification": m["data"]["qualification"],
                         "automation_sha256": m["binding"].get("automation_sha256"),
                         "mapping": m["source"]["path"]} for m in automations]
-            reuse = [a for a in summary if a["qualification"] == "QUALIFIED"]
-            candidates = [a for a in summary if a["qualification"] != "QUALIFIED"]
+            for automation, match in zip(summary, automations):
+                automation["dependencies_complete"] = match["data"].get("dependencies_complete")
+            # replay without a new review only when the dependency closure is known; otherwise review and reuse
+            reuse = [a for a in summary if a["qualification"] == "QUALIFIED" and a["dependencies_complete"]]
+            candidates = [a for a in summary if a not in reuse]
             failures = [{"step": m["data"]["step"], "build": m["data"]["build"], "message": m["data"]["message"][:160]}
                         for m in found if m["kind"] == "KNOWN_FAILURE"
                         and m["binding"].get("variant_row") == item["variant_row"]]

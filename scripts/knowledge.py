@@ -43,6 +43,14 @@ def _case_binding(case: dict[str, Any], case_digest) -> dict[str, Any]:
                if ftd.get("definition_digest") else {})}
 
 
+def _evidence_doc(run: Path) -> dict[str, Any]:
+    path = run / "evidence.json"
+    try:
+        return _read(path) if path.is_file() else {}
+    except ValueError:
+        return {}
+
+
 def build(cases_path: Path, runs: list[Path], journals: list[Path] | None = None, *, case_digest,
           automation_roots: dict[str, str] | None = None) -> dict[str, Any]:
     """Collect entries from a cases document and run folders (mapping.json, results.json, optional review.json)."""
@@ -109,6 +117,10 @@ def build(cases_path: Path, runs: list[Path], journals: list[Path] | None = None
                                                                   if x.get("index") == s["index"]), None)}
                                        for s in binding.get("steps") or []],
                              "qualification": "QUALIFIED" if verified and independent else "CANDIDATE",
+                             # the files whose bytes the automation's behaviour depends on (reporter closure)
+                             **({"dependency_files": closure.get("files"), "dependencies_complete": bool(closure.get("complete"))}
+                                if (closure := ((_evidence_doc(run).get("dependencies") or {}).get(binding.get("file")) or {}))
+                                else {}),
                              **({"automation_root": (automation_roots or {})[run.as_posix()]}
                                 if (automation_roots or {}).get(run.as_posix()) else {})},
                     "source": {"path": mapping_path.as_posix(), "sha256": _sha(mapping_path)}})
@@ -219,9 +231,13 @@ def query(out: Path, current_cases: dict[str, Any], *, case_id: int | None = Non
         root = automation_root if automation_root is not None else entry["data"].get("automation_root") \
             if entry["kind"] == "AUTOMATION" else None
         if fresh and root is not None and entry["kind"] == "AUTOMATION":
-            # the script is re-hashed now: an edited automation is STALE even when the case is unchanged
+            # the script and every file of its recorded closure are re-hashed now: an edited spec, helper, page
+            # object or config makes the automation STALE even when the case is unchanged
             script = Path(root) / entry["data"]["file"]
             fresh = script.is_file() and _sha(script) == binding.get("automation_sha256")
+            for name, digest in (entry["data"].get("dependency_files") or {}).items():
+                dependency = Path(root) / name
+                fresh = fresh and dependency.is_file() and _sha(dependency) == digest
         if not fresh:
             stale += 1
             if not include_stale:

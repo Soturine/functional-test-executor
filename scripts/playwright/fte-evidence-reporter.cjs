@@ -77,6 +77,79 @@ function sha256File(file) {
   try { return crypto.createHash('sha256').update(fs.readFileSync(file)).digest('hex'); } catch { return null; }
 }
 
+// Dependency closure of a spec, for the automation fingerprint an inherited review is bound to. Static and
+// conservative: relative imports are followed transitively (cycles visited once); packages are recorded by
+// installed version; Node built-ins are ignored; a non-literal require()/import() or an import that cannot be
+// resolved makes the closure incomplete, and FTE then refuses to inherit a review for that spec.
+const IMPORTS = [
+  /\brequire\s*\(\s*(['"])([^'"\n]+)\1\s*\)/g,
+  /\bimport\s*\(\s*(['"])([^'"\n]+)\1\s*\)/g,
+  /\bimport\s+(?:[\w*{}\s,$]+?\s+from\s+)?(['"])([^'"\n]+)\1/g,
+  /\bexport\s+(?:\*|\{[^}]*\})(?:\s+as\s+\w+)?\s+from\s+(['"])([^'"\n]+)\1/g,
+];
+const DYNAMIC = /\b(?:require|import)\s*\(\s*(?!['"][^'"\n]*['"]\s*\))/g;
+const EXTENSIONS = ['.js', '.cjs', '.mjs', '.ts', '.cts', '.mts', '.tsx', '.jsx', '.json'];
+const BUILTINS = new Set(require('module').builtinModules);
+
+function resolveRelative(fromFile, specifier) {
+  const base = path.resolve(path.dirname(fromFile), specifier);
+  const candidates = [base, ...EXTENSIONS.map(e => base + e), ...EXTENSIONS.map(e => path.join(base, 'index' + e))];
+  if (/\.(m|c)?js$/.test(base)) candidates.push(base.replace(/\.(m|c)?js$/, '.ts'), base.replace(/\.(m|c)?js$/, '.tsx'));
+  return candidates.find(c => { try { return fs.statSync(c).isFile(); } catch { return false; } }) || null;
+}
+
+function packageVersion(fromFile, name) {
+  let dir = path.dirname(fromFile);
+  for (;;) {
+    const manifest = path.join(dir, 'node_modules', ...name.split('/'), 'package.json');
+    try { return JSON.parse(fs.readFileSync(manifest, 'utf8')).version || 'unknown'; } catch { /* keep walking up */ }
+    const parent = path.dirname(dir);
+    if (parent === dir) return null;
+    dir = parent;
+  }
+}
+
+function dependencyClosure(entries, rel, extra = {}) {
+  const files = {}, packages = {}, unresolved = [];
+  const queue = entries.filter(Boolean).map(f => path.resolve(f));
+  const seen = new Set();
+  while (queue.length) {
+    const file = queue.shift();
+    if (seen.has(file)) continue;
+    seen.add(file);
+    files[rel(file)] = sha256File(file);
+    if (file.endsWith('.json')) continue;
+    let text = '';
+    try { text = fs.readFileSync(file, 'utf8'); } catch { unresolved.push({ from: rel(file), specifier: null, reason: 'UNREADABLE' }); continue; }
+    if (DYNAMIC.test(text)) unresolved.push({ from: rel(file), specifier: null, reason: 'DYNAMIC_IMPORT' });
+    DYNAMIC.lastIndex = 0;
+    for (const pattern of IMPORTS) {
+      pattern.lastIndex = 0;
+      for (const match of text.matchAll(pattern)) {
+        const specifier = match[2];
+        if (specifier.startsWith('.') || path.isAbsolute(specifier)) {
+          const target = resolveRelative(file, specifier);
+          if (target) queue.push(target);
+          else unresolved.push({ from: rel(file), specifier, reason: 'NOT_FOUND' });
+          continue;
+        }
+        const bare = specifier.replace(/^node:/, '');
+        if (specifier.startsWith('node:') || BUILTINS.has(bare.split('/')[0])) continue;
+        const name = bare.startsWith('@') ? bare.split('/').slice(0, 2).join('/') : bare.split('/')[0];
+        const version = packageVersion(file, name);
+        if (version) packages[name] = version;
+        else unresolved.push({ from: rel(file), specifier, reason: 'PACKAGE_NOT_FOUND' });
+      }
+    }
+  }
+  const lines = [...Object.entries(files).map(([f, h]) => `file:${f}:${h}`),
+                 ...Object.entries(packages).map(([n, v]) => `package:${n}@${v}`),
+                 ...Object.entries(extra).map(([k, v]) => `${k}:${v}`),
+                 ...unresolved.map(u => `unresolved:${u.from}:${u.specifier}:${u.reason}`)].sort();
+  return { fingerprint: crypto.createHash('sha256').update(lines.join('\n')).digest('hex'),
+           complete: unresolved.length === 0, files, packages, unresolved };
+}
+
 class FteEvidenceReporter {
   constructor(options = {}) {
     this.outputFile = options.outputFile || process.env.FTE_EVIDENCE_FILE || 'fte-evidence.json';
@@ -207,6 +280,10 @@ class FteEvidenceReporter {
       run_status: result.status,
       projects: this.projects,
       sources: this.sources,
+      // the spec, its transitive local imports, the runner config and its imports, packages, runner version
+      dependencies: Object.fromEntries(Object.keys(this.sources).map(spec => [spec, dependencyClosure(
+        [path.resolve(this.rootDir, spec), this.config && this.config.configFile], f => this.rel(f),
+        { playwright: this.config ? this.config.version : null })])),
       source_signals: this.signals,
       global_errors: this.globalErrors,
       selected_tests: this.total,
@@ -225,3 +302,4 @@ class FteEvidenceReporter {
 module.exports = FteEvidenceReporter;
 module.exports.redact = redact;
 module.exports.destinations = destinations;
+module.exports.dependencyClosure = dependencyClosure;

@@ -306,10 +306,17 @@ def load_attestations(paths: list[Path], root: Path) -> tuple[dict[tuple, list[d
         if not (reviewer or {}).get("independent_of_author"):
             continue
         evidence_file = path.parent / "evidence.json"
-        own = sha256_bytes(evidence_file.read_bytes()) if evidence_file.is_file() else None
+        own_bytes = evidence_file.read_bytes() if evidence_file.is_file() else None
+        own = sha256_bytes(own_bytes) if own_bytes is not None else None
+        # the reviewed run's dependency closures, taken from its evidence (never from the review document)
+        try:
+            dependencies = (json.loads(own_bytes.decode("utf-8")).get("dependencies") or {}) if own_bytes else {}
+        except ValueError:
+            dependencies = {}
         for key, item in items.items():
             if item.get("evidence_sha256") == own and item.get("attest_automation") is not False:
-                found[key].append({"item": item, "reviewer": reviewer, "source": receipts[-1]["review"]})
+                found[key].append({"item": item, "reviewer": reviewer, "source": receipts[-1]["review"],
+                                   "dependencies": dependencies})
     return found, receipts
 
 
@@ -470,9 +477,21 @@ def evaluate_binding(binding: dict[str, Any], case: dict[str, Any], test: dict[s
     item_digests = dict(digests, automation_sha256=automation or "")
     attested = None
     if item is None:
-        attested = next((e for e in (attestations or {}).get(key, [])
-                         if e["item"].get("case_digest") == digests["case_digest"]
-                         and automation and e["item"].get("automation_sha256") == automation), None)
+        current = ((evidence.get("dependencies") or {}).get(binding["file"]) or {})
+        for entry in (attestations or {}).get(key, []):
+            if entry["item"].get("case_digest") != digests["case_digest"] or not automation \
+                    or entry["item"].get("automation_sha256") != automation:
+                continue
+            prior = (entry["dependencies"] or {}).get(binding["file"]) or {}
+            # The spec alone is not the automation: helpers, page objects, fixtures and the runner config it
+            # loads must be unchanged too, and both closures must be complete. Otherwise the review is not inherited.
+            why = ("NO_DEPENDENCY_CLOSURE" if not prior.get("fingerprint") or not current.get("fingerprint") else
+                   "DEPENDENCIES_INCOMPLETE" if not (prior.get("complete") and current.get("complete")) else
+                   "DEPENDENCIES_CHANGED" if prior["fingerprint"] != current["fingerprint"] else None)
+            if why is None:
+                attested = entry
+                break
+            flags.append(_flag("ATTESTATION_REFUSED", detail=f"{why}:{entry['source']}", blocking=False))
     if attested:
         prior = attested["item"]
         item = {"case_digest": digests["case_digest"], "automation_sha256": automation,
