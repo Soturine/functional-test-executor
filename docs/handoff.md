@@ -37,20 +37,25 @@ the raw evidence under `.fte/` is not committed.
 
 ## Last checks
 
-Full suite at the integration branch head, on Windows 11, Python 3.12.10 and 3.11.18: 311 tests, 1 skip
+Full suite at the integration branch head, on Windows 11, Python 3.12.10 and 3.11.18: 320 tests, 1 skip
 (symlink, no privilege). Linux containers were not re-run; CI (Linux, 3.11) runs on push.
 
 ## Open work, in priority order
 
 1. Owner decisions: close PRs #4 and #5, review the integration PR, and decide the version (0.3.0 is proposed once
    the FTD v2.9.0 tag is re-checked).
-2. A reviewer from a different model family, or a person, on the gold corpora. Needs authorization.
-3. Egress control at the environment level: a container that exposes only the declared origins. Docker is
+2. Measure the regression arm on equal cases: a conventional agent re-executing, against an FTE replay with
+   attested automation (tokens, calls and time; first run and recurring cost kept separate). Then resume the
+   private-project dogfood. Its exact steps are in the private checkpoint kept with that project, outside this
+   repository: a disposable environment or actor credentials (a person decides), a representative READY sample,
+   and arms A, B and D.
+3. A reviewer from a different model family, or a person, on the gold corpora. Needs authorization.
+4. Egress control at the environment level: a container that exposes only the declared origins. Docker is
    present, but pulling an image needs approval.
-4. A corpus where calibrated lanes pay off, and lanes run by separate agents.
-5. A real handoff of about 300 specs from FTD. It needs model generation on the FTD side: NOT_RUN.
-6. A second API runner (Hurl or Bruno) only when a case needs it, with the installation approved.
-7. Live Azure qualification. BLOCKED on a disposable project and owner authorization.
+5. A corpus where calibrated lanes pay off, and lanes run by separate agents.
+6. A real handoff of about 300 specs from FTD. It needs model generation on the FTD side: NOT_RUN.
+7. A second API runner (Hurl or Bruno) only when a case needs it, with the installation approved.
+8. Live Azure qualification. BLOCKED on a disposable project and owner authorization.
 
 ## Rules that carry over
 

@@ -63,6 +63,16 @@ Not released. Ledger: `docs/implementation-ledger.md`.
 - Qualification: agentic A/B and agentic recovery, plus a smaller-model reviewer
   (`qualification/results/agentic-ab-2026-12-18.json`, `reviewer-haiku-2026-12-18.json`).
 - `references/agent-roles.md`: vendor-agnostic responsibilities and what each needs from a model.
+- Proportional review. Earlier independent reviews attest unchanged automation, so a clean replay is
+  ASSERTION_VERIFIED without a new review. Failures, changes and flags still need one, and the review template
+  lists only those instances. Attestations are receipted and regenerated on verification.
+- `plan`:
+  - matches reuse by `variant_row`, not by title, and names the mapping to replay;
+  - reads the knowledge index once;
+  - detects edited scripts through the automation root that `finish` records;
+  - groups the needs-person output.
+- `plan --handoff` accepts a pre-handoff FTD export package (for example v2.8), with FTD status deciding
+  readiness and an FTE-derived revision.
 
 ## 0.2.0 (2026-12-07)
 

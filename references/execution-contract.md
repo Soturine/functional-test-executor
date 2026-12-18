@@ -205,6 +205,35 @@ journals.
 
 Observed results never change requirements, expected results or oracles.
 
+### Attested automation (proportional review)
+
+A review item's per-step and per-assertion fidelity verdicts depend on the case revision and the automation's bytes,
+not on one run. `finish` reuses the independent reviews of earlier runs in the workspace as attestations. Each one
+is listed in the receipt and regenerated on verification. An attestation applies only when all of these hold:
+
+- the reviewer was independent;
+- the review is bound to its own run's evidence;
+- the reviewer did not refuse reuse (`attest_automation: false`);
+- the case digest and the executed automation hash are the same.
+
+Every bound step and assertion must still be attested FAITHFUL, and every deterministic gate still applies: target,
+build, actor, destinations, flakiness and objective controls.
+
+An attested, complete, unflagged run is PASS / ASSERTION_VERIFIED. An attestation never supplies a verdict or a
+diagnosis: a failure still needs its own review, and the template lists only what needs one. Helpers imported by a
+spec are not hashed, so editing a helper does not invalidate an attestation (a known limit).
+
+### Older FTD output
+
+An FTD export package without an execution handoff (for example v2.8 `azure-export-package.json`) is accepted by
+`plan --handoff`:
+
+- Steps and expected results are kept verbatim.
+- FTD's status decides readiness: READY means execute; BLOCKED_* and NEEDS_REVIEW need a person; EXPLORATORY and
+  unknown statuses are non-normative.
+- The package has no `definition_digest`, so the revision is FTE-derived (`fte-derived:`) and is never presented as
+  FTD's.
+
 ## Interruption and retries
 
 `fte.py journal init|record|status` keeps an append-only, hash-chained journal (`fte.journal.v1`). Events:

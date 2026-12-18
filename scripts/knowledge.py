@@ -43,7 +43,8 @@ def _case_binding(case: dict[str, Any], case_digest) -> dict[str, Any]:
                if ftd.get("definition_digest") else {})}
 
 
-def build(cases_path: Path, runs: list[Path], journals: list[Path] | None = None, *, case_digest) -> dict[str, Any]:
+def build(cases_path: Path, runs: list[Path], journals: list[Path] | None = None, *, case_digest,
+          automation_roots: dict[str, str] | None = None) -> dict[str, Any]:
     """Collect entries from a cases document and run folders (mapping.json, results.json, optional review.json)."""
     cases_doc = _read(cases_path)
     cases = {c["id"]: c for c in cases_doc.get("test_cases") or []}
@@ -107,7 +108,9 @@ def build(cases_path: Path, runs: list[Path], journals: list[Path] | None = None
                                         "observed_actions": next((x.get("actions") for x in iteration.get("steps") or []
                                                                   if x.get("index") == s["index"]), None)}
                                        for s in binding.get("steps") or []],
-                             "qualification": "QUALIFIED" if verified and independent else "CANDIDATE"},
+                             "qualification": "QUALIFIED" if verified and independent else "CANDIDATE",
+                             **({"automation_root": (automation_roots or {})[run.as_posix()]}
+                                if (automation_roots or {}).get(run.as_posix()) else {})},
                     "source": {"path": mapping_path.as_posix(), "sha256": _sha(mapping_path)}})
             failure = iteration.get("earliest_failure")
             if row["status"] == "FAIL" and verified and failure:
@@ -180,12 +183,19 @@ def write(index: dict[str, Any], out: Path) -> Path:
     return out
 
 
+def load(out: Path, current_cases: dict[str, Any], *, case_digest) -> dict[str, Any]:
+    return {"index": _read(out / "knowledge.json"),
+            "current": {c["id"]: _case_binding(c, case_digest) for c in current_cases.get("test_cases") or []}}
+
+
 def query(out: Path, current_cases: dict[str, Any], *, case_id: int | None = None, export_key: str | None = None,
           text: str | None = None, kinds: list[str] | None = None, include_stale: bool = False,
-          automation_root: Path | None = None, case_digest) -> dict[str, Any]:
-    """Entries for a case (by id or FTD export key) and/or matching text, with staleness re-derived now."""
-    index = _read(out / "knowledge.json")
-    current = {c["id"]: _case_binding(c, case_digest) for c in current_cases.get("test_cases") or []}
+          automation_root: Path | None = None, case_digest, loaded: dict[str, Any] | None = None) -> dict[str, Any]:
+    """Entries for a case (by id or FTD export key) and/or matching text, with staleness re-derived now.
+
+    `loaded` (from `load`) lets a caller with many cases read the index and digest the current cases once."""
+    loaded = loaded or load(out, current_cases, case_digest=case_digest)
+    index, current = loaded["index"], loaded["current"]
     wanted = None
     if text:
         with sqlite3.connect(out / "knowledge.sqlite") as connection:
@@ -206,8 +216,11 @@ def query(out: Path, current_cases: dict[str, Any], *, case_id: int | None = Non
         now = current.get(binding.get("case_id"))
         fresh = bool(now) and now["case_digest"] == binding["case_digest"] and \
             now.get("definition_digest") == binding.get("definition_digest")
-        if fresh and automation_root is not None and entry["kind"] == "AUTOMATION":
-            script = Path(automation_root) / entry["data"]["file"]
+        root = automation_root if automation_root is not None else entry["data"].get("automation_root") \
+            if entry["kind"] == "AUTOMATION" else None
+        if fresh and root is not None and entry["kind"] == "AUTOMATION":
+            # the script is re-hashed now: an edited automation is STALE even when the case is unchanged
+            script = Path(root) / entry["data"]["file"]
             fresh = script.is_file() and _sha(script) == binding.get("automation_sha256")
         if not fresh:
             stale += 1

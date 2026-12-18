@@ -265,8 +265,11 @@ def cmd_plan(args: argparse.Namespace) -> int:
     print(f"{len(brief['instances'])} instance(s): " + ", ".join(f"{k} {v}" for k, v in sorted(brief["counts"].items())))
     for decision in brief["decisions"]:
         print(f"  {decision['topic']}: {decision['decision']} ({decision['why']})")
+    grouped: dict[str, list[str]] = {}
     for person in brief["needs_person"]:
-        print(f"  needs a person: {person['instance']}: {'; '.join(person['needs'])}")
+        grouped.setdefault(person["needs"][0].split(":")[0], []).append(person["instance"].split(":")[0])
+    for need, ids in grouped.items():  # one line per kind of need; the details are in the brief
+        print(f"  needs a person ({len(ids)}): {need}: cases {', '.join(ids[:12])}{' ...' if len(ids) > 12 else ''}")
     print(f"-> {out}. Not authorized by this brief: {', '.join(brief['not_authorized_by_this_brief'])}.")
     return 0
 

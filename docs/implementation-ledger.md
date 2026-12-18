@@ -218,6 +218,55 @@ fault-naming docs removed. Record: `qualification/results/agentic-ab-2026-12-18.
   (`reviewer-haiku-2026-12-18.json`; 151,743 tokens, 18 calls, 151 s). Same vendor: not a different-family review.
 - One corpus and one run per arm. No general claim.
 
+### Cost direction: attested automation and proportional review
+
+The A/B record shows where FTE's extra cost came from. The independent review (about 56.8k tokens per pass) re-read
+every case, including clean passes, although most of what it judges does not depend on a single run: fidelity of
+each step and assertion to the written case. Changes on 2026-12-18:
+
+- **Attestation.** An earlier independent review is reused for unchanged automation and an unchanged case revision.
+  A clean replay is then verified with no new semantic review. Failures, changes and flags still go to a review,
+  and the template lists only those instances.
+  - Real-data check on the Q-FTD runs: an unreviewed earlier run, re-finished against the reviewed run's
+    attestation, gave 3 PASS verified and 1 failing row left for a focused review (template with 1 item).
+  - Unit tests in `tests/test_assertion_evidence.py` cover: failure, changed case, changed assertions, not
+    independent, refused, unbound, objective flags.
+- **Reuse binding.** Reuse is matched by the bound `variant_row`, no longer by test-title suffix. `plan` names
+  the mapping to replay.
+- **Planning cost.** The knowledge index is read once per `plan`, where it used to be read per instance, and each
+  read also recomputed every case digest.
+- **Stale scripts.** `finish` records the automation root, so `plan` re-hashes the script. An edited script no
+  longer replays (checked end to end).
+- Static audit of `1e9da42`. Confirmed and fixed:
+  - review required for every verdict;
+  - INCONCLUSIVE without `review.json`;
+  - repeated index reads;
+  - no current-hash check in `plan`;
+  - variant matching by title.
+
+  Confirmed and kept, as stated limits: `finish` imports Playwright evidence only (no second runner is qualified);
+  the full knowledge rebuild per `finish` (about 0.5 s on these corpora).
+- **Not yet measured.** Tokens and time of a regression arm (conventional agent vs FTE replay) on equal cases.
+  Without that measurement, no saving is claimed.
+
+### Private-project dogfood (2026-12-18, partial)
+
+FTE was used on a private project's existing FTD v2.8.0 suite (about 140 cases). It was discovered autonomously.
+Project data stays private, and only generic findings are recorded here.
+
+- **Gap found and fixed.** FTE had no offline path from a pre-handoff FTD export package. `plan --handoff` now
+  accepts one (`scripts/ftd_export.py`, `tests/test_ftd_export.py`).
+- **Real plan.**
+  - The FTD READY cases became AUTHOR_AND_EXECUTE.
+  - The BLOCKED_* and NEEDS_REVIEW cases became NEEDS_PERSON, with their Questions.
+  - The EXPLORATORY cases became non-normative.
+  - Concurrency: SEQUENTIAL.
+  - Time: 0.75 s without the tool inventory.
+- **Usability.** The console printed one needs-person line per case; it now groups them.
+- **Execution: NOT_RUN.** Actor credentials, and authorization for persistent effects in the shared development
+  stack, need a person; there was not enough time for a disposable preview. No case was executed, and no
+  comparison arm ran on this project.
+
 ### Automatic plan and finish
 
 `fte.py plan` writes `fte.execution-brief.v1` from an FTD handoff or local cases alone. `fte.py finish` imports a

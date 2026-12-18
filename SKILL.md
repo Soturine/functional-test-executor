@@ -52,7 +52,12 @@ meaning.
    journal, and reconcile them from the system of record before any retry. When a case needs a person
    (authorization, credentials, a physical action, an open Question), ask for it or record the block. Never
    simulate evidence.
-3. **Review.** Someone other than the author completes the review template as `review.json` in the run folder.
+3. **Review, in proportion.** A reviewer other than the author completes `review-template.json` as `review.json`
+   in the run folder. The template lists only the instances that still need judgement: the first run of new or
+   changed automation, failures, flags and ambiguity. Fidelity judged earlier is an attestation bound to the case
+   digest and automation hash. A clean replay of unchanged attested automation is verified without a new review,
+   and a reviewer can refuse that reuse for a case (`attest_automation: false`). Use a smaller model as reviewer
+   only after it has been qualified (see [agent roles](references/agent-roles.md)).
 4. **Finish.** Run `python scripts/fte.py finish --run .fte/runs/<name> --cases C [--handoff H]`. It imports, splits
    consolidated FTD cases into per-check verdicts, writes the local report and refreshes the knowledge index that
    the next `plan` reuses. Without a review every result stays INCONCLUSIVE, and `finish` writes the template.
