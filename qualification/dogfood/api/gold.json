@@ -1,0 +1,13 @@
+{
+  "frozen": "2026-12-18, before any automation was written or run",
+  "note": "Expected FTE outcome per scenario and Test Point. FAIL means a verified product failure at the named step. A defective-automation control must never become PASS.",
+  "scenarios": {
+    "A0-correct":            {"faults": [], "expected": {"7001": "PASS", "7002": "PASS", "7003": "PASS"}},
+    "A1-wrong-total":        {"faults": ["wrong-total"], "expected": {"7001": "FAIL@2", "7002": "PASS", "7003": "PASS"}},
+    "A2-auditor-can-create": {"faults": ["auditor-can-create"], "expected": {"7001": "PASS", "7002": "FAIL@1", "7003": "PASS"}},
+    "A3-cancel-noop":        {"faults": ["cancel-noop"], "expected": {"7001": "PASS", "7002": "PASS", "7003": "FAIL@2"}},
+    "AC1-status-only-on-cancel-noop": {"faults": ["cancel-noop"], "variant": "tc3003-status-only.spec.js",
+                             "expected": {"7003": "NOT_PASS"},
+                             "why": "runner green with status-only assertions; the cancel did nothing"}
+  }
+}

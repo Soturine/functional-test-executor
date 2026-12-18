@@ -83,6 +83,28 @@ class ExecutionContextTests(AssertionEvidenceTests):
         self.assertEqual({"declared": "LIBRARIAN", "observed": "LIBRARIAN"}, context["actor"])
         self.assertEqual({"declared": "build-1", "observed": "build-1"}, context["build"])
 
+    def test_a_multi_actor_case_needs_exactly_its_actors(self):
+        self.binding["actor"] = ["AUDITOR_B", "CLERK_A"]
+        self.attempts[0]["annotations"] += [{"type": "fte:actor", "description": "AUDITOR_B"},
+                                            {"type": "fte:actor", "description": "CLERK_A"}]
+        self.assertEqual("PASS", self.status()[0])
+        self.attempts[0]["annotations"].append({"type": "fte:actor", "description": "ADMIN"})
+        status, row = self.status()
+        self.assertEqual("INCONCLUSIVE", status)
+        self.assertIn("WRONG_ACTOR", self.codes(row))
+
+    def test_a_later_actor_missing_after_a_failure_does_not_hide_the_failure(self):
+        # found on the real Q1 run: the product failed before the second actor could act
+        self.binding["actor"] = ["AUDITOR_B", "CLERK_A"]
+        self.attempts[0]["annotations"].append({"type": "fte:actor", "description": "AUDITOR_B"})
+        self.attempts[0]["status"] = "failed"
+        self.attempts[0]["steps"] = steps(a2_error="expect(received).toBe(expected) failed")
+        self.review_item.update(verdict="FAIL", diagnosis={"classification": "PRODUCT_DEFECT"})
+        status, row = self.status()
+        self.assertEqual("FAIL", status)
+        flag = next(f for it in row["verification"]["iterations"] for f in it["flags"] if f["code"] == "ACTOR_NOT_OBSERVED")
+        self.assertEqual((["CLERK_A"], False), (flag["detail"], flag["blocking"]))
+
     def test_unobserved_values_are_unknown_not_copied(self):
         _, row = self.status()
         context = row["verification"]["iterations"][0]["execution_context"]

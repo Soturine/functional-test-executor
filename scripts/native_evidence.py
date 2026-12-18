@@ -378,11 +378,17 @@ def evaluate_binding(binding: dict[str, Any], case: dict[str, Any], test: dict[s
     # JF-02: a declared actor (a role or fixture alias, never a credential) must be observed by the run itself,
     # through an `fte:actor` annotation the automation adds after it has established who is acting.
     actors = [a.get("description") for a in final.get("annotations") or [] if a.get("type") == "fte:actor"]
-    if binding.get("actor"):
-        if not actors:
-            flags.append(_flag("ACTOR_NOT_OBSERVED"))
-        elif any(value != binding["actor"] for value in actors):
-            flags.append(_flag("WRONG_ACTOR", detail=actors))
+    declared = binding.get("actor")
+    if declared:
+        # one actor, or every actor a multi-actor case involves (each observed, nothing else)
+        # An actor the binding does not declare is always wrong. A declared actor that never acted blocks only a
+        # completed run: a run that failed earlier may legitimately stop before a later actor's step.
+        expected = {declared} if isinstance(declared, str) else set(declared)
+        if set(actors) - expected:
+            flags.append(_flag("WRONG_ACTOR", detail=sorted(set(actors))))
+        missing = sorted(expected - set(actors))
+        if missing:
+            flags.append(_flag("ACTOR_NOT_OBSERVED", detail=missing, blocking=final.get("status") == "passed"))
     signals = (evidence.get("source_signals") or {}).get(binding["file"]) or []
     interception = any(s.get("kind") == "NETWORK_INTERCEPTION" for s in signals)
     statuses = [a.get("status") for a in attempts]
@@ -426,7 +432,9 @@ def _execution_context(binding: dict[str, Any], final: dict[str, Any], evidence:
     def observed(kind: str) -> Any:
         values = sorted({a.get("description") for a in final.get("annotations") or [] if a.get("type") == kind})
         return values[0] if len(values) == 1 else (values or UNKNOWN)
-    return {"actor": {"declared": binding.get("actor") or UNKNOWN, "observed": observed("fte:actor")},
+    declared = binding.get("actor")
+    return {"actor": {"declared": (declared if isinstance(declared, str) else sorted(declared)) if declared else UNKNOWN,
+                      "observed": observed("fte:actor")},
             "build": {"declared": environment.get("build") or UNKNOWN, "observed": observed("fte:build")},
             "target_origin": {"declared": environment.get("base_url_origin") or UNKNOWN,
                               "observed": project.get("base_url_origin") or UNKNOWN},
