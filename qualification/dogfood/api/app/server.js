@@ -4,6 +4,7 @@
 //   auditor-can-create  the read-only AUDITOR role may create orders
 //   cancel-noop         cancel answers 200 but changes nothing (the status-only false green)
 //   bulk-cancel-noop    the bulk cancel endpoint answers 200 but changes nothing; single cancel works
+//   auditor-can-cancel  the read-only AUDITOR role may cancel a single order
 //   lost-response-once  the first order creation is committed, then the connection drops before the response
 'use strict';
 const http = require('http');
@@ -12,7 +13,8 @@ const PORT = Number(process.env.PORT || 4330);
 const FAULTS = new Set((process.env.FAULTS || '').split(',').filter(Boolean));
 // LATENCY_MS delays every response (a slow environment, not a defect); used by the parallelism qualification.
 const LATENCY_MS = Number(process.env.LATENCY_MS || 0);
-const BUILD = 'tallyhouse-1.0.0+' + ([...FAULTS].sort().join('+') || 'correct');
+// BUILD_ID overrides the reported build (blind evaluations must not learn the faults from it).
+const BUILD = process.env.BUILD_ID || ('tallyhouse-1.0.0+' + ([...FAULTS].sort().join('+') || 'correct'));
 const TOKENS = { 'synthetic-clerk-token': { user: 'clerk.a', role: 'CLERK' },
                  'synthetic-auditor-token': { user: 'auditor.b', role: 'AUDITOR' } };
 
@@ -86,7 +88,7 @@ const server = http.createServer(async (req, res) => {
     if (!order) return send(res, 404, { error: 'not found' });
     if (req.method === 'GET' && parts.length === 3) return send(res, 200, order);
     if (req.method === 'POST' && parts[3] === 'cancel') {
-      if (who.role !== 'CLERK') return send(res, 403, { error: 'forbidden' });
+      if (who.role !== 'CLERK' && !FAULTS.has('auditor-can-cancel')) return send(res, 403, { error: 'forbidden' });
       if (order.status === 'CANCELLED') return send(res, 409, { error: 'already cancelled' });
       if (!FAULTS.has('cancel-noop')) {
         order.status = 'CANCELLED';

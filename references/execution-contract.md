@@ -89,6 +89,15 @@ every step and assertion.
   browser and channel, runner versions and attempts. What the run did not observe is `UNKNOWN`.
 - API cases use the same contract through `APIRequestContext` (no browser): one isolated request context per
   actor, and oracles on persisted state read back, not on a status code alone.
+- How to annotate (test-level annotations, written by the automation itself):
+  `test.info().annotations.push({ type: 'fte:actor', description: 'CLERK_A' })` after the system confirms the actor
+  (for example `/api/me`, or the signed-in name on screen), and `{ type: 'fte:build', description: <build id the
+  system reports> }`, usually in a `beforeEach`.
+- Preconditions and setup (reset, seed, sign-in that is not itself a step) go in hooks or fixtures, outside the
+  numbered `test.step`s. A failure there is a setup failure (BLOCKED or INCONCLUSIVE), never a product FAIL.
+- `--automation-root` is the directory that the bindings' `file` paths are relative to. Only those spec files are
+  hashed (`automation_sha256`). Helper modules they import are not hashed, which is a known limit. Pass them to the
+  reviewer with the spec, and change a binding's spec when a helper's behaviour changes.
 
 ### Destinations and credentials in evidence (0.3.0 candidate)
 
@@ -181,8 +190,15 @@ Rules:
 `SAFE_CASE_RESTART`, `REIMPORT_EVIDENCE`, `RECONCILE_BEFORE_RETRY`, `MANUAL_RECONCILIATION_REQUIRED`,
 `CLEANUP_FAILED_REVIEW_RESIDUAL_STATE`, `STALE_CASE_REVISION`). An `external-effect` with `certainty=UNCERTAIN`
 (response lost, timeout) needs a `reconcile` event even when the attempt ended. The agent reads the system of record
-and records `finding` (NO_EFFECT_FOUND, EFFECT_FOUND_COMPENSATED, EFFECT_FOUND_KEPT, UNDETERMINED) and `observed`.
-Only the first two release a retry; the runtime never decides the system state. Restart is case-level only, and only when no external effect or fixture state may remain. A later success never replaces an earlier failed attempt.
+and records `finding` and `observed`:
+
+- NO_EFFECT_FOUND or EFFECT_FOUND_COMPENSATED release a retry.
+- EFFECT_FOUND_ADOPTED (the effect is the attempt's own intended one) gives `CONTINUE_ATTEMPT`: go on from the
+  read-back, never retry. It is DONE once ended.
+- EFFECT_FOUND_KEPT and UNDETERMINED give `MANUAL_RECONCILIATION_REQUIRED`.
+
+The runtime never decides the system state. `evidence` and `cleanup` may be recorded after `attempt-end`; each
+evidence event names one file inside the evidence root. Restart is case-level only, and only when no external effect or fixture state may remain. A later success never replaces an earlier failed attempt.
 
 ## Maintenance (`fte.reexecution-plan.v1`)
 

@@ -1,0 +1,212 @@
+"""Execution knowledge index (`fte.knowledge.v1`): what FTE learned while executing, retrievable without re-reading.
+
+Not a second knowledge base. FTD's project context (`ftd-project-context/1`) stays the authority for requirements,
+oracles, fixtures and flows. FTE reports back only through `ftd-execution-observation/1`. This index is a derived,
+rebuildable view of FTE's own artifacts (cases, bindings, results, reviews, journals), keyed like FTD:
+
+- Every entry is bound to the case's `case_digest` and, when the case comes from FTD, to its `export_key` and
+  `definition_digest`. Automation entries are also bound to `automation_sha256`.
+- `authority` keeps origins apart. SOURCE_OF_RECORD is a pointer to the approved case and is never a copy to edit.
+  EXECUTION_OBSERVATION is what a run showed. AUTHOR_CLAIM is not verified. A result never changes an oracle.
+- An automation is QUALIFIED for a definition only if an independently reviewed, ASSERTION_VERIFIED result exists
+  for that `case_digest` and `automation_sha256`; anything else is a CANDIDATE to review.
+- Retrieval re-derives staleness from the current cases: an entry whose digest no longer matches is STALE and is
+  left out unless asked for.
+
+Storage is JSON plus an optional SQLite FTS5 table for text search (Python's standard library). No embeddings or
+graph store: exact identity keys answer the execution questions, and text search covers the rest.
+"""
+from __future__ import annotations
+
+import hashlib
+import json
+import sqlite3
+from pathlib import Path
+from typing import Any
+
+SCHEMA = "fte.knowledge.v1"
+AUTHORITIES = ("SOURCE_OF_RECORD", "EXECUTION_OBSERVATION", "AUTHOR_CLAIM")
+
+
+def _sha(path: Path) -> str:
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def _read(path: Path) -> Any:
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+def _case_binding(case: dict[str, Any], case_digest) -> dict[str, Any]:
+    ftd = case.get("ftd") or {}
+    return {"case_id": case["id"], "case_digest": case_digest(case),
+            **({"export_key": ftd.get("ftd_key"), "definition_digest": ftd.get("definition_digest")}
+               if ftd.get("definition_digest") else {})}
+
+
+def build(cases_path: Path, runs: list[Path], journals: list[Path] | None = None, *, case_digest) -> dict[str, Any]:
+    """Collect entries from a cases document and run folders (mapping.json, results.json, optional review.json)."""
+    cases_doc = _read(cases_path)
+    cases = {c["id"]: c for c in cases_doc.get("test_cases") or []}
+    bindings = {cid: _case_binding(c, case_digest) for cid, c in cases.items()}
+    entries: list[dict[str, Any]] = []
+    for cid, case in cases.items():
+        steps = " | ".join(f"{s.get('index')}: {s.get('action')} -> {s.get('expected')}" for s in case.get("steps") or [])
+        entries.append({"kind": "CASE", "authority": "SOURCE_OF_RECORD", "binding": bindings[cid],
+                        "text": f"{case.get('title')} :: {steps}",
+                        "data": {"title": case.get("title"), "fixtures": [d.get("name") for d in case.get("test_data") or []
+                                                                         if isinstance(d, dict)],
+                                 "variant_rows": case.get("variant_rows") or []},
+                        "source": {"path": cases_path.as_posix(), "sha256": _sha(cases_path)}})
+    for run in runs:
+        mapping_path, results_path = run / "mapping.json", run / "results.json"
+        if not (mapping_path.is_file() and results_path.is_file()):
+            raise ValueError(f"{run}: a run folder needs mapping.json and results.json")
+        mapping, results = _read(mapping_path), _read(results_path)
+        review_path = run / "review.json"
+        reviewer = (_read(review_path).get("reviewer") or {}) if review_path.is_file() else {}
+        environment = mapping.get("environment") or {}
+        by_key = {(b["test_case_id"], b["test_point_id"], json.dumps(b.get("variant_row"), sort_keys=True)): b
+                  for b in mapping.get("bindings") or []}
+        for row in results.get("results") or []:
+            cid = row["test_case_id"]
+            if cid not in bindings:
+                continue
+            binding = by_key.get((cid, row["test_point_id"], json.dumps(row.get("variant_row"), sort_keys=True))) or {}
+            iteration = ((row.get("verification") or {}).get("iterations") or [{}])[0]
+            verified = (row.get("verification") or {}).get("level") == "ASSERTION_VERIFIED"
+            independent = bool(reviewer.get("independent_of_author"))
+            source = {"path": results_path.as_posix(), "sha256": _sha(results_path)}
+            context = iteration.get("execution_context") or {}
+            entries.append({
+                "kind": "RESULT", "authority": "EXECUTION_OBSERVATION" if verified else "AUTHOR_CLAIM",
+                "binding": {**bindings[cid], "automation_sha256": binding.get("automation_sha256"),
+                            "point": row["test_point_id"], **({"variant_row": row["variant_row"]}
+                                                              if row.get("variant_row") else {})},
+                "text": f"{cases[cid].get('title')} {row['status']} {iteration.get('reasons') or ''}",
+                "data": {"status": row["status"], "level": (row.get("verification") or {}).get("level"),
+                         "failed_step": row.get("failed_step"), "duration_ms": row.get("duration_ms"),
+                         "attempt_statuses": row.get("attempt_statuses"),
+                         "environment": {"origin": environment.get("base_url_origin"), "build": environment.get("build"),
+                                         "browser_channel": context.get("browser_channel")},
+                         "actor": (context.get("actor") or {}).get("observed")},
+                "source": source})
+            if binding:
+                entries.append({
+                    "kind": "AUTOMATION",
+                    "authority": "EXECUTION_OBSERVATION" if verified and independent else "AUTHOR_CLAIM",
+                    "binding": {**bindings[cid], "automation_sha256": binding.get("automation_sha256")},
+                    "text": f"{binding.get('file')} {binding.get('title')} " + " ".join(
+                        s.get("native_step", "") for s in binding.get("steps") or []),
+                    "data": {"file": binding.get("file"), "title": binding.get("title"), "project": binding.get("project"),
+                             "steps": [{"index": s["index"], "native_step": s["native_step"],
+                                        "assertions": s.get("assertions"),
+                                        "observed_actions": next((x.get("actions") for x in iteration.get("steps") or []
+                                                                  if x.get("index") == s["index"]), None)}
+                                       for s in binding.get("steps") or []],
+                             "qualification": "QUALIFIED" if verified and independent else "CANDIDATE"},
+                    "source": {"path": mapping_path.as_posix(), "sha256": _sha(mapping_path)}})
+            failure = iteration.get("earliest_failure")
+            if row["status"] == "FAIL" and verified and failure:
+                entries.append({"kind": "KNOWN_FAILURE", "authority": "EXECUTION_OBSERVATION",
+                                "binding": {**bindings[cid], "build": environment.get("build")},
+                                "text": f"{cases[cid].get('title')} step {failure.get('step')} {failure.get('message')}",
+                                "data": {"step": failure.get("step"), "assertion": failure.get("assertion"),
+                                         "message": (failure.get("message") or "")[:400],
+                                         "diagnosis": ((iteration.get("review") or {}).get("diagnosis")),
+                                         "build": environment.get("build")},
+                                "source": source})
+    for journal_path in journals or []:
+        for raw in journal_path.read_text(encoding="utf-8").splitlines():
+            event = json.loads(raw)
+            if event.get("event") not in ("external-effect", "reconcile"):
+                continue
+            cid = int(str(event["instance"]).split(":")[0])
+            if cid not in bindings:
+                continue
+            kind = "EXTERNAL_EFFECT" if event["event"] == "external-effect" else "RECOVERY"
+            entries.append({"kind": kind, "authority": "EXECUTION_OBSERVATION", "binding": bindings[cid],
+                            "text": f"{event.get('description', '')} {event.get('finding', '')} {event.get('observed', '')}",
+                            "data": {k: event.get(k) for k in ("instance", "attempt", "description", "certainty",
+                                                               "finding", "observed", "at")},
+                            "source": {"path": journal_path.as_posix(), "sha256": _sha(journal_path)}})
+    entries = _dedupe_automation(entries)
+    for n, entry in enumerate(entries):
+        entry["id"] = f"K{n + 1:05d}"
+    return {"schema": SCHEMA, "cases": {"path": cases_path.as_posix(), "sha256": _sha(cases_path)},
+            "entries": entries,
+            "rules": ["Derived from FTE artifacts and rebuildable; FTD's context stays the authority.",
+                      "A result never edits a requirement or an oracle; report discrepancies as FTD observations.",
+                      "Only QUALIFIED automation (independently reviewed, verified, same digests) is a reuse candidate "
+                      "without review; a STALE entry is history, not guidance."]}
+
+
+def _dedupe_automation(entries: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """One AUTOMATION entry per (case digest, automation digest, native title); QUALIFIED wins over CANDIDATE."""
+    kept: dict[tuple, dict[str, Any]] = {}
+    out = []
+    for entry in entries:
+        if entry["kind"] != "AUTOMATION":
+            out.append(entry)
+            continue
+        key = (entry["binding"]["case_digest"], entry["binding"].get("automation_sha256"), entry["data"]["title"])
+        previous = kept.get(key)
+        if previous is None:
+            kept[key] = entry
+            out.append(entry)
+        elif previous["data"]["qualification"] != "QUALIFIED" and entry["data"]["qualification"] == "QUALIFIED":
+            out[out.index(previous)] = entry
+            kept[key] = entry
+    return out
+
+
+def write(index: dict[str, Any], out: Path) -> Path:
+    """JSON plus an FTS5 table (`entries`) for text search."""
+    out.mkdir(parents=True, exist_ok=True)
+    (out / "knowledge.json").write_text(json.dumps(index, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
+    db = out / "knowledge.sqlite"
+    if db.exists():
+        db.unlink()
+    with sqlite3.connect(db) as connection:
+        connection.execute("CREATE VIRTUAL TABLE entries USING fts5(id UNINDEXED, kind, authority, text)")
+        connection.executemany("INSERT INTO entries VALUES (?, ?, ?, ?)",
+                               [(e["id"], e["kind"], e["authority"], e["text"]) for e in index["entries"]])
+    connection.close()
+    return out
+
+
+def query(out: Path, current_cases: dict[str, Any], *, case_id: int | None = None, export_key: str | None = None,
+          text: str | None = None, kinds: list[str] | None = None, include_stale: bool = False,
+          automation_root: Path | None = None, case_digest) -> dict[str, Any]:
+    """Entries for a case (by id or FTD export key) and/or matching text, with staleness re-derived now."""
+    index = _read(out / "knowledge.json")
+    current = {c["id"]: _case_binding(c, case_digest) for c in current_cases.get("test_cases") or []}
+    wanted = None
+    if text:
+        with sqlite3.connect(out / "knowledge.sqlite") as connection:
+            terms = " ".join('"' + t.replace('"', "") + '"' for t in text.split() if t.strip())
+            wanted = {row[0] for row in connection.execute("SELECT id FROM entries WHERE entries MATCH ?", (terms,))}
+        connection.close()
+    found, stale = [], 0
+    for entry in index["entries"]:
+        binding = entry["binding"]
+        if case_id is not None and binding.get("case_id") != case_id:
+            continue
+        if export_key is not None and binding.get("export_key") != export_key:
+            continue
+        if kinds and entry["kind"] not in kinds:
+            continue
+        if wanted is not None and entry["id"] not in wanted:
+            continue
+        now = current.get(binding.get("case_id"))
+        fresh = bool(now) and now["case_digest"] == binding["case_digest"] and \
+            now.get("definition_digest") == binding.get("definition_digest")
+        if fresh and automation_root is not None and entry["kind"] == "AUTOMATION":
+            script = Path(automation_root) / entry["data"]["file"]
+            fresh = script.is_file() and _sha(script) == binding.get("automation_sha256")
+        if not fresh:
+            stale += 1
+            if not include_stale:
+                continue
+        found.append({**entry, "standing": "CURRENT" if fresh else "STALE"})
+    return {"schema": SCHEMA + "#query", "matches": found, "stale_left_out": 0 if include_stale else stale,
+            "bytes": len(json.dumps(found, ensure_ascii=False).encode("utf-8"))}

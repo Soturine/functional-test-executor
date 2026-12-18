@@ -7,8 +7,9 @@ in the journal; a later success never replaces an earlier failure.
 
 An external effect may be recorded with certainty=UNCERTAIN (a request was sent but its response was lost, a
 timeout, a crash mid-call). Such an effect needs a `reconcile` event even when the attempt ended: the agent reads the
-system of record and states what it found. Only NO_EFFECT_FOUND or EFFECT_FOUND_COMPENSATED allow a retry; a kept or
-undetermined effect needs a human decision. The runtime never decides what the system state is.
+system of record and states what it found. NO_EFFECT_FOUND or EFFECT_FOUND_COMPENSATED allow a retry.
+EFFECT_FOUND_ADOPTED says the effect is the attempt's own intended one (one order, as requested): the attempt goes
+on from the read-back and is never retried. A kept or undetermined effect needs a human decision. The runtime never decides what the system state is.
 
 Each line is JSON with `prev` = SHA-256 of the previous line, so truncation or edits are detectable.
 """
@@ -23,7 +24,7 @@ from typing import Any
 SCHEMA = "fte.journal.v1"
 EVENTS = ("attempt-start", "setup-done", "external-effect", "evidence", "native-complete",
           "result-materialized", "cleanup", "attempt-end", "reconcile")
-FINDINGS = ("NO_EFFECT_FOUND", "EFFECT_FOUND_COMPENSATED", "EFFECT_FOUND_KEPT", "UNDETERMINED")
+FINDINGS = ("NO_EFFECT_FOUND", "EFFECT_FOUND_COMPENSATED", "EFFECT_FOUND_ADOPTED", "EFFECT_FOUND_KEPT", "UNDETERMINED")
 RETRY_FINDINGS = ("NO_EFFECT_FOUND", "EFFECT_FOUND_COMPENSATED")
 OUTCOMES = ("PASS", "FAIL", "BLOCKED", "ERROR", "NOT_RUN", "SKIPPED", "MANUAL_REQUIRED", "INCONCLUSIVE", "ABORTED")
 
@@ -90,6 +91,9 @@ def record(journal_path: Path, key: str, event: str, /, *, root: Path | None = N
         if state["next_action"] == "RECONCILE_BEFORE_RETRY":
             raise ValueError(f"{key}: the previous attempt may have left external effects; read the system of record "
                              "and record a reconcile event with its finding first")
+        if state["next_action"] == "CONTINUE_ATTEMPT":
+            raise ValueError(f"{key}: the uncertain effect was adopted as this attempt's own; continue the open "
+                             "attempt from the read-back and end it, never start another for the same effect")
         if state["next_action"] == "MANUAL_RECONCILIATION_REQUIRED":
             raise ValueError(f"{key}: the reconciliation found a kept or undetermined effect; a human must restore "
                              "the state and record a reconcile event with NO_EFFECT_FOUND or EFFECT_FOUND_COMPENSATED")
@@ -104,8 +108,11 @@ def record(journal_path: Path, key: str, event: str, /, *, root: Path | None = N
         if not isinstance(data.get("observed"), str) or not data["observed"].strip():
             raise ValueError("reconcile needs observed: what was read from the system of record")
         data["attempt"] = state["attempts"]
+    elif open_attempt is None and event in ("evidence", "cleanup") and state["attempts"]:
+        data["attempt"] = state["attempts"]  # evidence and cleanup may land after the attempt ended
     elif open_attempt is None:
-        raise ValueError(f"{key}: no open attempt; record attempt-start first")
+        raise ValueError(f"{key}: no open attempt; record attempt-start first (evidence and cleanup may follow "
+                         "attempt-end; other events may not)")
     else:
         data["attempt"] = open_attempt
     if event == "evidence":
@@ -113,7 +120,7 @@ def record(journal_path: Path, key: str, event: str, /, *, root: Path | None = N
             raise ValueError("Evidence needs a path inside the evidence root")
         file = Path(data["path"]).resolve()
         if not file.is_relative_to(root.resolve()) or not file.is_file():
-            raise ValueError("Evidence must be a regular file inside the evidence root")
+            raise ValueError("Evidence must be a regular file inside the evidence root; record one event per file")
         data["path"] = file.relative_to(root.resolve()).as_posix()
         data["sha256"] = hashlib.sha256(file.read_bytes()).hexdigest()
     if event == "attempt-end" and data.get("outcome") not in OUTCOMES:
@@ -170,6 +177,9 @@ def status(path: Path, cases_doc: dict[str, Any] | None = None, case_digest: Any
             action = "EXECUTE"
         elif needs_reconcile and last["reconciliation"] is None:
             action = "RECONCILE_BEFORE_RETRY"
+        elif needs_reconcile and last["reconciliation"] == "EFFECT_FOUND_ADOPTED":
+            action = "CONTINUE_ATTEMPT" if open_attempt is not None else (
+                "CLEANUP_FAILED_REVIEW_RESIDUAL_STATE" if last["cleanup"] == "failed" else "DONE")
         elif needs_reconcile and last["reconciliation"] not in RETRY_FINDINGS:
             action = "MANUAL_RECONCILIATION_REQUIRED"
         elif needs_reconcile and open_attempt is not None:

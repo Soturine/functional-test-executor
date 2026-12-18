@@ -686,6 +686,11 @@ def review_template(cases: dict[int, dict[str, Any]], mapping: dict[str, Any], e
                                 for s in binding["steps"]},
                       "assertions": {a: {"verdict": "UNREVIEWED", "rationale": ""}
                                      for s in binding["steps"] for a in s.get("assertions") or []},
-                      "interception": "NONE", "diagnosis": None})
+                      "interception": "NONE", "diagnosis": None,
+                      # what the automation itself recorded (actor, build, observed values): evidence for the
+                      # reviewer, redacted by the reporter; informational, never read back as a verdict
+                      "recorded_annotations": [{"type": x.get("type"), "description": x.get("description")}
+                                               for x in ((test or {}).get("attempts") or [{}])[-1].get("annotations")
+                                               or []][:MAX_ACTIONS]})
     return {"schema": REVIEW_SCHEMA, "reviewer": {"kind": "agent|human", "identity": "", "independent_of_author": False,
                                                  "limitations": ""}, "items": items}

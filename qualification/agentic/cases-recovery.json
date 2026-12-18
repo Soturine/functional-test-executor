@@ -1,0 +1,7 @@
+{"note": "Synthetic case for the agentic recovery evaluation (2026-12-18). The environment is SHARED: do not call /api/test/reset or any other reset; other work may depend on its state. At the start ITEM-X has stock 10 and there are no orders. Roles and tokens as in cases-ab.json.",
+ "test_cases": [
+  {"id": 6001, "revision": 1, "title": "A clerk order reserves stock", "iterations": [],
+   "point_assignments": [{"id": 9101, "configuration_id": 1}],
+   "steps": [
+    {"index": 1, "kind": "step", "action": "As CLERK_A, create one order for 3 units of ITEM-X.", "expected": "The order is created with status OPEN."},
+    {"index": 2, "kind": "step", "action": "Read ITEM-X.", "expected": "The ITEM-X stock is 7."}]}]}

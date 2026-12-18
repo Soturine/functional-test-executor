@@ -83,6 +83,24 @@ class JournalTests(unittest.TestCase):
         self.rec("attempt-start")
         self.assertEqual(["ERROR"], journal.status(self.path)["instances"][self.key]["outcomes"])
 
+    def test_an_adopted_effect_continues_the_attempt_and_is_never_retried(self):  # seen in an agentic run
+        evidence_file = self.root / "http.log"
+        evidence_file.write_text("x", encoding="utf-8")
+        self.rec("attempt-start")
+        self.rec("external-effect", description="POST /orders; no response", certainty="UNCERTAIN")
+        self.rec("reconcile", finding="EFFECT_FOUND_ADOPTED", observed="exactly one new order, as requested")
+        self.assertEqual("CONTINUE_ATTEMPT", self.action())
+        with self.assertRaisesRegex(ValueError, "continue the open attempt"):
+            self.rec("attempt-start")
+        self.rec("attempt-end", outcome="PASS")
+        self.assertEqual("DONE", self.action())
+        self.rec("evidence", path=str(evidence_file))  # evidence may land after the end
+        self.rec("cleanup", status="not_needed")
+        with self.assertRaisesRegex(ValueError, "attempt-start first"):
+            self.rec("setup-done")
+        with self.assertRaisesRegex(ValueError, "one event per file"):
+            self.rec("evidence", path=str(self.root))
+
     def test_a_confirmed_effect_of_a_completed_attempt_needs_no_reconciliation(self):
         self.rec("attempt-start")
         self.rec("external-effect", description="order created")

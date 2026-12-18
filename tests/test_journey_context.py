@@ -53,6 +53,7 @@ class JourneyVisibilityTests(AssertionEvidenceTests):
                                                    __import__("evidence").case_digest)
         steps_ = template["items"][0]["steps"]
         self.assertEqual(["Navigate"], steps_["2"]["observed_actions"])
+        self.assertIn("recorded_annotations", template["items"][0])
         self.assertEqual("UNREVIEWED", steps_["2"]["verdict"])
 
     def test_older_navigation_titles_are_recognised(self):

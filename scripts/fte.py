@@ -24,6 +24,7 @@ import ftd_context
 import ftd_handoff
 import evidence
 import journal
+import knowledge
 import lanes
 import maintenance
 import native_evidence
@@ -253,6 +254,22 @@ def cmd_handoff_cases(args: argparse.Namespace) -> int:
     rows = sum(len(c.get("variant_rows") or []) for c in document["test_cases"])
     print(f"{len(document['test_cases'])} local case(s) bound to export_key + definition_digest, {rows} declared "
           f"variant row(s), {len(document['retired_not_included'])} retired left out -> {args.out}")
+    return 0
+
+
+def cmd_knowledge(args: argparse.Namespace) -> int:
+    if args.action == "build":
+        index = knowledge.build(args.cases, args.run or [], args.journal or [], case_digest=evidence.case_digest)
+        knowledge.write(index, args.out)
+        counts: dict[str, int] = {}
+        for entry in index["entries"]:
+            counts[entry["kind"]] = counts.get(entry["kind"], 0) + 1
+        print(f"{len(index['entries'])} entries ({', '.join(f'{k} {v}' for k, v in sorted(counts.items()))}) -> {args.out}")
+        return 0
+    result = knowledge.query(args.out, load_json(args.cases), case_id=args.case, export_key=args.export_key,
+                             text=args.text, kinds=args.kind, include_stale=args.include_stale,
+                             automation_root=args.automation_root, case_digest=evidence.case_digest)
+    print(json.dumps(result, ensure_ascii=False, indent=1))
     return 0
 
 
@@ -750,6 +767,20 @@ def build_parser() -> argparse.ArgumentParser:
     chk.add_argument("--results", type=Path, required=True)
     chk.add_argument("--out", type=Path, default=Path(".fte/check-verdicts.json"))
     chk.set_defaults(func=cmd_checks)
+    kno = sub.add_parser("knowledge", help="Derived execution knowledge index bound to FTD identities; offline")
+    kno.add_argument("action", choices=("build", "query"))
+    kno.add_argument("--cases", type=Path, required=True, help="Cases the entries are bound to (query: current cases)")
+    kno.add_argument("--run", type=Path, nargs="*", help="Run folders with mapping.json and results.json (build)")
+    kno.add_argument("--journal", type=Path, nargs="*", help="Execution journals (build)")
+    kno.add_argument("--out", type=Path, default=Path(".fte/knowledge"))
+    kno.add_argument("--case", type=int)
+    kno.add_argument("--export-key")
+    kno.add_argument("--text")
+    kno.add_argument("--kind", nargs="*", choices=("CASE", "RESULT", "AUTOMATION", "KNOWN_FAILURE", "EXTERNAL_EFFECT",
+                                                   "RECOVERY"))
+    kno.add_argument("--include-stale", action="store_true")
+    kno.add_argument("--automation-root", type=Path, help="Re-check automation entries against the current files")
+    kno.set_defaults(func=cmd_knowledge)
     lns = sub.add_parser("lanes", help="Conservative distribution of instances over isolated environments; plans only")
     lns.add_argument("--cases", type=Path, required=True)
     lns.add_argument("--resources", type=Path, help="fte.resources.v1: environments and what each instance touches")
