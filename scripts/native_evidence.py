@@ -289,6 +289,30 @@ def load_review(path: Path | None) -> tuple[dict[tuple[int, int, Any], dict[str,
     return items, reviewer
 
 
+def load_attestations(paths: list[Path], root: Path) -> tuple[dict[tuple, list[dict[str, Any]]], list[dict[str, Any]]]:
+    """Earlier independent reviews, reused as attestations of the automation's fidelity.
+
+    What a reviewer judges per step and assertion (does this automation faithfully perform and check the
+    written case?) depends on the case revision and the automation's bytes, not on one run. An attestation is
+    reused only when it is independent, bound to the evidence of its own run, not refused by the reviewer
+    (`attest_automation: false`), and, at evaluation time, for the same case digest and automation hash. It never
+    carries a verdict or a diagnosis: a failure still needs its own review.
+    """
+    found: dict[tuple, list[dict[str, Any]]] = defaultdict(list)
+    receipts = []
+    for path in sorted(paths, key=lambda p: p.as_posix()):
+        items, reviewer = load_review(path)
+        receipts.append({"review": _relative(path, root), "review_sha256": sha256_bytes(path.read_bytes())})
+        if not (reviewer or {}).get("independent_of_author"):
+            continue
+        evidence_file = path.parent / "evidence.json"
+        own = sha256_bytes(evidence_file.read_bytes()) if evidence_file.is_file() else None
+        for key, item in items.items():
+            if item.get("evidence_sha256") == own and item.get("attest_automation") is not False:
+                found[key].append({"item": item, "reviewer": reviewer, "source": receipts[-1]["review"]})
+    return found, receipts
+
+
 def _diagnosis(item: dict[str, Any] | None) -> Any:
     """Classification of a review item's diagnosis, or None when absent or not an object (flagged elsewhere)."""
     diagnosis = (item or {}).get("diagnosis")
@@ -332,7 +356,7 @@ def review_flags(item: dict[str, Any] | None, reviewer: dict[str, Any] | None, b
 
 
 def decide(objective: str, analysis: dict[str, Any], flags: list[dict[str, Any]], review: list[dict[str, Any]],
-           item: dict[str, Any] | None) -> tuple[str, str, list[str]]:
+           item: dict[str, Any] | None, attested: bool = False) -> tuple[str, str, list[str]]:
     """(status, verification level, reasons). Conservative: any doubt stays non-normative."""
     blocking = [f for f in flags if f["blocking"]]
     review_blocking = [f for f in review if f["blocking"]]
@@ -344,7 +368,9 @@ def decide(objective: str, analysis: dict[str, Any], flags: list[dict[str, Any]]
     if objective == "INTERRUPTED":
         return "ABORTED", "RUNNER_ONLY", reasons
     if objective == "COMPLETE":
-        if not review_blocking and verdict == "PASS":
+        # An attested automation that ran completely, with every bound assertion executed and passed and no
+        # blocking flag, needs no second semantic reading of a clean run.
+        if not review_blocking and (verdict == "PASS" or (attested and verdict is None)):
             return "PASS", "ASSERTION_VERIFIED", []
         reasons += [f["code"] for f in review_blocking]
         if verdict and verdict != "PASS":
@@ -385,7 +411,8 @@ def decide(objective: str, analysis: dict[str, Any], flags: list[dict[str, Any]]
 
 def evaluate_binding(binding: dict[str, Any], case: dict[str, Any], test: dict[str, Any], evidence: dict[str, Any],
                      mapping: dict[str, Any], review_items: dict, reviewer: dict | None, digests: dict[str, str],
-                     current_sources: dict[str, str] | None) -> dict[str, Any]:
+                     current_sources: dict[str, str] | None,
+                     attestations: dict[tuple, list[dict[str, Any]]] | None = None) -> dict[str, Any]:
     flags = validate_binding(binding, case)
     attempts = test.get("attempts") or []
     if not attempts:
@@ -441,8 +468,23 @@ def evaluate_binding(binding: dict[str, Any], case: dict[str, Any], test: dict[s
     key = (case["id"], binding["test_point_id"], binding.get("iteration"), variant_label(binding.get("variant_row")))
     item = review_items.get(key)
     item_digests = dict(digests, automation_sha256=automation or "")
+    attested = None
+    if item is None:
+        attested = next((e for e in (attestations or {}).get(key, [])
+                         if e["item"].get("case_digest") == digests["case_digest"]
+                         and automation and e["item"].get("automation_sha256") == automation), None)
+    if attested:
+        prior = attested["item"]
+        item = {"case_digest": digests["case_digest"], "automation_sha256": automation,
+                "evidence_sha256": digests["evidence_sha256"], "verdict": None, "diagnosis": None,
+                "steps": prior.get("steps"), "assertions": prior.get("assertions"),
+                "interception": prior.get("interception")}
+        reviewer = attested["reviewer"]
     review, review_summary = review_flags(item, reviewer, binding, item_digests, analysis, interception)
-    status, level, reasons = decide(objective, analysis, flags, review, item)
+    review_summary["basis"] = ("ATTESTED_AUTOMATION" if attested else "RUN_REVIEW") if item else None
+    if attested:
+        review_summary["attested_by"] = attested["source"]
+    status, level, reasons = decide(objective, analysis, flags, review, item, attested=bool(attested))
     status, level, reasons, runner_note = _runner_step_rules(case, analysis, flags, review, item, status, level, reasons)
     earliest = analysis["earliest_failure"]
     row: dict[str, Any] = {
@@ -536,7 +578,7 @@ def aggregate(case: dict[str, Any], rows: list[dict[str, Any]]) -> tuple[str, li
 
 def import_v2(cases: dict[int, dict[str, Any]], mapping_path: Path, mapping: dict[str, Any], evidence_path: Path,
               review_path: Path | None, report_path: Path | None, root: Path, automation_root: Path | None,
-              case_digest, unique_point) -> dict[str, Any]:
+              case_digest, unique_point, attestation_paths: list[Path] | None = None) -> dict[str, Any]:
     evidence_bytes = evidence_path.read_bytes()
     evidence = json.loads(evidence_bytes.decode("utf-8"))
     if not isinstance(evidence, dict) or evidence.get("schema") != EVIDENCE_SCHEMA:
@@ -546,6 +588,8 @@ def import_v2(cases: dict[int, dict[str, Any]], mapping_path: Path, mapping: dic
         tests[(test.get("file"), test.get("title"), test.get("project"))].append(test)
     report_status = _native_report_index(report_path) if report_path else None
     review_items, reviewer = load_review(review_path)
+    attestations, attestation_receipts = load_attestations(
+        [p for p in attestation_paths or [] if review_path is None or p.resolve() != review_path.resolve()], root)
     current_sources = None
     if automation_root is not None:
         current_sources = {}
@@ -587,7 +631,8 @@ def import_v2(cases: dict[int, dict[str, Any]], mapping_path: Path, mapping: dic
             if report_status.get(native_key) != attempts:
                 raise ValueError(f"Native JSON report disagrees with evidence for {native_key}")
         digests = {"case_digest": binding["case_digest"], "evidence_sha256": sha256_bytes(evidence_bytes)}
-        row = evaluate_binding(binding, case, matches[0], evidence, mapping, review_items, reviewer, digests, current_sources)
+        row = evaluate_binding(binding, case, matches[0], evidence, mapping, review_items, reviewer, digests,
+                               current_sources, attestations)
         if label:
             row["variant_row"] = {"matrix": row_bound["matrix"], "values": list(row_bound["values"])}
         grouped[(case["id"], point, label)].append(row)
@@ -629,6 +674,7 @@ def import_v2(cases: dict[int, dict[str, Any]], mapping_path: Path, mapping: dic
                "report_sha256": sha256_bytes(report_path.read_bytes()) if report_path else None,
                "review": _relative(review_path, root) if review_path else None,
                "review_sha256": sha256_bytes(review_path.read_bytes()) if review_path else None,
+               **({"attestations": attestation_receipts} if attestation_receipts else {}),
                "playwright_version": evidence.get("playwright_version"),
                "reporter_version": evidence.get("reporter_version"), "run_nonce": evidence.get("run_nonce"),
                "run_started_at": evidence.get("started_at")}
@@ -657,14 +703,20 @@ def _native_report_index(path: Path) -> dict[tuple, list[str]]:
 
 
 def review_template(cases: dict[int, dict[str, Any]], mapping: dict[str, Any], evidence_path: Path,
-                    case_digest) -> dict[str, Any]:
-    """A skeleton for the independent reviewer: digests filled, every verdict UNREVIEWED."""
+                    case_digest, only: set[tuple] | None = None) -> dict[str, Any]:
+    """A skeleton for the independent reviewer: digests filled, every verdict UNREVIEWED.
+
+    `only` limits it to the instances that still need judgement (instance keys), so a review is spent on
+    failures, changes and ambiguity rather than on clean replays of attested automation."""
     evidence_bytes = evidence_path.read_bytes()
     evidence = json.loads(evidence_bytes.decode("utf-8"))
     items = []
     tests = {(t.get("file"), t.get("title"), t.get("project")): t for t in evidence.get("tests") or []}
     for binding in mapping.get("bindings") or []:
         case = cases[binding["test_case_id"]]
+        if only is not None and (case["id"], binding["test_point_id"], binding.get("iteration"),
+                                 variant_label(binding.get("variant_row"))) not in only:
+            continue
         # The native actions per step, so the reviewer sees whether a step acted through the interface or
         # opened a URL directly (JF-01). Informational: the reviewer judges fidelity against the case.
         test = tests.get((binding.get("file"), binding.get("title"), binding.get("project")))

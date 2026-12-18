@@ -100,11 +100,12 @@ def plan(workspace: Path, *, cases: Path | None = None, handoff: Path | None = N
         if has_index:
             found = knowledge.query(index_dir, cases_doc, case_id=item["case_id"], kinds=["AUTOMATION", "KNOWN_FAILURE"],
                                     case_digest=evidence.case_digest)["matches"]
-            def row_matches(m):
-                return m["data"]["title"].endswith(f"[{item['variant_row']['values'][0]}]") if item["variant_row"] else True
-            automations = [m for m in found if m["kind"] == "AUTOMATION" and row_matches(m)]
+            automations = [m for m in found if m["kind"] == "AUTOMATION"
+                           and m["binding"].get("variant_row") == item["variant_row"]]
+            # `mapping` is the bound run to replay: copy its binding, run the same automation, then `finish`.
             summary = [{"file": m["data"]["file"], "title": m["data"]["title"], "qualification": m["data"]["qualification"],
-                        "automation_sha256": m["binding"].get("automation_sha256")} for m in automations]
+                        "automation_sha256": m["binding"].get("automation_sha256"),
+                        "mapping": m["source"]["path"]} for m in automations]
             reuse = [a for a in summary if a["qualification"] == "QUALIFIED"]
             candidates = [a for a in summary if a["qualification"] != "QUALIFIED"]
             failures = [{"step": m["data"]["step"], "build": m["data"]["build"], "message": m["data"]["message"][:160]}
@@ -175,20 +176,32 @@ def finish(workspace: Path, run: Path, *, cases: Path, automation_root: Path | N
             raise ValueError(f"{run}: a run folder needs {name}")
     review = run / "review.json"
     report = run / "report.json"
+    # Independent reviews of earlier runs in this workspace attest the fidelity of unchanged automation, so a
+    # clean replay needs no new review; only what failed, changed or is ambiguous goes to a reviewer.
+    earlier = sorted(p for p in workspace.rglob("review.json")
+                     if p.parent.resolve() != run.resolve() and (p.parent / "evidence.json").is_file())
     document = evidence.import_playwright(cases, run / "mapping.json", report if report.is_file() else None, workspace,
                                           evidence_path=run / "evidence.json",
                                           review_path=review if review.is_file() else None,
-                                          automation_root=automation_root)
+                                          automation_root=automation_root, attestation_paths=earlier)
     _write(run / "results.json", document)
     summary: dict[str, Any] = {"schema": SCHEMA + "#finish", "run": run.as_posix(), "results": {}}
     for row in document["results"]:
         summary["results"][row["status"]] = summary["results"].get(row["status"], 0) + 1
-    if not review.is_file():
-        summary["review"] = "missing: every result stays INCONCLUSIVE until an independent review is in review.json"
+    import native_evidence  # noqa: PLC0415
+    bases = [it["review"].get("basis") for row in document["results"] for it in row["verification"]["iterations"]]
+    summary["review_basis"] = {b or "NONE": bases.count(b) for b in set(bases)}
+    pending = {(r["test_case_id"], r["test_point_id"], it["iteration"],
+                native_evidence.variant_label(r.get("variant_row")))
+               for r in document["results"] for it in r["verification"]["iterations"]
+               if r["verification"]["level"] != "ASSERTION_VERIFIED"}
+    if pending and not review.is_file():
+        summary["review"] = (f"{len(pending)} instance(s) need an independent review (review.json); "
+                             "the others are verified or attested")
         template_case_map = {c["id"]: c for c in _read(cases).get("test_cases") or []}
-        import native_evidence  # noqa: PLC0415
         _write(run / "review-template.json", native_evidence.review_template(
-            template_case_map, _read(run / "mapping.json"), run / "evidence.json", evidence.case_digest))
+            template_case_map, _read(run / "mapping.json"), run / "evidence.json", evidence.case_digest,
+            only=pending))
         summary["review_template"] = (run / "review-template.json").as_posix()
     if handoff is not None:
         plan_doc = ftd_handoff.plan(ftd_handoff.load(handoff))

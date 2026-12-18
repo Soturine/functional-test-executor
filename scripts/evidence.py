@@ -52,7 +52,7 @@ def _specs(suites):
 
 def import_playwright(cases_path: Path, mapping_path: Path, report_path: Path | None, root: Path,
                       evidence_path: Path | None = None, review_path: Path | None = None,
-                      automation_root: Path | None = None) -> dict:
+                      automation_root: Path | None = None, attestation_paths: list[Path] | None = None) -> dict:
     mapping_path = safe_file(root, mapping_path)
     cases = {c["id"]: c for c in read(cases_path)["test_cases"]}
     mapping = read(mapping_path)
@@ -63,7 +63,7 @@ def import_playwright(cases_path: Path, mapping_path: Path, report_path: Path | 
             cases, mapping_path, mapping, safe_file(root, evidence_path),
             safe_file(root, review_path) if review_path else None,
             safe_file(root, report_path) if report_path else None, root, automation_root,
-            case_digest, unique_point)
+            case_digest, unique_point, [safe_file(root, p) for p in attestation_paths or []])
     if report_path is None:
         raise ValueError("Legacy bindings require the native JSON --report")
     report_path = safe_file(root, report_path)
@@ -160,7 +160,8 @@ def verified_instances(cases_path: Path, results: dict, root: Path) -> dict:
     at = lambda key: (root / receipt[key]) if receipt.get(key) else None  # noqa: E731
     try:
         regenerated = import_playwright(cases_path, at("mapping"), at("report"), root,
-                                        evidence_path=at("evidence"), review_path=at("review"))
+                                        evidence_path=at("evidence"), review_path=at("review"),
+                                        attestation_paths=[root / a["review"] for a in receipt.get("attestations") or []])
     except (ValueError, OSError, KeyError, TypeError):
         return {}
     if regenerated["native_receipt"] != receipt:
@@ -189,7 +190,8 @@ def verify_for_publication(cases_path: Path, results: dict, root: Path) -> None:
         if receipt.get("schema") == native_evidence.BINDING_SCHEMA:
             at = lambda key: (root / receipt[key]) if receipt.get(key) else None  # noqa: E731
             regenerated = import_playwright(cases_path, at("mapping"), at("report"), root,
-                                            evidence_path=at("evidence"), review_path=at("review"))
+                                            evidence_path=at("evidence"), review_path=at("review"),
+                                        attestation_paths=[root / a["review"] for a in receipt.get("attestations") or []])
         else:
             regenerated = import_playwright(cases_path, Path(receipt["mapping"]), Path(receipt["report"]), root)
         if regenerated["native_receipt"] != receipt:

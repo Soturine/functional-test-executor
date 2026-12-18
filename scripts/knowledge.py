@@ -97,7 +97,8 @@ def build(cases_path: Path, runs: list[Path], journals: list[Path] | None = None
                 entries.append({
                     "kind": "AUTOMATION",
                     "authority": "EXECUTION_OBSERVATION" if verified and independent else "AUTHOR_CLAIM",
-                    "binding": {**run_binding, "automation_sha256": binding.get("automation_sha256")},
+                    "binding": {**run_binding, "automation_sha256": binding.get("automation_sha256"),
+                                **({"variant_row": row["variant_row"]} if row.get("variant_row") else {})},
                     "text": f"{binding.get('file')} {binding.get('title')} " + " ".join(
                         s.get("native_step", "") for s in binding.get("steps") or []),
                     "data": {"file": binding.get("file"), "title": binding.get("title"), "project": binding.get("project"),
@@ -152,7 +153,8 @@ def _dedupe_automation(entries: list[dict[str, Any]]) -> list[dict[str, Any]]:
         if entry["kind"] != "AUTOMATION":
             out.append(entry)
             continue
-        key = (entry["binding"]["case_digest"], entry["binding"].get("automation_sha256"), entry["data"]["title"])
+        key = (entry["binding"]["case_digest"], entry["binding"].get("automation_sha256"), entry["data"]["title"],
+               json.dumps(entry["binding"].get("variant_row"), sort_keys=True))
         previous = kept.get(key)
         if previous is None:
             kept[key] = entry

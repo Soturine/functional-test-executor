@@ -228,6 +228,64 @@ class AssertionEvidenceTests(unittest.TestCase):
         self.assertEqual(["failed", "passed"], row["attempt_statuses"])
         self.assertIn("FLAKY_RETRY_PASS", self.codes(row))
 
+    # --- attestation: an earlier independent review of the same automation and case revision ----
+    def prior_run(self, **review_changes):
+        """A reviewed earlier run moved to prior/, then a fresh run without its own review."""
+        self.review_item.update(review_changes)
+        self.write()
+        prior = self.root / "prior"
+        prior.mkdir(exist_ok=True)
+        for name in ("evidence.json", "review.json"):
+            (self.root / name).replace(prior / name)
+        self.attempts[0]["duration_ms"] = 9  # a different run: different evidence bytes
+        self.review = False
+        return prior / "review.json"
+
+    def replay(self, attestation):
+        cases, _ = self.write()
+        return evidence.import_playwright(cases, self.root / "mapping.json", None, self.root,
+                                          evidence_path=self.root / "evidence.json",
+                                          attestation_paths=[attestation])
+
+    def test_attested_clean_replay_is_verified_without_a_new_review(self):
+        document = self.replay(self.prior_run())
+        row = document["results"][0]
+        self.assertEqual(("PASS", "ASSERTION_VERIFIED"), (row["status"], row["verification"]["level"]))
+        self.assertEqual("ATTESTED_AUTOMATION", row["verification"]["iterations"][0]["review"]["basis"])
+        self.assertEqual("prior/review.json", document["native_receipt"]["attestations"][0]["review"])
+        self.assertIn((7, 11), {k[:2] for k in evidence.verified_instances(self.root / "cases.json", document, self.root)})
+
+    def test_attestation_never_supplies_a_verdict_for_a_failure(self):
+        attestation = self.prior_run()
+        self.failing()
+        row = self.replay(attestation)["results"][0]
+        self.assertEqual("INCONCLUSIVE", row["status"])
+        self.assertIn("FAILURE_NOT_DIAGNOSED", self.codes(row))
+
+    def test_attestation_needs_the_same_automation_and_case_revision(self):
+        attestation = self.prior_run()
+        self.case["steps"][1]["expected"] = "Book listed once after reload"
+        self.assertEqual("INCONCLUSIVE", self.replay(attestation)["results"][0]["status"])
+        self.case = copy.deepcopy(CASE)
+        self.binding["steps"][1]["assertions"] = ["A2.1", "A2.2"]  # an assertion nobody attested
+        row = self.replay(attestation)["results"][0]
+        self.assertEqual("INCONCLUSIVE", row["status"])
+
+    def test_attestation_must_be_independent_bound_and_not_refused(self):
+        self.independent = False
+        self.assertEqual("INCONCLUSIVE", self.replay(self.prior_run())["results"][0]["status"])
+        self.independent, self.review = True, True
+        self.assertEqual("INCONCLUSIVE", self.replay(self.prior_run(attest_automation=False))["results"][0]["status"])
+        self.review = True
+        attestation = self.prior_run(attest_automation=True)
+        (attestation.parent / "evidence.json").write_text("{}", encoding="utf-8")  # review no longer bound to its run
+        self.assertEqual("INCONCLUSIVE", self.replay(attestation)["results"][0]["status"])
+
+    def test_objective_flags_still_block_an_attested_replay(self):
+        attestation = self.prior_run()
+        self.mapping_extra["environment"]["build"] = "build-2"  # the run reports build-1
+        self.assertIn("WRONG_BUILD", self.codes(self.replay(attestation)["results"][0]))
+
     # --- FAIL, ERROR and BLOCKED --------------------------------------------------------------
     def failing(self):
         self.attempts[0].update(status="failed", steps=steps(a2_error="Error: expect(locator).toHaveCount(expected) failed\nExpected: 1\nReceived: 0"))
