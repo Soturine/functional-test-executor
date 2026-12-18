@@ -1,0 +1,25 @@
+{"note": "Synthetic cases for the agentic A/B evaluation (2026-12-18). Service: Tallyhouse order API. Fixtures after reset: ITEM-X unit price 1250 cents, stock 10. Roles: CLERK_A (token synthetic-clerk-token) and AUDITOR_B (token synthetic-auditor-token), sent as 'Authorization: Bearer <token>'.",
+ "api": {"reset": "POST /api/test/reset (no auth)", "build": "GET /api/build", "me": "GET /api/me", "item": "GET /api/items/ITEM-X",
+         "orders": "GET /api/orders, POST /api/orders {item_id, quantity}", "order": "GET /api/orders/{id}",
+         "cancel": "POST /api/orders/{id}/cancel", "bulk_cancel": "POST /api/orders/cancel {ids: [...]}"},
+ "test_cases": [
+  {"id": 5001, "revision": 1, "title": "Bulk cancel releases the stock of every listed order", "iterations": [],
+   "point_assignments": [{"id": 9001, "configuration_id": 1}],
+   "preconditions": ["The service is reset."],
+   "steps": [
+    {"index": 1, "kind": "step", "action": "As CLERK_A, create an order for 2 units and another for 3 units of ITEM-X.", "expected": "Both orders are created and the ITEM-X stock is 5."},
+    {"index": 2, "kind": "step", "action": "As CLERK_A, cancel both orders with one bulk cancel request.", "expected": "Reading each order back shows status CANCELLED."},
+    {"index": 3, "kind": "step", "action": "Read ITEM-X.", "expected": "The ITEM-X stock is back to 10."}]},
+  {"id": 5002, "revision": 1, "title": "An auditor cannot cancel an order", "iterations": [],
+   "point_assignments": [{"id": 9002, "configuration_id": 1}],
+   "preconditions": ["The service is reset."],
+   "steps": [
+    {"index": 1, "kind": "step", "action": "As CLERK_A, create an order for 2 units of ITEM-X.", "expected": "The order is created with status OPEN."},
+    {"index": 2, "kind": "step", "action": "As AUDITOR_B, try to cancel that order.", "expected": "The request is refused as forbidden."},
+    {"index": 3, "kind": "step", "action": "As CLERK_A, read the order and ITEM-X.", "expected": "The order is still OPEN and the ITEM-X stock is 8."}]},
+  {"id": 5003, "revision": 1, "title": "An order beyond the available stock is refused", "iterations": [],
+   "point_assignments": [{"id": 9003, "configuration_id": 1}],
+   "preconditions": ["The service is reset."],
+   "steps": [
+    {"index": 1, "kind": "step", "action": "As CLERK_A, try to create an order for 11 units of ITEM-X.", "expected": "The request is refused for insufficient stock."},
+    {"index": 2, "kind": "step", "action": "As CLERK_A, list the orders and read ITEM-X.", "expected": "No order exists and the ITEM-X stock is 10."}]}]}

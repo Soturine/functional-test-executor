@@ -1,0 +1,149 @@
+{
+  "date": "2026-12-18",
+  "handoff": "synthetic, not FTD output",
+  "scenarios": {
+    "B0-correct": {
+      "reviewed": true,
+      "rows": {
+        "1": {
+          "expected": "PASS",
+          "actual": "PASS",
+          "match": true
+        },
+        "2|Cancel channel: Single cancel": {
+          "expected": "PASS",
+          "actual": "PASS",
+          "match": true
+        },
+        "2|Cancel channel: Bulk cancel": {
+          "expected": "PASS",
+          "actual": "PASS",
+          "match": true
+        },
+        "3": {
+          "expected": "PASS",
+          "actual": "PASS",
+          "match": true
+        },
+        "checks:1": {
+          "expected": {
+            "CLAIM-TOTAL": "PASS",
+            "CLAIM-STOCK": "PASS"
+          },
+          "actual": {
+            "CLAIM-TOTAL": "PASS",
+            "CLAIM-STOCK": "PASS"
+          },
+          "match": true
+        },
+        "checks:3": {
+          "expected": {
+            "CLAIM-TOTAL": "PASS",
+            "CLAIM-STOCK": "PASS"
+          },
+          "actual": {
+            "CLAIM-TOTAL": "PASS",
+            "CLAIM-STOCK": "PASS"
+          },
+          "match": true
+        }
+      }
+    },
+    "B1-wrong-total": {
+      "reviewed": true,
+      "rows": {
+        "1": {
+          "expected": "FAIL@2",
+          "actual": "FAIL@2",
+          "match": true
+        },
+        "2|Cancel channel: Single cancel": {
+          "expected": "PASS",
+          "actual": "PASS",
+          "match": true
+        },
+        "2|Cancel channel: Bulk cancel": {
+          "expected": "PASS",
+          "actual": "PASS",
+          "match": true
+        },
+        "3": {
+          "expected": "FAIL@2",
+          "actual": "FAIL@2",
+          "match": true
+        },
+        "checks:1": {
+          "expected": {
+            "CLAIM-TOTAL": "FAIL",
+            "CLAIM-STOCK": "PASS"
+          },
+          "actual": {
+            "CLAIM-TOTAL": "FAIL",
+            "CLAIM-STOCK": "PASS"
+          },
+          "match": true
+        },
+        "checks:3": {
+          "expected": {
+            "CLAIM-TOTAL": "FAIL",
+            "CLAIM-STOCK": "NOT_EVALUATED_DEPENDENCY"
+          },
+          "actual": {
+            "CLAIM-TOTAL": "FAIL",
+            "CLAIM-STOCK": "NOT_EVALUATED_DEPENDENCY"
+          },
+          "match": true
+        }
+      }
+    },
+    "B2-bulk-cancel-noop": {
+      "reviewed": true,
+      "rows": {
+        "1": {
+          "expected": "PASS",
+          "actual": "PASS",
+          "match": true
+        },
+        "2|Cancel channel: Single cancel": {
+          "expected": "PASS",
+          "actual": "PASS",
+          "match": true
+        },
+        "2|Cancel channel: Bulk cancel": {
+          "expected": "FAIL@2",
+          "actual": "FAIL@2",
+          "match": true
+        },
+        "3": {
+          "expected": "PASS",
+          "actual": "PASS",
+          "match": true
+        },
+        "checks:1": {
+          "expected": {
+            "CLAIM-TOTAL": "PASS",
+            "CLAIM-STOCK": "PASS"
+          },
+          "actual": {
+            "CLAIM-TOTAL": "PASS",
+            "CLAIM-STOCK": "PASS"
+          },
+          "match": true
+        },
+        "checks:3": {
+          "expected": {
+            "CLAIM-TOTAL": "PASS",
+            "CLAIM-STOCK": "PASS"
+          },
+          "actual": {
+            "CLAIM-TOTAL": "PASS",
+            "CLAIM-STOCK": "PASS"
+          },
+          "match": true
+        }
+      }
+    }
+  },
+  "mismatches": 0,
+  "critical_false_pass": 0
+}

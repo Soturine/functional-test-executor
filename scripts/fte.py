@@ -20,13 +20,18 @@ from ado import (  # noqa: E402
     build_cases_document,
 )
 import fidelity
+import ftd_context
 import ftd_handoff
 import evidence
+import autoplan
 import journal
+import knowledge
+import lanes
 import maintenance
 import native_evidence
 import publication
 import reporting
+import tool_inventory
 
 VALID_STATUSES = {"PASS", "FAIL", "BLOCKED", "ERROR", "MANUAL_REQUIRED", "NOT_RUN", "SKIPPED", "INCONCLUSIVE", "ABORTED"}
 ARTIFACT_KINDS = {"screenshot", "trace", "video", "console", "network", "log", "other"}
@@ -235,8 +240,132 @@ def cmd_handoff(args: argparse.Namespace) -> int:
     document = ftd_handoff.plan(ftd_handoff.load(args.handoff), load_json(args.cases) if args.cases else None)
     save_json(args.out, document)
     counts = ", ".join(f"{k} {v}" for k, v in sorted(document["counts"].items()))
-    print(f"{len(document['cases'])} handoff case(s): {counts}; {len(document['discrepancies'])} definition "
+    scope = document["scope"]
+    label = ("full package" if scope["kind"] == "FULL_PACKAGE" else
+             f"{scope['mode']} selection of {scope['counts']['included']}/{scope['counts']['total']} cases "
+             "(never a full-suite result)")
+    print(f"{len(document['cases'])} handoff case(s), {label}: {counts}; {len(document['discrepancies'])} definition "
           f"discrepancy(ies) -> {args.out}")
+    return 0
+
+
+def cmd_handoff_cases(args: argparse.Namespace) -> int:
+    document = ftd_handoff.local_cases(ftd_handoff.load(args.handoff))
+    save_json(args.out, document)
+    rows = sum(len(c.get("variant_rows") or []) for c in document["test_cases"])
+    print(f"{len(document['test_cases'])} local case(s) bound to export_key + definition_digest, {rows} declared "
+          f"variant row(s), {len(document['retired_not_included'])} retired left out -> {args.out}")
+    return 0
+
+
+def cmd_plan(args: argparse.Namespace) -> int:
+    brief = autoplan.plan(args.workspace, cases=args.cases, handoff=args.handoff, project=args.project,
+                          resources=args.resources, context=args.context, probe_tools=not args.no_tools)
+    out = save_json(args.workspace / "brief.json", brief) or args.workspace / "brief.json"
+    print(f"{len(brief['instances'])} instance(s): " + ", ".join(f"{k} {v}" for k, v in sorted(brief["counts"].items())))
+    for decision in brief["decisions"]:
+        print(f"  {decision['topic']}: {decision['decision']} ({decision['why']})")
+    grouped: dict[str, list[str]] = {}
+    for person in brief["needs_person"]:
+        grouped.setdefault(person["needs"][0].split(":")[0], []).append(person["instance"].split(":")[0])
+    for need, ids in grouped.items():  # one line per kind of need; the details are in the brief
+        print(f"  needs a person ({len(ids)}): {need}: cases {', '.join(ids[:12])}{' ...' if len(ids) > 12 else ''}")
+    print(f"-> {out}. Not authorized by this brief: {', '.join(brief['not_authorized_by_this_brief'])}.")
+    return 0
+
+
+def cmd_finish(args: argparse.Namespace) -> int:
+    summary = autoplan.finish(args.workspace, args.run, cases=args.cases, automation_root=args.automation_root,
+                              handoff=args.handoff)
+    save_json(args.run / "finish.json", summary)
+    print(json.dumps(summary, ensure_ascii=False, indent=1))
+    return 0
+
+
+def cmd_knowledge(args: argparse.Namespace) -> int:
+    if args.action == "build":
+        index = knowledge.build(args.cases, args.run or [], args.journal or [], case_digest=evidence.case_digest)
+        knowledge.write(index, args.out)
+        counts: dict[str, int] = {}
+        for entry in index["entries"]:
+            counts[entry["kind"]] = counts.get(entry["kind"], 0) + 1
+        print(f"{len(index['entries'])} entries ({', '.join(f'{k} {v}' for k, v in sorted(counts.items()))}) -> {args.out}")
+        return 0
+    result = knowledge.query(args.out, load_json(args.cases), case_id=args.case, export_key=args.export_key,
+                             text=args.text, kinds=args.kind, include_stale=args.include_stale,
+                             automation_root=args.automation_root, case_digest=evidence.case_digest)
+    print(json.dumps(result, ensure_ascii=False, indent=1))
+    return 0
+
+
+def cmd_lanes(args: argparse.Namespace) -> int:
+    durations = lanes.durations_from_results([load_json(p) for p in args.durations or []])
+    document = lanes.plan(load_json(args.cases), load_json(args.resources) if args.resources else None, durations)
+    save_json(args.out, document)
+    print(f"{document['recommendation']}: {len(document['lanes'])} lane(s), {len(document['instances'])} instance(s); "
+          f"{document['why']} -> {args.out}")
+    return 0
+
+
+def cmd_checks(args: argparse.Namespace) -> int:
+    """Per-check verdicts of consolidated FTD cases, from verified results joined by ftd-key."""
+    plan_doc = ftd_handoff.plan(ftd_handoff.load(args.handoff))
+    by_key = {row["export_key"]: row for row in plan_doc["cases"] if row.get("checks")}
+    cases = load_json(args.cases)
+    keys = {c["id"]: (c.get("ftd") or {}).get("ftd_key") for c in cases.get("test_cases", [])}
+    offsets = {c["id"]: (c.get("runner_steps") or {}).get("offset", 0) for c in cases.get("test_cases", [])}
+    output = []
+    for result in load_json(args.results).get("results", []):
+        row = by_key.get(keys.get(result.get("test_case_id")))
+        if row is None:
+            continue
+        output.append({"export_key": row["export_key"], "definition_digest": row["definition_digest"],
+                       "test_case_id": result["test_case_id"], "test_point_id": result.get("test_point_id"),
+                       "case_status": result.get("status"),
+                       "checks": ftd_handoff.check_verdicts(row, result, offsets.get(result["test_case_id"], 0))})
+    save_json(args.out, {"schema": "fte.check-verdicts.v1", "package_digest": plan_doc["package_digest"],
+                         "items": output})
+    print(f"{len(output)} consolidated result(s) split into per-check verdicts -> {args.out}")
+    return 0
+
+
+def cmd_context(args: argparse.Namespace) -> int:
+    context = ftd_context.load(args.context)
+    handoff = ftd_handoff.load(args.handoff) if args.handoff else None
+    document = ftd_context.view(context, handoff)
+    save_json(args.out, document)
+    binding = document["binding"]
+    state = binding.get("status", "not checked") if binding["checked"] else "not checked"
+    print(f"{context['schema']}: {len(context['entries'])} entr(ies) {document['authority_counts']}; "
+          f"{len(document['signals'])} signal(s); binding to handoff: {state} -> {args.out}")
+    return 0
+
+
+def cmd_observe(args: argparse.Namespace) -> int:
+    context = ftd_context.load(args.context)
+    result = None
+    if args.result:
+        rows = [r for r in load_json(args.result).get("results", [])
+                if (args.test_case_id is None or r.get("test_case_id") == args.test_case_id)
+                and (args.test_point_id is None or r.get("test_point_id") == args.test_point_id)]
+        if len(rows) != 1:
+            raise SystemExit(f"--result must select exactly one result row (found {len(rows)}); "
+                             "use --test-case-id and --test-point-id")
+        result = rows[0]
+    record = ftd_context.observation(context, args.case, args.kind, args.statement, args.observed_by,
+                                     result=result, environment=args.environment, evidence_refs=args.evidence_ref)
+    path = ftd_context.write_observation(record, args.out_dir)
+    print(f"{record['kind']} observation for {record['export_key']} written locally -> {path} "
+          "(FTD validates it on contribute; it never edits an oracle)")
+    return 0
+
+
+def cmd_doctor(args: argparse.Namespace) -> int:
+    document = tool_inventory.inventory(tool_inventory.load_probes(args.probes), args.cwd)
+    save_json(args.out, document)
+    for item in document["tools"]:
+        print(f"  {item['state']:<13} {item['tool']:<28} {item.get('version_line', '')}")
+    print(f"{document['counts']} -> {args.out} (presence is not qualification; nothing installed)")
     return 0
 
 
@@ -648,6 +777,75 @@ def build_parser() -> argparse.ArgumentParser:
     hand.add_argument("--cases", type=Path, help="Azure snapshot from fetch/inspect, joined by ftd-key")
     hand.add_argument("--out", type=Path, default=Path(".fte/handoff-plan.json"))
     hand.set_defaults(func=cmd_handoff)
+    doc = sub.add_parser("doctor", help="Read-only inventory of native tools on this host; never installs")
+    doc.add_argument("--probes", type=Path, help="fte.tool-probes.v1 file (default: references/tool-probes.json)")
+    doc.add_argument("--cwd", type=Path, help="Directory to probe project-local tools from")
+    doc.add_argument("--out", type=Path, default=Path(".fte/tool-inventory.json"))
+    doc.set_defaults(func=cmd_doctor)
+    hcs = sub.add_parser("handoff-cases", help="Local cases from an FTD handoff for runs without Azure; offline")
+    hcs.add_argument("--handoff", type=Path, required=True)
+    hcs.add_argument("--out", type=Path, default=Path(".fte/cases.json"))
+    hcs.set_defaults(func=cmd_handoff_cases)
+    chk = sub.add_parser("checks", help="Per-check verdicts of consolidated FTD cases from verified results; offline")
+    chk.add_argument("--handoff", type=Path, required=True)
+    chk.add_argument("--cases", type=Path, required=True, help="Azure snapshot whose cases carry ftd-key")
+    chk.add_argument("--results", type=Path, required=True)
+    chk.add_argument("--out", type=Path, default=Path(".fte/check-verdicts.json"))
+    chk.set_defaults(func=cmd_checks)
+    pln = sub.add_parser("plan", help="Start here: work out how to execute the given cases (brief, no execution)")
+    pln.add_argument("--cases", type=Path, help="Azure or local cases document")
+    pln.add_argument("--handoff", type=Path, help="FTD execution handoff; local cases are derived when --cases is absent")
+    pln.add_argument("--workspace", type=Path, default=Path(".fte"))
+    pln.add_argument("--project", type=Path, help="Project folder for the tool inventory (default: current folder)")
+    pln.add_argument("--resources", type=Path, help="Optional override: fte.resources.v1 (isolated environments)")
+    pln.add_argument("--context", type=Path, help="Optional FTD project context")
+    pln.add_argument("--no-tools", action="store_true", help="Skip the tool inventory")
+    pln.set_defaults(func=cmd_plan)
+    fin = sub.add_parser("finish", help="After a run: import, per-check verdicts, report and knowledge in one step")
+    fin.add_argument("--run", type=Path, required=True, help="Run folder with mapping.json, evidence.json[, report.json, review.json]")
+    fin.add_argument("--cases", type=Path, required=True)
+    fin.add_argument("--workspace", type=Path, default=Path(".fte"))
+    fin.add_argument("--automation-root", type=Path)
+    fin.add_argument("--handoff", type=Path)
+    fin.set_defaults(func=cmd_finish)
+    kno = sub.add_parser("knowledge", help="Derived execution knowledge index bound to FTD identities; offline")
+    kno.add_argument("action", choices=("build", "query"))
+    kno.add_argument("--cases", type=Path, required=True, help="Cases the entries are bound to (query: current cases)")
+    kno.add_argument("--run", type=Path, nargs="*", help="Run folders with mapping.json and results.json (build)")
+    kno.add_argument("--journal", type=Path, nargs="*", help="Execution journals (build)")
+    kno.add_argument("--out", type=Path, default=Path(".fte/knowledge"))
+    kno.add_argument("--case", type=int)
+    kno.add_argument("--export-key")
+    kno.add_argument("--text")
+    kno.add_argument("--kind", nargs="*", choices=("CASE", "RESULT", "AUTOMATION", "KNOWN_FAILURE", "EXTERNAL_EFFECT",
+                                                   "RECOVERY"))
+    kno.add_argument("--include-stale", action="store_true")
+    kno.add_argument("--automation-root", type=Path, help="Re-check automation entries against the current files")
+    kno.set_defaults(func=cmd_knowledge)
+    lns = sub.add_parser("lanes", help="Conservative distribution of instances over isolated environments; plans only")
+    lns.add_argument("--cases", type=Path, required=True)
+    lns.add_argument("--resources", type=Path, help="fte.resources.v1: environments and what each instance touches")
+    lns.add_argument("--durations", type=Path, nargs="*", help="Earlier results whose durations are reused as estimates")
+    lns.add_argument("--out", type=Path, default=Path(".fte/lanes.json"))
+    lns.set_defaults(func=cmd_lanes)
+    ctx = sub.add_parser("context", help="Validate an optional FTD project context (ftd-project-context/1); offline")
+    ctx.add_argument("--context", type=Path, required=True, help="Full context or a slice for fte")
+    ctx.add_argument("--handoff", type=Path, help="Bind the context to this handoff's case identities")
+    ctx.add_argument("--out", type=Path, default=Path(".fte/context-view.json"))
+    ctx.set_defaults(func=cmd_context)
+    obs = sub.add_parser("observe", help="Write an ftd-execution-observation/1 record locally (never into FTD)")
+    obs.add_argument("--context", type=Path, required=True, help="The full ftd-project-context/1 document")
+    obs.add_argument("--case", required=True, help="FTD case id, e.g. TC-001")
+    obs.add_argument("--kind", required=True, choices=("RESULT", "EVIDENCE", "IMPEDIMENT", "DISCREPANCY"))
+    obs.add_argument("--statement", required=True)
+    obs.add_argument("--observed-by", required=True, help="Executor identity, e.g. fte-0.3.0/<host>")
+    obs.add_argument("--result", type=Path, help="FTE results file; required for RESULT")
+    obs.add_argument("--test-case-id", type=int, help="Azure/local test case id of the result row")
+    obs.add_argument("--test-point-id", type=int, help="Test Point of the result row")
+    obs.add_argument("--environment", help="Environment label (no URL credentials)")
+    obs.add_argument("--evidence-ref", action="append", default=[], help="Evidence reference, repeatable")
+    obs.add_argument("--out-dir", type=Path, default=Path(".fte/observations"))
+    obs.set_defaults(func=cmd_observe)
     report = sub.add_parser("report", help="Render offline selected-scope execution report")
     report.add_argument("--cases", type=Path, default=Path(".fte/cases.json"))
     report.add_argument("--results", type=Path, default=Path(".fte/results.json"))

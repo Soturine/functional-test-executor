@@ -1,0 +1,145 @@
+{
+  "date": "2026-12-18",
+  "build": "correct",
+  "cases": "Q-FTD local cases (4 instances)",
+  "latency_ms_per_response": 400,
+  "rounds": [
+    {
+      "sequential": {
+        "wall_seconds": 18.07,
+        "runner_failed": []
+      },
+      "unsafe": {
+        "wall_seconds": 11.2,
+        "runner_failed": [
+          "1:1:-",
+          "2:2:-|Cancel channel: Bulk cancel",
+          "2:2:-|Cancel channel: Single cancel",
+          "3:3:-"
+        ]
+      },
+      "lanes": {
+        "wall_seconds": 16.27,
+        "runner_failed": [],
+        "lanes": [
+          [
+            "2:2:-|Cancel channel: Single cancel",
+            "3:3:-"
+          ],
+          [
+            "1:1:-",
+            "2:2:-|Cancel channel: Bulk cancel"
+          ]
+        ]
+      }
+    },
+    {
+      "lanes": {
+        "wall_seconds": 16.59,
+        "runner_failed": [],
+        "lanes": [
+          [
+            "2:2:-|Cancel channel: Single cancel",
+            "3:3:-"
+          ],
+          [
+            "1:1:-",
+            "2:2:-|Cancel channel: Bulk cancel"
+          ]
+        ]
+      },
+      "unsafe": {
+        "wall_seconds": 10.09,
+        "runner_failed": [
+          "1:1:-",
+          "2:2:-|Cancel channel: Bulk cancel",
+          "2:2:-|Cancel channel: Single cancel",
+          "3:3:-"
+        ]
+      },
+      "sequential": {
+        "wall_seconds": 19.1,
+        "runner_failed": []
+      }
+    },
+    {
+      "sequential": {
+        "wall_seconds": 18.28,
+        "runner_failed": []
+      },
+      "unsafe": {
+        "wall_seconds": 8.7,
+        "runner_failed": [
+          "1:1:-",
+          "2:2:-|Cancel channel: Bulk cancel",
+          "2:2:-|Cancel channel: Single cancel",
+          "3:3:-"
+        ]
+      },
+      "lanes": {
+        "wall_seconds": 13.83,
+        "runner_failed": [],
+        "lanes": [
+          [
+            "2:2:-|Cancel channel: Single cancel",
+            "3:3:-"
+          ],
+          [
+            "1:1:-",
+            "2:2:-|Cancel channel: Bulk cancel"
+          ]
+        ]
+      }
+    }
+  ],
+  "note": "runner-only imports; interference and wall time, not functional verdicts",
+  "warm_up_wall_seconds": 18.27,
+  "unsafe_failures_example": [
+    {
+      "instance": "1:1:-",
+      "runner": "failed",
+      "earliest_failure": "Error: [A3.1] stock is 7\n\nexpect(received).toBe(expected) // Object.is equality\n\nExpected: 7\nReceived: 0"
+    },
+    {
+      "instance": "2:2:-|Cancel channel: Single cancel",
+      "runner": "failed",
+      "earliest_failure": "Error: [A1.2] stock drops to 8\n\nexpect(received).toBe(expected) // Object.is equality\n\nExpected: 8\nReceived: 0"
+    },
+    {
+      "instance": "2:2:-|Cancel channel: Bulk cancel",
+      "runner": "failed",
+      "earliest_failure": "Error: [A1.2] stock drops to 8\n\nexpect(received).toBe(expected) // Object.is equality\n\nExpected: 8\nReceived: 0"
+    },
+    {
+      "instance": "3:3:-",
+      "runner": "failed",
+      "earliest_failure": "Error: [A3.1] stock is 7\n\nexpect(received).toBe(expected) // Object.is equality\n\nExpected: 7\nReceived: 0"
+    }
+  ],
+  "median_wall_seconds": {
+    "sequential": 18.28,
+    "unsafe": 10.09,
+    "lanes": 16.27
+  },
+  "planner_on_measurements": {
+    "recommendation": "PARALLEL_LANES",
+    "why": "estimated 12.0s instead of 18.3s",
+    "estimate": {
+      "sequential_seconds": 18.28,
+      "parallel_seconds": 12.01,
+      "environment_startup_seconds": 5.73,
+      "lane_overhead_seconds": 0.0
+    }
+  },
+  "planner_calibrated": {
+    "lane_overhead_seconds": 4.26,
+    "recommendation": "SEQUENTIAL",
+    "why": "estimated saving 2.0s of 18.3s is below the relevance threshold 3.7s for 2 lanes",
+    "estimate": {
+      "sequential_seconds": 18.28,
+      "parallel_seconds": 16.27,
+      "environment_startup_seconds": 5.73,
+      "lane_overhead_seconds": 4.26
+    }
+  }
+}

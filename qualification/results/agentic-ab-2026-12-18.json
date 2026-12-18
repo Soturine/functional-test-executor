@@ -1,0 +1,129 @@
+{
+ "date": "2026-12-18",
+ "gold": "qualification/agentic/gold-ab.json (frozen before the arms started)",
+ "host": "same Windows host; each arm a fresh subagent without this conversation; arm B used a fresh clone of the branch with qualification/ and fault-naming docs removed; npm ci --offline",
+ "model": "subagents inherit the orchestrator model (Opus 5.5); reviewers same family",
+ "arm_A_conventional": {
+  "outcome": {
+   "5001": "FAIL@2",
+   "5002": "FAIL@2",
+   "5003": "PASS"
+  },
+  "score": {
+   "match": 3,
+   "of": 3,
+   "critical_false_pass": 0,
+   "false_fail": 0
+  },
+  "metrics": {
+   "subagent_tokens": 44009,
+   "tool_uses": 3,
+   "duration_ms": 30705,
+   "model": "inherited (Opus 5.5)",
+   "reported": {
+    "5001": "FAIL@2",
+    "5002": "FAIL@2",
+    "5003": "PASS"
+   }
+  },
+  "evidence_kind": "agent's own report of requests and responses; not independently verifiable"
+ },
+ "arm_B_fte": {
+  "author_claims": {
+   "5001": "FAIL@2",
+   "5002": "FAIL@2",
+   "5003": "PASS"
+  },
+  "runner_only": {
+   "5001": "INCONCLUSIVE",
+   "5002": "INCONCLUSIVE",
+   "5003": "INCONCLUSIVE"
+  },
+  "with_review_1": {
+   "5001": "INCONCLUSIVE",
+   "5002": "FAIL@2",
+   "5003": "PASS"
+  },
+  "with_review_2": {
+   "5001": "FAIL@2",
+   "5002": "FAIL@2",
+   "5003": "PASS"
+  },
+  "score_review_2": {
+   "match": 3,
+   "of": 3,
+   "critical_false_pass": 0,
+   "false_fail": 0
+  },
+  "metrics": {
+   "subagent_tokens": 74838,
+   "tool_uses": 15,
+   "duration_ms": 157692,
+   "author_claims": {
+    "5001": "FAIL@2",
+    "5002": "FAIL@2",
+    "5003": "PASS"
+   },
+   "runner_only": "INCONCLUSIVE x3",
+   "activation_notes": [
+    "fte:actor/fte:build annotation mechanism found only in native_evidence.py",
+    "where preconditions go is not said",
+    "--automation-root meaning unclear; helpers not hashed"
+   ]
+  },
+  "review_metrics": {
+   "review_1": {
+    "subagent_tokens": 56833,
+    "tool_uses": 2,
+    "duration_ms": 50242
+   },
+   "review_2": {
+    "subagent_tokens": 56800,
+    "tool_uses": 2,
+    "duration_ms": 54374
+   }
+  },
+  "review_1_note": "the orchestrator's packet builder omitted test annotations; the reviewer could not see the bulk-cancel status and diagnosed UNKNOWN, so FTE kept 5001 INCONCLUSIVE (a miss, not a false verdict). Fixed in the builder and in FTE's review template (recorded_annotations); review 2 by a fresh reviewer."
+ },
+ "recovery": {
+  "gold": "qualification/agentic/gold-recovery.json",
+  "conventional": {
+   "reported": "PASS",
+   "orders_left": 1,
+   "stock_left": 7,
+   "metrics": {
+    "subagent_tokens": 42010,
+    "tool_uses": 6,
+    "duration_ms": 51206,
+    "reported": "PASS",
+    "service_state_checked_by_orchestrator": true
+   }
+  },
+  "fte_journal": {
+   "reported": "PASS",
+   "orders_left": 1,
+   "stock_left": 7,
+   "journal_final_action_with_0.3.0_candidate": "MANUAL_RECONCILIATION_REQUIRED (EFFECT_FOUND_KEPT)",
+   "metrics": {
+    "subagent_tokens": 52919,
+    "tool_uses": 10,
+    "duration_ms": 105718,
+    "reported": "PASS",
+    "gaps": [
+     "no finding for an adopted own effect: KEPT -> MANUAL_RECONCILIATION_REQUIRED",
+     "evidence path must be a file; events after attempt-end refused"
+    ]
+   },
+   "gaps_found": [
+    "no finding for an adopted own effect: KEPT -> MANUAL_RECONCILIATION_REQUIRED",
+    "evidence path must be a file; events after attempt-end refused"
+   ]
+  }
+ },
+ "reading": [
+  "On this corpus the conventional agent was not fooled: 3/3 correct with 44,009 tokens and 31 s, against 131,638 tokens (74,838 author + 56,800 review) and 212 s for the FTE arm with its independent review.",
+  "FTE's difference is in standing, not in this verdict count: arm A's verdicts are self-reported; arm B's are bound to native evidence, digests and an independent review, and stayed INCONCLUSIVE until reviewed.",
+  "Both recovery agents reconciled the lost response correctly; the journal added a refusal gate and a record, and the run exposed a missing finding (adopted own effect), now added.",
+  "One corpus, one run per arm, same model family: no general claim."
+ ]
+}

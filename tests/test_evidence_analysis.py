@@ -224,7 +224,7 @@ class ReviewFileTests(unittest.TestCase):
         reviewer = {"identity": "r", "independent_of_author": True}
         item = {"test_case_id": 7, "test_point_id": 11, "iteration": None}
         items, loaded = self.load({"schema": "fte.review.v1", "reviewer": reviewer, "items": [item]})
-        self.assertEqual(([(7, 11, None)], "r"), (list(items), loaded["identity"]))
+        self.assertEqual(([(7, 11, None, None)], "r"), (list(items), loaded["identity"]))  # (case, point, iteration, variant row)
         for bad in ({"schema": "fte.review.v0", "reviewer": reviewer},
                     {"schema": "fte.review.v2", "reviewer": reviewer},
                     {"reviewer": reviewer},

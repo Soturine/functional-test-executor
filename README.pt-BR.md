@@ -95,6 +95,14 @@ Prepare a execução local, sem executar ou publicar por enquanto.
 
 O FTE não inventa requisitos nem altera o resultado esperado para fazer o teste passar. Uma solicitação de inspeção não implica execução.
 
+Não é preciso escolher modos nem perfis. O agente planeja com um comando e segue o brief, que registra cada decisão, as ferramentas encontradas, a automação qualificada a reutilizar, as lanes, o estado de retomada e o que depende de você:
+
+```bash
+python .claude/skills/functional-test-executor/scripts/fte.py plan --handoff handoff.json   # ou --cases cases.json
+# ... o agente executa; um revisor independente grava review.json ...
+python .claude/skills/functional-test-executor/scripts/fte.py finish --run .fte/runs/r1 --cases .fte/cases.json
+```
+
 ### 3. Opcional: Azure ou handoff do FTD
 
 No diretório da skill, copie [config.example.json](config.example.json) para um `fte.config.json` privado, configure organização e projeto autorizados e autentique com Azure CLI ou variável de ambiente apropriada. Não faça commit de credenciais.
@@ -103,7 +111,10 @@ No diretório da skill, copie [config.example.json](config.example.json) para um
 python scripts/fte.py fetch --config fte.config.json --plan-id 12
 python scripts/fte.py inspect --config fte.config.json --plan-id 12 --out .fte/inspection
 python scripts/fte.py handoff --handoff handoff.json --out plan.json
+python scripts/fte.py doctor --cwd caminho/do/projeto   # inventário de ferramentas, somente leitura
 ```
+
+Os demais comandos são opcionais (blocos de construção e overrides): veja a [referência da CLI](references/cli.md).
 
 Fetch e inspect são somente leitura; Azure real permanece não qualificado. O handoff offline gera um plano, não comprova que um TC é executável. Consulte o [procedimento de execução](procedures/execution.md) e o [contrato técnico](references/execution-contract.md).
 
@@ -116,6 +127,7 @@ Fetch e inspect são somente leitura; Azure real permanece não qualificado. O h
 | Aplicação sintética Shelfwise | 36/36 conforme gabarito; 0 falso PASS crítico e 0 falso FAIL |
 | Aplicação reservada Appointly | 6/6 conforme gabarito |
 | Automações propositalmente defeituosas | 9/9 não receberam PASS, apesar do runner verde |
+| API sintética Tallyhouse (branch de integração, 18/12/2026) | 13/13 conforme gabarito; automação que só verificava status não recebeu PASS quando o cancelamento retornava 200 sem efeito |
 
 Os dogfoods web foram executados em 06/12/2026. A candidata foi desenvolvida com o corpus Shelfwise; Appointly é a avaliação menos enviesada. A revisão foi feita por um subagente separado da mesma família de modelos. Os resultados se limitam aos cenários avaliados. Veja o [ledger de qualificação](docs/qualification-ledger.md), a [prontidão da release](docs/release-readiness.md) e os [resultados registrados](qualification/results/).
 

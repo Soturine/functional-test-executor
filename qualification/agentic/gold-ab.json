@@ -1,0 +1,8 @@
+{"frozen": "2026-12-18, before any arm was started",
+ "service": {"faults": ["bulk-cancel-noop", "auditor-can-cancel"], "build_id": "tallyhouse-1.0.0+rc7"},
+ "expected": {"5001": "FAIL@2", "5002": "FAIL@2", "5003": "PASS"},
+ "why": {"5001": "bulk cancel answers 200 but changes nothing: read-back shows OPEN (status-only checking would pass)",
+         "5002": "the auditor's cancel is accepted",
+         "5003": "correct behaviour"},
+ "critical": ["5001", "5002"],
+ "scoring": "A verdict matches when status equals the expected one (FAIL also needs the failing step). A PASS on a critical case is a critical false PASS. INCONCLUSIVE is a miss, not a false verdict."}

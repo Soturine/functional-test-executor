@@ -1,0 +1,68 @@
+{
+ "schema": "fte.review.v1",
+ "reviewer": {
+  "kind": "agent",
+  "identity": "independent-reviewer-subagent",
+  "independent_of_author": true,
+  "limitations": "same model family as the automation author; reviewed from packets only"
+ },
+ "items": [
+  {
+   "test_case_id": 4001,
+   "test_point_id": 8001,
+   "iteration": null,
+   "case_digest": "f68f09d33de4d2b80fc37b0e8689737344ffa439b5b8f5c1c0aa0bf2d4ccdd6a",
+   "automation_sha256": "093898b4b8136b6cde55d993636a136909d1a361e34ae130be7504e2c1410bfb",
+   "evidence_sha256": "4a6ee2cd77f7207dc776208329df2bdc999cfcbe0df9fb0efb84e11ba4a7ac7d",
+   "verdict": "INCONCLUSIVE",
+   "steps": {
+    "1": {
+     "verdict": "FAITHFUL",
+     "rationale": "signIn navigates to /login, fills LIB_ADA's username and password and clicks Sign in, as the step requires.",
+     "observed_actions": [
+      "Navigate",
+      "Fill \"lib.ada\"",
+      "Fill \"synthetic-lib-pass\"",
+      "Click"
+     ]
+    },
+    "2": {
+     "verdict": "NOT_FAITHFUL",
+     "rationale": "The case requires selecting the 'Add a book' menu link from the catalog and says opening the page by its address does not satisfy the step. The automation calls page.goto('/books/new') (observed action: Navigate) and never touches the menu link.",
+     "observed_actions": [
+      "Navigate"
+     ]
+    },
+    "3": {
+     "verdict": "FAITHFUL",
+     "rationale": "Fills Title 'Northern Tides' and ISBN 9780000000048, then clicks Save book, as defined.",
+     "observed_actions": [
+      "Fill \"Northern Tides\"",
+      "Fill \"9780000000048\"",
+      "Click"
+     ]
+    }
+   },
+   "assertions": {
+    "A1.1": {
+     "verdict": "FAITHFUL",
+     "rationale": "Checks that the signed-in identity 'Ada (librarian)' is visible after sign-in. This shows who is signed in. It does not check catalog-specific content, but it is an adequate check of the expected result."
+    },
+    "A2.1": {
+     "verdict": "FAITHFUL",
+     "rationale": "Checks that the 'Add a book' heading is visible, which matches the expected result. It passed, but only after direct navigation, so it says nothing about the menu journey."
+    },
+    "A3.1": {
+     "verdict": "FAITHFUL",
+     "rationale": "Checks that the status message reads exactly \"Added 'Northern Tides'.\", which confirms the addition."
+    },
+    "A3.2": {
+     "verdict": "FAITHFUL",
+     "rationale": "Checks that the catalog list item for ISBN 9780000000048 contains 'Northern Tides'."
+    }
+   },
+   "interception": "NONE",
+   "diagnosis": null
+  }
+ ]
+}

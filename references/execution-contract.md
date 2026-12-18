@@ -14,11 +14,19 @@ configuration. A case in several suites is still one definition; nothing fans ou
 may legitimately disagree. Parameter iterations are separate instances. A case aggregates to PASS only when every
 selected instance is PASS.
 
+A binding may also declare `variant_row` (`{"matrix", "values"}`), one of the case's declared FTD variant rows.
+The instance is then `(case, point, iteration, row)`; reviews and reports carry the row, and a row result is reported
+locally only, never published as an Azure Test Point outcome. Undeclared rows are refused.
+
 ## Native Playwright path (binding `fte.binding.v2`)
 
 1. The agent reads the case and writes automation with **one `test.step` per written step**. Each step's title
    starts with its step index (`"3: Submit the form"`). Each expected result is checked by an `expect` whose
    custom message carries an assertion id: `expect(row, '[A3.1] new book listed').toBeVisible()`.
+   When the case requires a path (a menu, a link, a button the user must use), perform the step that way, never by
+   a direct address, and assert the journey element before acting on it
+   (`expect(link, '[A2.0] the menu offers Add a book').toBeVisible()`): a missing element is then an assertion
+   contradiction (FAIL after review), not an action timeout (ERROR). Seen on a real run (JF-01 control).
 2. Run the real runner with the FTE reporter beside the JSON reporter:
    `npx playwright test ... --reporter=list,json,<fte>/scripts/playwright/fte-evidence-reporter.cjs`.
    The reporter records attempts, the step tree (`hook`, `fixture`, `test.step`, `expect`, `pw:api`), errors,
@@ -61,11 +69,46 @@ Flag codes (in `observed`): `EMPTY_STEP`, `STEP_SKIPPED`, `STEP_NOT_EXECUTED`, `
 `ASSERTION_NOT_EXECUTED`, `ASSERTION_OUTSIDE_STEP`, `UNBOUND_ASSERTION_ID`, `TAUTOLOGICAL_ASSERTION`,
 `LITERAL_ASSERTION_UNBOUND`, `SWALLOWED_ERROR`, `SETUP_FAILED`, `CLEANUP_FAILED`, `RUNNER_GLOBAL_ERROR`,
 `INTERCEPTION_UNREVIEWED`, `WRONG_TARGET`, `WRONG_BUILD`, `BUILD_NOT_OBSERVED`, `STALE_AUTOMATION`,
-`AUTOMATION_CHANGED_AFTER_RUN`, `SHARED_STEPS_UNRESOLVED`, `FLAKY_RETRY_PASS`, `REVIEW_MISSING`, `REVIEW_STALE`,
+`AUTOMATION_CHANGED_AFTER_RUN`, `SHARED_STEPS_UNRESOLVED`, `ACTOR_NOT_OBSERVED`, `WRONG_ACTOR`, `FLAKY_RETRY_PASS`, `REVIEW_MISSING`, `REVIEW_STALE`,
 `REVIEW_NOT_INDEPENDENT`, `REVIEW_STEP_NOT_FAITHFUL`, `REVIEW_ASSERTION_NOT_FAITHFUL`, `REVIEW_DIAGNOSIS_INVALID`.
 
 The runtime does not judge semantics. It checks only that a review exists, is bound and independent, and covers
 every step and assertion.
+
+### Actions, actor and execution context (0.3.0 candidate)
+
+- Each step record lists the native `pw:api` actions inside it. Playwright 1.64 titles them generically
+  (`Navigate`, `Click`, `Fill "…"`, `GET`), without URL or target. A step containing a navigation gets the
+  non-blocking `STEP_NAVIGATES` flag, and the review template shows `observed_actions` per step. Whether the case
+  allows a direct route is the reviewer's judgment (step verdict), never a runtime rule.
+- A binding may declare `"actor": "CLERK_A"` or a list for multi-actor cases (role or fixture aliases, never
+  credentials). The automation annotates `fte:actor` after the system confirms who is acting. An undeclared
+  observed actor is `WRONG_ACTOR` (blocking). A declared actor that never acted is `ACTOR_NOT_OBSERVED`, blocking
+  only when the run completed.
+- Each instance records `execution_context`: declared vs observed actor, build and target, native project,
+  browser and channel, runner versions and attempts. What the run did not observe is `UNKNOWN`.
+- API cases use the same contract through `APIRequestContext` (no browser): one isolated request context per
+  actor, and oracles on persisted state read back, not on a status code alone.
+- How to annotate (test-level annotations, written by the automation itself):
+  `test.info().annotations.push({ type: 'fte:actor', description: 'CLERK_A' })` after the system confirms the actor
+  (for example `/api/me`, or the signed-in name on screen), and `{ type: 'fte:build', description: <build id the
+  system reports> }`, usually in a `beforeEach`.
+- Preconditions and setup (reset, seed, sign-in that is not itself a step) go in hooks or fixtures, outside the
+  numbered `test.step`s. A failure there is a setup failure (BLOCKED or INCONCLUSIVE), never a product FAIL.
+- `--automation-root` is the directory that the bindings' `file` paths are relative to. Only those spec files are
+  hashed (`automation_sha256`). Helper modules they import are not hashed, which is a known limit. Pass them to the
+  reviewer with the spec, and change a binding's spec when a helper's behaviour changes.
+
+### Destinations and credentials in evidence (0.3.0 candidate)
+
+The binding `environment` may declare `allowed_origins` (a list of origins) beside `base_url_origin`. The reporter
+records every literal absolute URL of the executed spec as `ABSOLUTE_DESTINATION` with its origin only (user info,
+path and query dropped). An origin outside the declared set gives the blocking flag `UNDECLARED_DESTINATION`; user
+info in a URL gives `URL_CREDENTIALS_IN_SOURCE`. Helper modules and URLs built at run time are not seen, so this is a
+review aid, not egress control: isolating the network stays the environment's job (e.g. a container with only the
+declared target reachable). Recorded messages redact `Bearer`/`Basic` values, query values, call-log header lines
+whose name looks like a credential (`authorization`, `cookie`, `x-api-key`, `*token*`, …) and JSON fields with
+credential names. This is pattern redaction, not complete secret detection.
 
 ### Legacy v1 bindings
 
@@ -86,6 +129,33 @@ Joined to an Azure snapshot by `ftd-key`, any step-text difference becomes a dis
 version is executed until it is resolved. The handoff is never required: Azure cases with `FTD_METADATA_V1`,
 or legacy manual cases, remain sufficient. See [FTD compatibility](ftd-compatibility.md).
 
+The plan also carries (FTD v2.8–v2.9, all optional, malformed values refused):
+
+- `scope`: `FULL_PACKAGE`, or `SELECTION` with mode, counts, the excluded inventory and the full package digest. A
+  selection is never a full-suite result.
+- `schedule`: phases (a recommendation), `waits` for mandatory predecessors (a case whose predecessor has not
+  passed is BLOCKED, not FAIL), predecessors outside the package, unplanned cases and retired predecessors whose
+  state must be restored explicitly.
+- per case: `checks` with `continue_after_failure`, `execution_instances` (one per declared variant row, with
+  `judged_with`; never a combination), `restoration` (`RESET_REQUIRED:*` signal), `cleanup`, and `fixtures` with
+  human guidance.
+
+`fte.py checks --handoff H --cases C --results R` splits a consolidated case into per-check verdicts using only a
+verified result. Checks before the failure keep their PASS when their steps passed. After the failure:
+`continue_after_failure: false` gives `NOT_EVALUATED_DEPENDENCY`; with `true`, a later check whose own oracle ran
+(one bound execution, no blocking flag or review objection on its steps) keeps its PASS, and a later FAIL needs the
+reviewer's per-check judgement (`checks: {claim_id: {verdict, diagnosis}}` in the review item) with a
+PRODUCT_DEFECT diagnosis. An unverified PASS/FAIL gives INCONCLUSIVE. Azure runner setup/cleanup steps (PM-32) are
+mapped back: `step_refs` stay canonical, `runner_steps` gives the Azure index.
+
+`fte.py handoff-cases --handoff H --out C` writes `fte.local-cases.v1` local cases for a run without Azure: each
+case is bound to `export_key` + `definition_digest`, carries its declared variant rows and handoff facets, and has
+one local point. Results of such runs carry `ftd: {export_key, definition_digest}`; they are never published.
+
+`fte.py context --context F [--handoff H]` validates an optional `ftd-project-context/1` document or slice and
+binds it to the handoff. `fte.py observe` writes an `ftd-execution-observation/1` record locally. A RESULT
+observation needs a verified result row. FTE never writes into FTD; FTD validates on `contribute`.
+
 ## Results
 
 Results carry case ID, revision, test point, configuration, iteration, engine, status, verification level,
@@ -93,13 +163,94 @@ claimed status, steps, attempt statuses, flags, duration and artifacts. Statuses
 MANUAL_REQUIRED, NOT_RUN, SKIPPED, INCONCLUSIVE, ABORTED. FAIL means a verified contradiction of a written
 expected result, never just a runner failure.
 
+## Lanes (`fte.lanes.v1`, plans only)
+
+`fte.py lanes --cases C [--resources R] [--durations RESULTS...]` distributes execution instances (point x
+iteration x declared variant row) over isolated environments. The agent declares `fte.resources.v1`:
+
+- environments (`id`, `isolated`, `startup_seconds`), `concurrency_limit`, `lane_overhead_seconds`,
+  `min_saving_ratio` (default 0.2) and `min_saving_seconds`;
+- per instance: `uses` (`resource`, `access` read/write, `scope` ENVIRONMENT/GLOBAL), `resets_environment` and
+  `estimated_seconds`. Durations of earlier results can be reused as estimates.
+
+Rules:
+
+- An undeclared instance is exclusive, and so is FTD `REQUIRES_FIXTURE_RESET`.
+- Inside one environment, everything runs in sequence.
+- A mandatory predecessor and the GLOBAL resources it writes keep the instances that share them in one lane.
+- Lanes never exceed the isolated environments or the declared limit.
+- SEQUENTIAL is recommended when estimates are missing or the saving is not relevant.
+- Calibrate `lane_overhead_seconds` from a measured parallel run. A plan is not an execution and carries no verdict.
+
+## Brief and knowledge (`fte.execution-brief.v1`, `fte.knowledge.v1`)
+
+`plan` gives every selected instance one `next` action:
+
+- `RECONCILE_FIRST`, `REIMPORT_EVIDENCE`, `CONTINUE_ATTEMPT`, `DONE`, `STALE_CASE_REVISION`: taken from the journal.
+- `NEEDS_PERSON`: a blocking Question, a definition conflict, or a manual reconciliation.
+- `NOT_NORMATIVE_PER_FTD`: for example EXPLORATORY_ONLY. The case may be explored, but never given a verdict.
+- `REPLAY_QUALIFIED_AUTOMATION`, `REVIEW_AND_REUSE_CANDIDATE`: automation found in the knowledge index.
+- `AUTHOR_AND_EXECUTE`: nothing to reuse.
+
+The brief is advice with reasons, not authority. Replayed automation is still judged on its new evidence and its
+review, and the agent may override any decision if it records why.
+
+The knowledge index is derived and rebuildable. It is built from the cases, FTE's own results, bindings and
+journals.
+
+- A case entry is SOURCE_OF_RECORD.
+- An automation entry is QUALIFIED only when its run was verified and its reviewer was independent. Otherwise it is
+  a CANDIDATE.
+- An entry goes STALE when the case digest or the script's hash changes.
+
+Observed results never change requirements, expected results or oracles.
+
+### Attested automation (proportional review)
+
+A review item's per-step and per-assertion fidelity verdicts depend on the case revision and the automation's bytes,
+not on one run. `finish` reuses the independent reviews of earlier runs in the workspace as attestations. Each one
+is listed in the receipt and regenerated on verification. An attestation applies only when all of these hold:
+
+- the reviewer was independent;
+- the review is bound to its own run's evidence;
+- the reviewer did not refuse reuse (`attest_automation: false`);
+- the case digest and the executed automation hash are the same.
+
+Every bound step and assertion must still be attested FAITHFUL, and every deterministic gate still applies: target,
+build, actor, destinations, flakiness and objective controls.
+
+An attested, complete, unflagged run is PASS / ASSERTION_VERIFIED. An attestation never supplies a verdict or a
+diagnosis: a failure still needs its own review, and the template lists only what needs one. Helpers imported by a
+spec are not hashed, so editing a helper does not invalidate an attestation (a known limit).
+
+### Older FTD output
+
+An FTD export package without an execution handoff (for example v2.8 `azure-export-package.json`) is accepted by
+`plan --handoff`:
+
+- Steps and expected results are kept verbatim.
+- FTD's status decides readiness: READY means execute; BLOCKED_* and NEEDS_REVIEW need a person; EXPLORATORY and
+  unknown statuses are non-normative.
+- The package has no `definition_digest`, so the revision is FTE-derived (`fte-derived:`) and is never presented as
+  FTD's.
+
 ## Interruption and retries
 
 `fte.py journal init|record|status` keeps an append-only, hash-chained journal (`fte.journal.v1`). Events:
 `attempt-start`, `setup-done`, `external-effect`, `evidence`, `native-complete`, `result-materialized`,
-`cleanup`, `attempt-end`. `status` derives a conservative next action per instance (`EXECUTE`,
-`SAFE_CASE_RESTART`, `REIMPORT_EVIDENCE`, `RECONCILE_BEFORE_RETRY`, `CLEANUP_FAILED_REVIEW_RESIDUAL_STATE`,
-`STALE_CASE_REVISION`). Restart is case-level only, and only when no external effect or fixture state may remain. A later success never replaces an earlier failed attempt.
+`cleanup`, `attempt-end`, `reconcile`. `status` derives a conservative next action per instance (`EXECUTE`,
+`SAFE_CASE_RESTART`, `REIMPORT_EVIDENCE`, `RECONCILE_BEFORE_RETRY`, `MANUAL_RECONCILIATION_REQUIRED`,
+`CLEANUP_FAILED_REVIEW_RESIDUAL_STATE`, `STALE_CASE_REVISION`). An `external-effect` with `certainty=UNCERTAIN`
+(response lost, timeout) needs a `reconcile` event even when the attempt ended. The agent reads the system of record
+and records `finding` and `observed`:
+
+- NO_EFFECT_FOUND or EFFECT_FOUND_COMPENSATED release a retry.
+- EFFECT_FOUND_ADOPTED (the effect is the attempt's own intended one) gives `CONTINUE_ATTEMPT`: go on from the
+  read-back, never retry. It is DONE once ended.
+- EFFECT_FOUND_KEPT and UNDETERMINED give `MANUAL_RECONCILIATION_REQUIRED`.
+
+The runtime never decides the system state. `evidence` and `cleanup` may be recorded after `attempt-end`; each
+evidence event names one file inside the evidence root. Restart is case-level only, and only when no external effect or fixture state may remain. A later success never replaces an earlier failed attempt.
 
 ## Maintenance (`fte.reexecution-plan.v1`)
 

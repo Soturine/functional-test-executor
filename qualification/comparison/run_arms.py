@@ -88,7 +88,7 @@ def arm_c(fte, scenario, cases, mapping, report):
     path = WORK / "arm-c" / scenario / "results.json"
     save(path, {"results": rows})
     proc = subprocess.run([sys.executable, str(fte), "validate", "--cases", str(cases), "--results", str(path)],
-                          capture_output=True, text=True)
+                          capture_output=True, text=True, encoding="utf-8", errors="replace")
     accepted = proc.returncode == 0
     return {(b["test_case_id"], b["test_point_id"]): (by_case[b["test_case_id"]][0] if accepted else "REJECTED")
             for b in mapping["bindings"]}, accepted
@@ -103,7 +103,7 @@ def arm_d(fte, scenario, cases, mapping, report):
     out = root / "results.json"
     proc = subprocess.run([sys.executable, str(fte), "import-playwright", "--cases", str(cases), "--mapping",
                            str(root / "mapping.json"), "--report", str(root / "report.json"), "--root", str(root),
-                           "--out", str(out)], capture_output=True, text=True)
+                           "--out", str(out)], capture_output=True, text=True, encoding="utf-8", errors="replace")
     if proc.returncode != 0:
         return {(b["test_case_id"], b["test_point_id"]): "REJECTED" for b in mapping["bindings"]}, proc.stderr.strip()[-200:]
     return {(r["test_case_id"], r["test_point_id"]): r["status"] for r in load(out)["results"]}, ""

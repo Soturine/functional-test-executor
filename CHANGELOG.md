@@ -1,5 +1,83 @@
 # Changelog
 
+## Unreleased — v0.3.0 integration candidate (branch `feat/v0.3.0-execution-integration`)
+
+Not released. Ledger: `docs/implementation-ledger.md`.
+
+- FTD v2.9.0 candidate (`d39ce14`): the handoff plan reports selection scope (a selection is never a full-suite
+  result), the execution schedule (mandatory predecessors as waits, unplanned and retired predecessors),
+  consolidated checks, declared variant-row instances, restoration and fixture guidance. Malformed output fails
+  closed. The v0.2.0 consumer accepted these packages but silently dropped these semantics.
+- `fte.py checks`: per-check verdicts of consolidated cases from verified results only.
+- `fte.py context` / `fte.py observe`: optional `ftd-project-context/1` consumer and local
+  `ftd-execution-observation/1` writer. Round trip through FTD's own `contribute` recorded.
+- Evidence: native actions per step, `STEP_NAVIGATES` signal and review-template actions (JF-01); declared vs
+  observed actor (`fte:actor`, `ACTOR_NOT_OBSERVED`, `WRONG_ACTOR`) and per-instance execution context (JF-02).
+  Reporter 0.3.0 records the browser channel.
+- `fte.py doctor`: read-only native tool inventory.
+- Qualification: Tallyhouse synthetic API (Q1), real Playwright `APIRequestContext` runs, independent review,
+  13/13 against frozen gold. Harness: UTF-8 runner output on Windows, optional `FTE_BROWSER_CHANNEL`.
+- FTD PM-32 Azure runner steps: `runner_step_offset`/`runner_trailing_steps` in `FTD_METADATA_V1` give each Azure
+  step a role (SETUP, CANONICAL, CLEANUP). The definition join compares canonical steps only (it reported a false
+  mismatch before) and oracle and check indexes stay canonical. A failed setup step is BLOCKED/INCONCLUSIVE, a
+  failed cleanup step is a non-blocking residual-state note.
+- Variant-row identity: a binding may declare `variant_row` (one of the case's declared rows); results, reviews,
+  reports and CTRF keep one row per (case, point, row). A row result is never published as an Azure outcome.
+- `fte.py handoff-cases`: local cases (`fte.local-cases.v1`) from a handoff, bound to `export_key` +
+  `definition_digest`, for runs without Azure; results carry the `ftd` binding.
+- Consolidated checks with `continue_after_failure: true`: a later check whose own oracle ran keeps its own PASS
+  (no blocking flag or review objection on its steps); a second FAIL needs the reviewer's per-check diagnosis.
+- Journal: `reconcile` event with a typed finding (NO_EFFECT_FOUND, EFFECT_FOUND_COMPENSATED, EFFECT_FOUND_KEPT,
+  UNDETERMINED) and `external-effect certainty=UNCERTAIN`. An uncertain effect needs reconciliation even when the
+  attempt ended; a kept or undetermined effect is MANUAL_RECONCILIATION_REQUIRED. The bare `reconciled=true` flag
+  no longer releases a retry.
+- Q-FTD dogfood: synthetic handoff (consolidated, no-continuation and two variant rows) run for real on Tallyhouse,
+  independent review, 18/18 against frozen gold.
+- Evidence security: credential-named call-log headers and JSON fields are redacted; literal destinations in the
+  executed spec must be declared by `environment.allowed_origins` / `base_url_origin` (`UNDECLARED_DESTINATION`,
+  `URL_CREDENTIALS_IN_SOURCE`).
+- JF-01 journey control on real browser runs: a direct-address shortcut that replaces a required menu is
+  runner-green and INCONCLUSIVE in FTE; the faithful spec FAILs on the missing link; the allowed direct route passes.
+  Authoring rule: assert a required journey element before acting on it.
+- `fte.py lanes` (`fte.lanes.v1`, `fte.resources.v1`): conservative lanes over isolated environments; undeclared
+  or fixture-resetting instances are exclusive; predecessors and written global resources share a lane; SEQUENTIAL
+  unless the calibrated saving is relevant. Real runs: shared-environment workers produce false failures on a
+  correct build; calibrated planning chose sequential for this small corpus.
+- Recovery qualification: a real lost-response run; a naive retry turns the orphan effect into a false failure
+  (stock 4 vs 7), the journal refuses the retry until a typed reconciliation, then the retry passes natively.
+- FTD PR #8 `119bb04` (S.41–S.44): the fixture is regenerated. `observe` applies FTD's attempt rule: a verdict lists
+  readable attempts, a PASS ends `passed` and a FAIL ends `failed`. The round trip now runs at `119bb04` and records
+  both commits; both producer gaps reported from FTE are confirmed fixed.
+- Docs: PR #4, PR #5 and the adaptive assurance note are carried in under `docs/history/`.
+- Automatic-first flow: `fte.py plan` (`fte.execution-brief.v1`) decides from the cases or an FTD handoff alone. It
+  covers local cases, tools, qualified automation reuse, known failures per variant row, resume state from the
+  journal, lanes and what needs a person. `fte.py finish` imports, splits checks, reports and refreshes knowledge.
+  There are no profiles or modes. SKILL.md, the READMEs and `docs/instructions.md` now describe this flow; the
+  other commands moved to `references/cli.md`.
+- `fte.py knowledge` (`fte.knowledge.v1`): a derived execution knowledge index (JSON plus SQLite FTS5) over FTE's
+  own runs and journals, with CURRENT/STALE re-derived from case digests and script hashes.
+- Journal: `EFFECT_FOUND_ADOPTED` (an own effect that completes the attempt) and `certainty=UNCERTAIN` effects.
+  Evidence and cleanup are accepted after `attempt-end`.
+- Review template: `recorded_annotations`. The contract now explains `fte:actor`/`fte:build`, preconditions and
+  `--automation-root`.
+- Qualification: agentic A/B and agentic recovery, plus a smaller-model reviewer
+  (`qualification/results/agentic-ab-2026-12-18.json`, `reviewer-haiku-2026-12-18.json`).
+- `references/agent-roles.md`: vendor-agnostic responsibilities and what each needs from a model.
+- Proportional review. Earlier independent reviews attest unchanged automation, so a clean replay is
+  ASSERTION_VERIFIED without a new review. Failures, changes and flags still need one, and the review template
+  lists only those instances. Attestations are receipted and regenerated on verification.
+- `plan`:
+  - matches reuse by `variant_row`, not by title, and names the mapping to replay;
+  - reads the knowledge index once;
+  - detects edited scripts through the automation root that `finish` records;
+  - groups the needs-person output.
+- Dependency-aware automation fingerprint. The reporter records, per spec, a static closure: transitive local
+  imports, the runner config, package versions and the runner version. An inherited review needs equal,
+  complete closures. A dynamic or unresolved import refuses inheritance (`ATTESTATION_REFUSED`), and knowledge
+  re-hashes every closure file.
+- `plan --handoff` accepts a pre-handoff FTD export package (for example v2.8), with FTD status deciding
+  readiness and an FTE-derived revision.
+
 ## 0.2.0 (2026-12-07)
 
 Qualified for local execution. Normative PASS/FAIL publication to Azure stays blocked. See
