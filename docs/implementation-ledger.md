@@ -161,6 +161,29 @@ order 3, expects 7). Two service instances, same fault.
 The reconciler was a scripted stand-in for the agent, not an agentic session; the result qualifies the journal
 gate, not an agent's reconciliation judgement. The retry's result still needs an independent review to be PASS.
 
+### Parallelism
+
+Real runs on 2026-12-18 on the correct Tallyhouse build, with the 4 Q-FTD instances. Every test resets the service,
+so each instance owns its environment. There was 1 warm-up and 3 rounds in alternating order. Imports were
+runner-only, because the question is interference and time. Records: `qualification/results/lanes-2026-12-18.json`
+and `lanes-latency400-2026-12-18.json`.
+
+| Arm | Plain service: median wall / runner failures on a correct build | 400 ms per response |
+|---|---|---|
+| sequential, 1 environment | 6.63 s / 0 | 18.28 s / 0 |
+| one shared environment, 4 workers | 6.74 s / false failures in every round (1–4 of 4) | 10.09 s / **4 of 4 in every round** |
+| 2 isolated lanes (`fte.py lanes`) | 6.95 s / 0 | 16.27 s / 0 |
+
+- The danger is real. Runner parallelism over shared state turns a correct build red with failures that look
+  like product defects, such as a wrong total or wrong stock. The planner never puts two instances that reset the
+  environment into one environment at the same time.
+- Benefit. The first estimate predicted 12.0 s for the lanes against 16.27 s measured, which was optimistic: two
+  runner processes starting together contend for CPU. Calibrating `lane_overhead_seconds` from the measured run
+  (4.26 s) gave SEQUENTIAL for both corpora. The real saving, 2.0 s of 18.3 s, is under the 20% relevance threshold.
+- A first draft charged environment start-up to the parallel side only. A cold first run then made sequential look
+  slow (11.9 s). Both were corrected before the recorded rounds.
+- Not shown: a corpus where parallel lanes pay off after calibration, and lanes run by separate agents.
+
 ## Efficiency, portability, distribution (CP4)
 
 | Item | Status | Note |
@@ -169,7 +192,7 @@ gate, not an agent's reconciliation judgement. The retry's result still needs an
 | Linux containers | **NOT_RUN** this round | v0.2.0 used `python:3.11-slim` and `python:3.12-slim` with `--network none`. CI (Linux, 3.11) runs on push. |
 | Harness on Windows | **Fixed** | Runner output decoded as UTF-8; it was `None` under cp1252. |
 | Context reuse and cache | **IMPLEMENTED (consumer)** | FTE reuses FTD's context and slices; it builds no second index or RAG. Results are never reused across a definition digest change (v0.2.0 rule). |
-| Parallel scheduling | **NOT_RUN** | The schedule names parallel phases. Nothing is scheduled automatically: a plan is not an execution. |
+| Parallel scheduling | **QUALIFIED (small corpus)** | `fte.py lanes`: conservative lanes over isolated environments ([result](#parallelism)). |
 | Fresh-host activation, Claude Code plugin packaging | **NOT_RUN** | Needs owner authorization for agentic sessions. |
 
 ## Live Azure (unchanged)

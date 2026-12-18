@@ -26,6 +26,7 @@ commits; nothing depends on chat memory, temporary files or local credentials.
 | Q-FTD (checks, variant rows) | `python qualification/dogfood/api/build_handoff.py`, `run_qftd.py run`, an independent review into `qualification/dogfood/api/reviews-ftd/`, then `run_qftd.py score` |
 | Recovery after a lost response | after `run_qftd.py run B0-correct`: `python qualification/dogfood/api/run_recovery.py` |
 | JF-01 journey control | `FTE_BROWSER_CHANNEL=msedge python qualification/dogfood/journey/run_journey.py run`, review blinded packets into `qualification/dogfood/journey/reviews/`, then `run_journey.py score` |
+| Parallelism arms | after `run_qftd.py run B0-correct`: `python qualification/dogfood/api/run_lanes.py [LATENCY_MS]` |
 | Handoff-only local cases | `python scripts/fte.py handoff-cases --handoff H --out .fte/cases.json` |
 | Shelfwise/Appointly | `qualification/dogfood/README.md`. If the Playwright 1.64 browser build is not cached, `FTE_BROWSER_CHANNEL=msedge` (or `chrome`) uses an installed browser. |
 
@@ -42,8 +43,8 @@ Full suite at the integration branch head, on Windows 11: Python 3.12.10 and 3.1
 1. Owner decisions: close PRs #4/#5, review the integration PR, decide the version (proposed 0.3.0 once the
    FTD v2.9.0 tag is re-checked).
 2. An agentic (not scripted) reconciliation of an uncertain effect, with a different reviewer.
-3. Egress control at the environment level (a container exposing only declared origins) and schedule-driven
-   isolation/parallel phases.
+3. Egress control at the environment level (a container exposing only declared origins); a corpus where calibrated
+   lanes pay off, and lanes run by separate agents.
 4. A second API runner (Hurl or Bruno) only when a case needs it, with installation approved. The same applies to
    Schemathesis and k6 in an authorized lab.
 5. Fresh-host activation and arms A/B (bare agent vs FTE) with the current Claude: authorized on 2026-12-18 at no

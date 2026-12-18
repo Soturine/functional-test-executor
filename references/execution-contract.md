@@ -154,6 +154,25 @@ claimed status, steps, attempt statuses, flags, duration and artifacts. Statuses
 MANUAL_REQUIRED, NOT_RUN, SKIPPED, INCONCLUSIVE, ABORTED. FAIL means a verified contradiction of a written
 expected result, never just a runner failure.
 
+## Lanes (`fte.lanes.v1`, plans only)
+
+`fte.py lanes --cases C [--resources R] [--durations RESULTS...]` distributes execution instances (point x
+iteration x declared variant row) over isolated environments. The agent declares `fte.resources.v1`:
+
+- environments (`id`, `isolated`, `startup_seconds`), `concurrency_limit`, `lane_overhead_seconds`,
+  `min_saving_ratio` (default 0.2) and `min_saving_seconds`;
+- per instance: `uses` (`resource`, `access` read/write, `scope` ENVIRONMENT/GLOBAL), `resets_environment` and
+  `estimated_seconds`. Durations of earlier results can be reused as estimates.
+
+Rules:
+
+- An undeclared instance is exclusive, and so is FTD `REQUIRES_FIXTURE_RESET`.
+- Inside one environment, everything runs in sequence.
+- A mandatory predecessor and the GLOBAL resources it writes keep the instances that share them in one lane.
+- Lanes never exceed the isolated environments or the declared limit.
+- SEQUENTIAL is recommended when estimates are missing or the saving is not relevant.
+- Calibrate `lane_overhead_seconds` from a measured parallel run. A plan is not an execution and carries no verdict.
+
 ## Interruption and retries
 
 `fte.py journal init|record|status` keeps an append-only, hash-chained journal (`fte.journal.v1`). Events:

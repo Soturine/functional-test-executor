@@ -10,6 +10,8 @@ const http = require('http');
 
 const PORT = Number(process.env.PORT || 4330);
 const FAULTS = new Set((process.env.FAULTS || '').split(',').filter(Boolean));
+// LATENCY_MS delays every response (a slow environment, not a defect); used by the parallelism qualification.
+const LATENCY_MS = Number(process.env.LATENCY_MS || 0);
 const BUILD = 'tallyhouse-1.0.0+' + ([...FAULTS].sort().join('+') || 'correct');
 const TOKENS = { 'synthetic-clerk-token': { user: 'clerk.a', role: 'CLERK' },
                  'synthetic-auditor-token': { user: 'auditor.b', role: 'AUDITOR' } };
@@ -41,6 +43,7 @@ function body(req) {
 }
 
 const server = http.createServer(async (req, res) => {
+  if (LATENCY_MS) await new Promise(resolve => setTimeout(resolve, LATENCY_MS));
   const url = new URL(req.url, 'http://localhost');
   const parts = url.pathname.split('/').filter(Boolean);
   if (req.method === 'GET' && url.pathname === '/api/build') return send(res, 200, { build: BUILD });

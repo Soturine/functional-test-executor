@@ -24,6 +24,7 @@ import ftd_context
 import ftd_handoff
 import evidence
 import journal
+import lanes
 import maintenance
 import native_evidence
 import publication
@@ -252,6 +253,15 @@ def cmd_handoff_cases(args: argparse.Namespace) -> int:
     rows = sum(len(c.get("variant_rows") or []) for c in document["test_cases"])
     print(f"{len(document['test_cases'])} local case(s) bound to export_key + definition_digest, {rows} declared "
           f"variant row(s), {len(document['retired_not_included'])} retired left out -> {args.out}")
+    return 0
+
+
+def cmd_lanes(args: argparse.Namespace) -> int:
+    durations = lanes.durations_from_results([load_json(p) for p in args.durations or []])
+    document = lanes.plan(load_json(args.cases), load_json(args.resources) if args.resources else None, durations)
+    save_json(args.out, document)
+    print(f"{document['recommendation']}: {len(document['lanes'])} lane(s), {len(document['instances'])} instance(s); "
+          f"{document['why']} -> {args.out}")
     return 0
 
 
@@ -740,6 +750,12 @@ def build_parser() -> argparse.ArgumentParser:
     chk.add_argument("--results", type=Path, required=True)
     chk.add_argument("--out", type=Path, default=Path(".fte/check-verdicts.json"))
     chk.set_defaults(func=cmd_checks)
+    lns = sub.add_parser("lanes", help="Conservative distribution of instances over isolated environments; plans only")
+    lns.add_argument("--cases", type=Path, required=True)
+    lns.add_argument("--resources", type=Path, help="fte.resources.v1: environments and what each instance touches")
+    lns.add_argument("--durations", type=Path, nargs="*", help="Earlier results whose durations are reused as estimates")
+    lns.add_argument("--out", type=Path, default=Path(".fte/lanes.json"))
+    lns.set_defaults(func=cmd_lanes)
     ctx = sub.add_parser("context", help="Validate an optional FTD project context (ftd-project-context/1); offline")
     ctx.add_argument("--context", type=Path, required=True, help="Full context or a slice for fte")
     ctx.add_argument("--handoff", type=Path, help="Bind the context to this handoff's case identities")

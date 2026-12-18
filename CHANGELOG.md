@@ -39,6 +39,10 @@ Not released. Ledger: `docs/implementation-ledger.md`.
 - JF-01 journey control on real browser runs: a direct-address shortcut that replaces a required menu is
   runner-green and INCONCLUSIVE in FTE; the faithful spec FAILs on the missing link; the allowed direct route passes.
   Authoring rule: assert a required journey element before acting on it.
+- `fte.py lanes` (`fte.lanes.v1`, `fte.resources.v1`): conservative lanes over isolated environments; undeclared
+  or fixture-resetting instances are exclusive; predecessors and written global resources share a lane; SEQUENTIAL
+  unless the calibrated saving is relevant. Real runs: shared-environment workers produce false failures on a
+  correct build; calibrated planning chose sequential for this small corpus.
 - Recovery qualification: a real lost-response run; a naive retry turns the orphan effect into a false failure
   (stock 4 vs 7), the journal refuses the retry until a typed reconciliation, then the retry passes natively.
 - FTD PR #8 `119bb04` (S.41–S.44): the fixture is regenerated. `observe` applies FTD's attempt rule: a verdict lists
