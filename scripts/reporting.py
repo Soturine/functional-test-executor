@@ -7,6 +7,7 @@ from html import escape
 from pathlib import Path
 
 from ado import resolve_point_assignments
+from native_evidence import variant_label
 
 _VERSION_FILE = Path(__file__).resolve().parents[1] / "VERSION"
 VERSION = _VERSION_FILE.read_text(encoding="utf-8").strip() if _VERSION_FILE.is_file() else "unknown"
@@ -22,22 +23,24 @@ def build_report(cases_doc, results_doc, verified=None):
     for result in results_doc["results"]:
         case = next(c for c in cases if c["id"] == int(result["test_case_id"]))
         points = resolve_point_assignments(case, result)
-        key = (case["id"], points[0]["id"] if points else None)
+        key = (case["id"], points[0]["id"] if points else None, variant_label(result.get("variant_row")))
         if key in indexed:
             raise ValueError("Duplicate report instance")
         indexed[key] = result
     receipt = results_doc.get("native_receipt") or {}
     rows = []
     for case in cases:
-        for point in case.get("point_assignments") or [{"id": None}]:
-            key = (case["id"], point["id"])
+        labels = [variant_label(r) for r in case.get("variant_rows") or []] or [None]
+        for point, label in [(p, lb) for p in case.get("point_assignments") or [{"id": None}] for lb in labels]:
+            key = (case["id"], point["id"], label)
             result = indexed.pop(key, {})
             claimed = result.get("status", "NOT_RUN")
-            is_verified = claimed in ("PASS", "FAIL") and key in verified
+            # (case, point) keys from earlier callers still mean the instance without a variant row
+            is_verified = claimed in ("PASS", "FAIL") and (key in verified or (label is None and key[:2] in verified))
             status = claimed if claimed not in ("PASS", "FAIL") or is_verified else "INCONCLUSIVE"
             verification = result.get("verification") or {}
             iterations = verification.get("iterations") or []
-            rows.append({"case_id": case["id"], "point_id": point["id"],
+            rows.append({"case_id": case["id"], "point_id": point["id"], "variant_row": label,
                          "revision": case.get("revision"), "title": case.get("title", ""),
                          "configuration": point.get("configuration_name"),
                          "configuration_id": point.get("configuration_id"),
@@ -87,7 +90,8 @@ def ctrf(doc):
     tests = []
     for row in doc["instances"]:
         status = CTRF_STATUS.get(row["status"], "other")
-        test = {"name": f"TC {row['case_id']} / point {row['point_id']} / {row['configuration'] or 'local'}",
+        test = {"name": f"TC {row['case_id']} / point {row['point_id']} / {row['configuration'] or 'local'}"
+                        + (f" / {row['variant_row']}" if row.get("variant_row") else ""),
                 "status": status, "duration": int(row["duration_ms"] or 0),
                 "extra": {"fte_status": row["status"], "claimed_status": row["claimed_status"],
                           "verification_level": row["verification_level"], "revision": row["revision"]}}

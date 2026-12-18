@@ -332,6 +332,46 @@ def _schedule(package: dict[str, Any], rows: list[dict[str, Any]]) -> dict[str, 
                      "An unplanned case has no assumed position or predecessor.")}
 
 
+LOCAL_CASES_SCHEMA = "fte.local-cases.v1"
+
+
+def local_cases(package: dict[str, Any]) -> dict[str, Any]:
+    """FTE's local case document for a run without Azure (JF-03): one case per active handoff case, bound to its
+    `export_key` and `definition_digest`. A run's results then report back to the exact FTD definition. There is one
+    local point per case and no configuration fan-out; declared variant rows are the case's instances. Retired cases
+    are listed apart and never become cases. Eligibility is not readiness: every case still needs agent review."""
+    rows = {r["export_key"]: r for r in plan(package)["cases"]}
+    cases, retired = [], []
+    for item in package["test_cases"]:
+        row = rows[item["export_key"]]
+        if row["classification"] == "RETIRED_DO_NOT_EXECUTE":
+            retired.append({"export_key": item["export_key"], "definition_digest": item["definition_digest"]})
+            continue
+        number = len(cases) + 1
+        cases.append({
+            "id": number, "revision": "ftd:" + item["definition_digest"][:16], "title": item.get("title"),
+            "ftd": {"ftd_key": item["export_key"], "managed": True, "definition_digest": item["definition_digest"],
+                    "case_id": item["case_id"]},
+            "ftd_metadata": None, "ftd_metadata_issues": [],
+            "handoff": {k: row.get(k) for k in ("classification", "reasons", "signals", "eligibility", "checks",
+                                                 "continue_after_failure", "execution_order", "restoration")
+                        if row.get(k) is not None} | {"oracle_steps": list(item["oracle_steps"])},
+            "preconditions": list(item.get("preconditions") or []), "test_data": list(item.get("test_data") or []),
+            "cleanup": list(item.get("cleanup") or []),
+            "steps": [{"index": s["step"], "kind": "step", "action": s.get("action"), "expected": s.get("expected_result")}
+                      for s in item["steps"]],
+            "iterations": [],
+            **({"variant_rows": [{"matrix": r["matrix"], "values": list(r["values"])} for r in item["variant_rows"]]}
+               if item.get("variant_rows") else {}),
+            "point_assignments": [{"id": number, "configuration_id": 0, "configuration_name": "local", "suite_id": None}],
+            "suites": [],
+        })
+    return {"schema": LOCAL_CASES_SCHEMA, "source": {"handoff_schema": SCHEMA, "package_digest": package["package_digest"],
+                                                       **package["source"]},
+            "scope": _scope(package), "test_cases": cases, "retired_not_included": retired,
+            "rule": "Local points are execution slots, not Azure Test Points; these results are never published."}
+
+
 CHECK_NOT_EVALUATED = "NOT_EVALUATED_DEPENDENCY"
 
 

@@ -246,6 +246,15 @@ def cmd_handoff(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_handoff_cases(args: argparse.Namespace) -> int:
+    document = ftd_handoff.local_cases(ftd_handoff.load(args.handoff))
+    save_json(args.out, document)
+    rows = sum(len(c.get("variant_rows") or []) for c in document["test_cases"])
+    print(f"{len(document['test_cases'])} local case(s) bound to export_key + definition_digest, {rows} declared "
+          f"variant row(s), {len(document['retired_not_included'])} retired left out -> {args.out}")
+    return 0
+
+
 def cmd_checks(args: argparse.Namespace) -> int:
     """Per-check verdicts of consolidated FTD cases, from verified results joined by ftd-key."""
     plan_doc = ftd_handoff.plan(ftd_handoff.load(args.handoff))
@@ -721,6 +730,10 @@ def build_parser() -> argparse.ArgumentParser:
     doc.add_argument("--cwd", type=Path, help="Directory to probe project-local tools from")
     doc.add_argument("--out", type=Path, default=Path(".fte/tool-inventory.json"))
     doc.set_defaults(func=cmd_doctor)
+    hcs = sub.add_parser("handoff-cases", help="Local cases from an FTD handoff for runs without Azure; offline")
+    hcs.add_argument("--handoff", type=Path, required=True)
+    hcs.add_argument("--out", type=Path, default=Path(".fte/cases.json"))
+    hcs.set_defaults(func=cmd_handoff_cases)
     chk = sub.add_parser("checks", help="Per-check verdicts of consolidated FTD cases from verified results; offline")
     chk.add_argument("--handoff", type=Path, required=True)
     chk.add_argument("--cases", type=Path, required=True, help="Azure snapshot whose cases carry ftd-key")

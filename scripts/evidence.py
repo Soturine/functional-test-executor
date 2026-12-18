@@ -165,10 +165,10 @@ def verified_instances(cases_path: Path, results: dict, root: Path) -> dict:
         return {}
     if regenerated["native_receipt"] != receipt:
         return {}
-    claimed = {(r["test_case_id"], r.get("test_point_id")): r for r in results.get("results") or []}
+    claimed = {native_evidence.instance_key(r): r for r in results.get("results") or []}
     verified = {}
     for row in regenerated["results"]:
-        key = (row["test_case_id"], row["test_point_id"])
+        key = native_evidence.instance_key(row)
         mine = claimed.get(key)
         if (row["status"] in ("PASS", "FAIL") and row["verification"]["level"] == "ASSERTION_VERIFIED" and mine
                 and all(mine.get(k) == row.get(k) for k in row if k != "artifacts")):
@@ -197,6 +197,8 @@ def verify_for_publication(cases_path: Path, results: dict, root: Path) -> None:
         native = {(r["test_case_id"], r["test_point_id"]): r for r in regenerated["results"]}
     seen = set()
     for result in results["results"]:
+        if result.get("variant_row"):
+            raise ValueError("A variant-row result is not an Azure Test Point outcome; it is reported locally only")
         case = cases[int(result["test_case_id"])]
         point = unique_point(case, result)
         key = (case["id"], point)

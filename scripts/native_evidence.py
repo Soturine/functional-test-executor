@@ -51,6 +51,18 @@ DIAGNOSES = ("PRODUCT_DEFECT", "HARNESS_DEFECT", "ENVIRONMENT", "TEST_CASE_DEFEC
 SEVERITY = ("FAIL", "ERROR", "ABORTED", "BLOCKED", "INCONCLUSIVE", "MANUAL_REQUIRED", "SKIPPED", "NOT_RUN", "PASS")
 
 
+def variant_label(row: dict[str, Any] | None) -> str | None:
+    """Identity of a declared FTD variant-matrix row (T04): matrix name and values, never a combination."""
+    if not row:
+        return None
+    return f"{row.get('matrix')}: {' / '.join(map(str, row.get('values') or []))}"
+
+
+def instance_key(result: dict[str, Any]) -> tuple:
+    """(case, point, variant row) of a result. A declared row is its own instance with its own verdict."""
+    return (int(result["test_case_id"]), result.get("test_point_id"), variant_label(result.get("variant_row")))
+
+
 def sha256_bytes(data: bytes) -> str:
     return hashlib.sha256(data).hexdigest()
 
@@ -251,7 +263,8 @@ def load_review(path: Path | None) -> tuple[dict[tuple[int, int, Any], dict[str,
         raise ValueError("Review needs reviewer identity and an explicit independent_of_author boolean")
     items = {}
     for item in document.get("items") or []:
-        key = (int(item["test_case_id"]), int(item["test_point_id"]), item.get("iteration"))
+        key = (int(item["test_case_id"]), int(item["test_point_id"]), item.get("iteration"),
+               variant_label(item.get("variant_row")))
         if key in items:
             raise ValueError(f"Duplicate review item {key}")
         items[key] = item
@@ -402,7 +415,7 @@ def evaluate_binding(binding: dict[str, Any], case: dict[str, Any], test: dict[s
         objective = "COMPLETE" if not any(f["blocking"] for f in flags) else "INCOMPLETE"
     else:
         objective = "FAILED"
-    key = (case["id"], binding["test_point_id"], binding.get("iteration"))
+    key = (case["id"], binding["test_point_id"], binding.get("iteration"), variant_label(binding.get("variant_row")))
     item = review_items.get(key)
     item_digests = dict(digests, automation_sha256=automation or "")
     review, review_summary = review_flags(item, reviewer, binding, item_digests, analysis, interception)
@@ -516,7 +529,7 @@ def import_v2(cases: dict[int, dict[str, Any]], mapping_path: Path, mapping: dic
             candidate = (automation_root / file)
             current_sources[file] = sha256_bytes(candidate.read_bytes()) if candidate.is_file() else None
     configurations = {str(k): v for k, v in (mapping.get("configurations") or {}).items()}
-    grouped: dict[tuple[int, int], list[dict[str, Any]]] = defaultdict(list)
+    grouped: dict[tuple, list[dict[str, Any]]] = defaultdict(list)
     used = set()
     for binding in mapping.get("bindings") or []:
         native_key = (binding.get("file"), binding.get("title"), binding.get("project"))
@@ -534,6 +547,13 @@ def import_v2(cases: dict[int, dict[str, Any]], mapping_path: Path, mapping: dic
                              f"is not mapped to native project {binding['project']!r}")
         if case.get("revision") is None or binding.get("case_digest") != case_digest(case):
             raise ValueError("Missing revision or stale case binding")
+        row_bound = binding.get("variant_row")
+        declared_rows = {variant_label(r) for r in case.get("variant_rows") or []}
+        if row_bound is not None and (not isinstance(row_bound, dict) or variant_label(row_bound) not in declared_rows):
+            raise ValueError(f"TC {case['id']}: variant_row is not one of the case's declared rows")
+        if row_bound is None and declared_rows:
+            raise ValueError(f"TC {case['id']}: the case declares variant rows; bind each run to one declared row")
+        label = variant_label(row_bound)
         iteration = binding.get("iteration")
         declared = [i["iteration"] for i in case.get("iterations") or []]
         if (iteration is None) != (not declared) or (iteration is not None and iteration not in declared):
@@ -544,11 +564,13 @@ def import_v2(cases: dict[int, dict[str, Any]], mapping_path: Path, mapping: dic
                 raise ValueError(f"Native JSON report disagrees with evidence for {native_key}")
         digests = {"case_digest": binding["case_digest"], "evidence_sha256": sha256_bytes(evidence_bytes)}
         row = evaluate_binding(binding, case, matches[0], evidence, mapping, review_items, reviewer, digests, current_sources)
-        grouped[(case["id"], point)].append(row)
+        if label:
+            row["variant_row"] = {"matrix": row_bound["matrix"], "values": list(row_bound["values"])}
+        grouped[(case["id"], point, label)].append(row)
     if not grouped:
         raise ValueError("No native test bindings")
     results = []
-    for (case_id, point), rows in grouped.items():
+    for (case_id, point, label), rows in grouped.items():
         case = cases[case_id]
         iterations = [r["iteration"] for r in rows]
         if len(set(map(str, iterations))) != len(iterations):
@@ -569,6 +591,12 @@ def import_v2(cases: dict[int, dict[str, Any]], mapping_path: Path, mapping: dic
         for key in ("failed_step", "expected", "actual"):
             if key in head:
                 result[key] = head[key]
+        if label:
+            result["variant_row"] = head["variant_row"]
+        ftd = case.get("ftd") or {}
+        if ftd.get("ftd_key") and ftd.get("definition_digest"):
+            # JF-03: a run of a handoff-derived case reports back to the exact FTD definition
+            result["ftd"] = {"export_key": ftd["ftd_key"], "definition_digest": ftd["definition_digest"]}
         results.append(result)
     receipt = {"engine": "playwright", "schema": BINDING_SCHEMA,
                "mapping": _relative(mapping_path, root), "mapping_sha256": sha256_bytes(mapping_path.read_bytes()),
@@ -624,7 +652,9 @@ def review_template(cases: dict[int, dict[str, Any]], mapping: dict[str, Any], e
             except (KeyError, TypeError, ValueError):
                 actions = {}
         items.append({"test_case_id": case["id"], "test_point_id": binding["test_point_id"],
-                      "iteration": binding.get("iteration"), "case_digest": case_digest(case),
+                      "iteration": binding.get("iteration"),
+                      **({"variant_row": binding["variant_row"]} if binding.get("variant_row") else {}),
+                      "case_digest": case_digest(case),
                       "automation_sha256": (evidence.get("sources") or {}).get(binding["file"]),
                       "evidence_sha256": sha256_bytes(evidence_bytes), "verdict": "UNREVIEWED",
                       "steps": {str(s["index"]): {"verdict": "UNREVIEWED", "rationale": "",
