@@ -28,6 +28,12 @@ function redact(text) {
   return value
     .replace(/\u001b\[[0-9;]*m/g, '')
     .replace(/(Bearer|Basic)\s+[A-Za-z0-9._~+\/=-]+/g, '$1 <redacted>')
+    // header lines of request call logs ("  - name: value") whose name looks like a credential; step titles are kept
+    .replace(/^(\s*-\s+[A-Za-z0-9-]*(?:auth|token|secret|api-?key|cookie|session|password|passwd|signature)[A-Za-z0-9-]*\s*:\s*).+$/gim,
+             '$1<redacted>')
+    // JSON-looking fields with credential names
+    .replace(/("[A-Za-z0-9_-]*(?:token|secret|password|passwd|api_?key|apikey|cookie|session)[A-Za-z0-9_-]*"\s*:\s*)"[^"]*"/gi,
+             '$1"<redacted>"')
     .replace(/([?&][^=\s&#"']+=)[^&\s#"']+/g, '$1<redacted>')
     .slice(0, MAX_MESSAGE);
 }
@@ -41,12 +47,28 @@ const SOURCE_SIGNALS = [
   ['ERROR_SWALLOWING_CONSTRUCT', /\bcatch\s*(\(|\{)|\.catch\s*\(/],
 ];
 
+// Absolute destinations written in executed source: only the origin is kept (user info and paths dropped), so the
+// runtime can compare them with the destinations the binding declares. URLs built at run time are not seen.
+const DESTINATION = /\b(https?|wss?):\/\/([^\s'"`\/?#]+)/gi;
+
+function destinations(text, line) {
+  const found = [];
+  for (const match of text.matchAll(DESTINATION)) {
+    const authority = match[2];
+    const host = authority.includes('@') ? authority.slice(authority.lastIndexOf('@') + 1) : authority;
+    found.push({ kind: 'ABSOLUTE_DESTINATION', line, origin: `${match[1].toLowerCase()}://${host.toLowerCase()}` });
+    if (authority.includes('@')) found.push({ kind: 'URL_CREDENTIALS', line });
+  }
+  return found;
+}
+
 function scanSource(file) {
   let lines = [];
   try { lines = fs.readFileSync(file, 'utf8').split(/\r?\n/); } catch { return []; }
   const found = [];
   lines.forEach((text, index) => {
     for (const [kind, pattern] of SOURCE_SIGNALS) if (pattern.test(text)) found.push({ kind, line: index + 1 });
+    found.push(...destinations(text, index + 1));
   });
   return found;
 }
@@ -201,3 +223,5 @@ class FteEvidenceReporter {
 }
 
 module.exports = FteEvidenceReporter;
+module.exports.redact = redact;
+module.exports.destinations = destinations;

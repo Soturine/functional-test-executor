@@ -86,6 +86,17 @@ every step and assertion.
 - API cases use the same contract through `APIRequestContext` (no browser): one isolated request context per
   actor, and oracles on persisted state read back, not on a status code alone.
 
+### Destinations and credentials in evidence (0.3.0 candidate)
+
+The binding `environment` may declare `allowed_origins` (a list of origins) beside `base_url_origin`. The reporter
+records every literal absolute URL of the executed spec as `ABSOLUTE_DESTINATION` with its origin only (user info,
+path and query dropped). An origin outside the declared set gives the blocking flag `UNDECLARED_DESTINATION`; user
+info in a URL gives `URL_CREDENTIALS_IN_SOURCE`. Helper modules and URLs built at run time are not seen, so this is a
+review aid, not egress control: isolating the network stays the environment's job (e.g. a container with only the
+declared target reachable). Recorded messages redact `Bearer`/`Basic` values, query values, call-log header lines
+whose name looks like a credential (`authorization`, `cookie`, `x-api-key`, `*token*`, …) and JSON fields with
+credential names. This is pattern redaction, not complete secret detection.
+
 ### Legacy v1 bindings
 
 `{"step_titles": [...]}` mappings with `--report` still import. Runner success and runner failure both stay

@@ -33,7 +33,7 @@ the raw evidence under `.fte/` is not committed.
 
 ## Last checks
 
-Full suite at the integration branch head, on Windows 11: Python 3.12.10 and 3.11.18, 286 tests, 1 skip
+Full suite at the integration branch head, on Windows 11: Python 3.12.10 and 3.11.18, 293 tests, 1 skip
 (symlink, no privilege). Linux containers were not re-run; CI (Linux, 3.11) runs on push.
 
 ## Open work, in priority order
@@ -42,7 +42,8 @@ Full suite at the integration branch head, on Windows 11: Python 3.12.10 and 3.1
    FTD v2.9.0 tag is re-checked).
 2. JF-01 real-run control: a shortcut that replaces a required menu, two shells, with an independent review.
 3. An agentic (not scripted) reconciliation of an uncertain effect, with a different reviewer.
-4. Egress/destination controls for native runs (Q6) and schedule-driven isolation/parallel phases.
+4. Egress control at the environment level (a container exposing only declared origins) and schedule-driven
+   isolation/parallel phases.
 5. A second API runner (Hurl or Bruno) only when a case needs it, with installation approved. The same applies to
    Schemathesis and k6 in an authorized lab.
 6. Live Azure qualification, fresh-session activation, arms A/B and a different-model or human reviewer: each needs

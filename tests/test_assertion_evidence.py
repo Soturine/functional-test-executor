@@ -187,6 +187,23 @@ class AssertionEvidenceTests(unittest.TestCase):
         self.review_item["interception"] = "ACCEPTED"
         self.assertEqual("PASS", self.status()[0])
 
+    def test_destinations_in_source_must_be_declared(self):
+        self.signals = [{"kind": "ABSOLUTE_DESTINATION", "line": 3, "origin": "http://127.0.0.1:4310"}]
+        self.assertEqual("PASS", self.status()[0])  # the declared base URL origin
+        self.signals.append({"kind": "ABSOLUTE_DESTINATION", "line": 5, "origin": "https://partner.example"})
+        status, row = self.status()
+        self.assertEqual("INCONCLUSIVE", status)
+        self.assertIn("UNDECLARED_DESTINATION", self.codes(row))
+        self.mapping_extra["environment"]["allowed_origins"] = ["https://partner.example"]
+        self.assertEqual("PASS", self.status()[0])
+        self.signals.append({"kind": "URL_CREDENTIALS", "line": 5})
+        status, row = self.status()
+        self.assertEqual("INCONCLUSIVE", status)
+        self.assertIn("URL_CREDENTIALS_IN_SOURCE", self.codes(row))
+        self.mapping_extra["environment"]["allowed_origins"] = "https://partner.example"
+        with self.assertRaisesRegex(ValueError, "allowed_origins"):
+            self.status()
+
     def test_wrong_build_or_target_blocks_pass(self):
         self.mapping_extra["environment"]["build"] = "other-build"
         self.assertEqual("INCONCLUSIVE", self.status()[0])

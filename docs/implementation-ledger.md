@@ -76,7 +76,7 @@ Producer snapshot `d39ce14` (unreleased, VERSION 2.9.0). The fixture comes from 
 | Q3 | Identity and tamper controls | **PARTIAL** | Existing identity controls plus new selection/context tamper tests; no new real-run tamper set. |
 | Q4 | Setup/cleanup failure, partial effect, resume | **PARTIAL** | Unchanged from v0.2.0 (S12, journal). |
 | Q5 | Same fixture across adapters | **BLOCKED** | Only one API runner is available. |
-| Q6 | Fake credentials, egress, untrusted collections | **PARTIAL** | Observations refuse credential-like text; doctor uses argv only. No egress control exists. Network isolation was qualified in v0.2.0 with `--network none` containers; not repeated. |
+| Q6 | Fake credentials, egress, untrusted collections | **PARTIAL** | Found on real runs: Playwright's own JSON report keeps request headers (`Authorization: Bearer …`) in call logs; FTE evidence redacted Bearer, but other credential headers (`X-API-Key`, `Cookie`) would have passed. Redaction now covers credential-named call-log headers and JSON fields (node-executed tests). Literal destinations in the executed spec must be declared (`allowed_origins`), else `UNDECLARED_DESTINATION`; URL credentials are flagged. Not egress control: runtime-built URLs and helpers are not seen. Untrusted collections: no collection runner installed (NOT_RUN). Container network isolation: v0.2.0 only. |
 | Q7 | Schema/property testing | **BLOCKED** | See FTE-API-05. |
 | Q8 | Bare agent vs FTE vs native tool | **NOT_RUN** | Token-heavy agentic arms need owner authorization (as in v0.2.0, arms A/B). |
 | Q9 | Live Azure stays disabled | **QUALIFIED** | `NORMATIVE_PUBLICATION_ENABLED = False`; publication tests unchanged and green. No Azure call was made. |

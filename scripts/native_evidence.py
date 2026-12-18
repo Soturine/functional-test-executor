@@ -67,6 +67,24 @@ def sha256_bytes(data: bytes) -> str:
     return hashlib.sha256(data).hexdigest()
 
 
+def _destination_flags(environment: dict[str, Any], signals: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """Destinations written in the executed spec must be declared by the binding environment: `allowed_origins`
+    (list of origins) plus `base_url_origin`. An undeclared destination or credentials in a URL block the result.
+    Only literal URLs in the spec file are seen; helper modules and URLs built at run time are not (a limitation)."""
+    allowed = environment.get("allowed_origins") or []
+    if not isinstance(allowed, list) or not all(isinstance(o, str) for o in allowed):
+        raise ValueError("environment.allowed_origins must be a list of origins")
+    declared = {o.rstrip("/").lower() for o in allowed + [environment.get("base_url_origin") or ""] if o}
+    flags = []
+    undeclared = sorted({s["origin"] for s in signals if s.get("kind") == "ABSOLUTE_DESTINATION"
+                         and str(s.get("origin", "")).lower() not in declared})
+    if undeclared:
+        flags.append(_flag("UNDECLARED_DESTINATION", detail=undeclared))
+    if any(s.get("kind") == "URL_CREDENTIALS" for s in signals):
+        flags.append(_flag("URL_CREDENTIALS_IN_SOURCE"))
+    return flags
+
+
 def _flag(code: str, *, step: int | None = None, detail: Any = None, blocking: bool = True) -> dict[str, Any]:
     item: dict[str, Any] = {"code": code, "blocking": blocking}
     if step is not None:
@@ -386,6 +404,7 @@ def evaluate_binding(binding: dict[str, Any], case: dict[str, Any], test: dict[s
     project = next((p for p in evidence.get("projects") or [] if p.get("name") == binding["project"]), {})
     if environment.get("base_url_origin") and project.get("base_url_origin") != environment["base_url_origin"]:
         flags.append(_flag("WRONG_TARGET", detail=project.get("base_url_origin")))
+    flags.extend(_destination_flags(environment, (evidence.get("source_signals") or {}).get(binding["file"]) or []))
     if environment.get("build"):
         observed = [a.get("description") for a in final.get("annotations") or [] if a.get("type") == "fte:build"]
         if not observed:
