@@ -23,6 +23,7 @@ import fidelity
 import ftd_context
 import ftd_handoff
 import evidence
+import autoplan
 import journal
 import knowledge
 import lanes
@@ -254,6 +255,27 @@ def cmd_handoff_cases(args: argparse.Namespace) -> int:
     rows = sum(len(c.get("variant_rows") or []) for c in document["test_cases"])
     print(f"{len(document['test_cases'])} local case(s) bound to export_key + definition_digest, {rows} declared "
           f"variant row(s), {len(document['retired_not_included'])} retired left out -> {args.out}")
+    return 0
+
+
+def cmd_plan(args: argparse.Namespace) -> int:
+    brief = autoplan.plan(args.workspace, cases=args.cases, handoff=args.handoff, project=args.project,
+                          resources=args.resources, context=args.context, probe_tools=not args.no_tools)
+    out = save_json(args.workspace / "brief.json", brief) or args.workspace / "brief.json"
+    print(f"{len(brief['instances'])} instance(s): " + ", ".join(f"{k} {v}" for k, v in sorted(brief["counts"].items())))
+    for decision in brief["decisions"]:
+        print(f"  {decision['topic']}: {decision['decision']} ({decision['why']})")
+    for person in brief["needs_person"]:
+        print(f"  needs a person: {person['instance']}: {'; '.join(person['needs'])}")
+    print(f"-> {out}. Not authorized by this brief: {', '.join(brief['not_authorized_by_this_brief'])}.")
+    return 0
+
+
+def cmd_finish(args: argparse.Namespace) -> int:
+    summary = autoplan.finish(args.workspace, args.run, cases=args.cases, automation_root=args.automation_root,
+                              handoff=args.handoff)
+    save_json(args.run / "finish.json", summary)
+    print(json.dumps(summary, ensure_ascii=False, indent=1))
     return 0
 
 
@@ -767,6 +789,22 @@ def build_parser() -> argparse.ArgumentParser:
     chk.add_argument("--results", type=Path, required=True)
     chk.add_argument("--out", type=Path, default=Path(".fte/check-verdicts.json"))
     chk.set_defaults(func=cmd_checks)
+    pln = sub.add_parser("plan", help="Start here: work out how to execute the given cases (brief, no execution)")
+    pln.add_argument("--cases", type=Path, help="Azure or local cases document")
+    pln.add_argument("--handoff", type=Path, help="FTD execution handoff; local cases are derived when --cases is absent")
+    pln.add_argument("--workspace", type=Path, default=Path(".fte"))
+    pln.add_argument("--project", type=Path, help="Project folder for the tool inventory (default: current folder)")
+    pln.add_argument("--resources", type=Path, help="Optional override: fte.resources.v1 (isolated environments)")
+    pln.add_argument("--context", type=Path, help="Optional FTD project context")
+    pln.add_argument("--no-tools", action="store_true", help="Skip the tool inventory")
+    pln.set_defaults(func=cmd_plan)
+    fin = sub.add_parser("finish", help="After a run: import, per-check verdicts, report and knowledge in one step")
+    fin.add_argument("--run", type=Path, required=True, help="Run folder with mapping.json, evidence.json[, report.json, review.json]")
+    fin.add_argument("--cases", type=Path, required=True)
+    fin.add_argument("--workspace", type=Path, default=Path(".fte"))
+    fin.add_argument("--automation-root", type=Path)
+    fin.add_argument("--handoff", type=Path)
+    fin.set_defaults(func=cmd_finish)
     kno = sub.add_parser("knowledge", help="Derived execution knowledge index bound to FTD identities; offline")
     kno.add_argument("action", choices=("build", "query"))
     kno.add_argument("--cases", type=Path, required=True, help="Cases the entries are bound to (query: current cases)")

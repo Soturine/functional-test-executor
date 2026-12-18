@@ -27,22 +27,39 @@ You are the semantic executor. The runtime is a small verification and transport
 5. Report every selected instance, including not-run, blocked, inconclusive, skipped and manual-required. Distinguish simulated versus physical execution. Report cleanup and residual state. Separate product failure from runner failure.
 6. Validate evidence and summarize locally; publish only if explicitly requested and approved. Never mark a Test Point or configuration that was not executed.
 
-## Current runtime (development candidate)
+## Default flow
 
-- `python scripts/fte.py fetch --config fte.config.json --plan-id N [--suite-id N]` is read-only.
-- `python scripts/fte.py inspect --config fte.config.json --plan-id N [--ftd-package PATH]` is read-only. Readiness output is structural only; the agent must interpret it.
-- `python scripts/fte.py inspect --raw PATH --out PATH` works offline.
-- Assertion-level web path: write one `test.step` per written step and tag each `expect` message with `[A<step>.<n>]`. Run the real runner with `scripts/playwright/fte-evidence-reporter.cjs`. Bind with an `fte.binding.v2` mapping. Get an independent review (`fte.py review-template`, `fte.review.v1`) from someone other than the author. Then run `fte.py import-playwright --cases C --mapping M --evidence E --review R --automation-root DIR --root .fte`. See [contract](references/execution-contract.md).
-- `python scripts/fte.py import-playwright --cases PATH --mapping PATH --report PATH --root .fte` still imports legacy `step_titles` bindings; those stay INCONCLUSIVE.
-- `python scripts/fte.py journal init|record|status` keeps a hash-chained execution journal for safe case-level restart. Record a sent request whose response was lost as `external-effect certainty=UNCERTAIN`; before any retry, read the system of record and record `reconcile finding=... observed=...`. `python scripts/fte.py plan-reexecution --before OLD --after NEW --results R` plans re-execution after case maintenance.
-- `python scripts/fte.py handoff --handoff H` reads an FTD handoff (scope, schedule, checks, variant rows, fixtures); `checks` gives per-check verdicts from verified results; `context` validates an optional FTD project context and `observe` writes a local `ftd-execution-observation/1`. `handoff-cases` makes local cases bound to `export_key` + `definition_digest` for a run without Azure; bind a declared variant row with `variant_row`. A selection is never a full-suite result.
-- `python scripts/fte.py lanes --cases C --resources R` plans conservative lanes over isolated environments. Never run runner workers in parallel over a shared environment; declare what each instance touches and prefer sequential unless the calibrated saving is relevant.
-- `python scripts/fte.py doctor [--cwd PROJECT]` lists installed native tools read-only. Presence is not qualification; you choose the tool from the case and project.
-- In bindings, declare `actor` when the case names who acts, and annotate `fte:actor` after the system confirms it. Review each step's `observed_actions`: a direct navigation where the case requires the interface path is NOT_FAITHFUL. Assert a required journey element before acting on it. Declare every literal destination of a spec in `environment.allowed_origins`.
-- `python scripts/fte.py validate --cases PATH --results PATH` checks the local result shape; it is not proof of semantic correctness.
-- `python scripts/fte.py publish --config PATH --cases PATH --results PATH --dry-run` verifies local prerequisites. Real publication additionally requires `--approve --approved-digest SHA256` from the saved, reviewed plan, current remote revision and exact destination. Native JSON alone never establishes functional PASS or FAIL. Even assertion-verified PASS/FAIL is not published while `NORMATIVE_PUBLICATION_ENABLED` is off; that needs live, authorized Azure qualification and separate approval. Do not bypass this limitation.
-- `python scripts/fte.py report --cases PATH --results PATH --out DIRECTORY [--root .fte]` produces local HTML, Markdown, JSON and CTRF 0.3.0 with full selected-scope accounting; only re-derived verdicts count as verified.
-- Keep raw reports, generated code and local evidence in the authorized workspace outside the skill repository. Do not add credentials or private artifacts to Git.
+The user gives what to run: the cases (Azure plan, local cases or an FTD handoff), the environment, the goal, and
+any constraints and authorizations. FTE works out how. There are no execution profiles or modes to choose: FTE runs
+whatever granularity, checks, variants and procedures the cases carry (any FTD profile), without changing their
+meaning.
+
+1. **Plan.** Run `python scripts/fte.py plan --handoff H` or `--cases C`. It writes `.fte/brief.json`, and every
+   decision comes with its reason:
+   - local cases bound to FTD identities;
+   - the tools installed;
+   - QUALIFIED automation to replay, or a CANDIDATE to review;
+   - known failures and resume state (reconcile, re-import, continue);
+   - lanes, which stay sequential unless isolated environments make a relevant saving;
+   - what needs a person.
+
+   The brief does not authorize publication, external or production writes, destructive actions, installs or new
+   credentials.
+2. **Execute.** For each instance, follow its `next`. Reuse or author faithful automation (one `test.step` per
+   written step, `[A<step>.<n>]` assertion ids) and run the real runner with the FTE reporter into a run folder:
+   `.fte/runs/<name>/` holds `evidence.json`, `report.json` and an `fte.binding.v2` `mapping.json`. Let runners and
+   scripts do what they can verify, and do not watch them with agents. Record uncertain external effects in the
+   journal, and reconcile them from the system of record before any retry. When a case needs a person
+   (authorization, credentials, a physical action, an open Question), ask for it or record the block. Never
+   simulate evidence.
+3. **Review.** Someone other than the author completes the review template as `review.json` in the run folder.
+4. **Finish.** Run `python scripts/fte.py finish --run .fte/runs/<name> --cases C [--handoff H]`. It imports, splits
+   consolidated FTD cases into per-check verdicts, writes the local report and refreshes the knowledge index that
+   the next `plan` reuses. Without a review every result stays INCONCLUSIVE, and `finish` writes the template.
+
+Report to the user: the decisions, the tools and models actually used, the evidence, every selected instance's
+status, the limits, and observable costs (time, calls, tokens when the host shows them). Advanced commands and
+overrides: [CLI reference](references/cli.md). Evidence rules: [contract](references/execution-contract.md).
 
 See [contract](references/execution-contract.md), [roadmap](docs/roadmap.md), [boundary audit](docs/agent-runtime-boundaries.md) and [qualification](benchmarks/protocol.md). The candidate is qualified locally on two synthetic web apps (see [qualification ledger](docs/qualification-ledger.md)); it has not been qualified against live Azure, mobile/physical devices or a production-like suite.
 

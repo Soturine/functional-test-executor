@@ -182,6 +182,29 @@ Rules:
 - SEQUENTIAL is recommended when estimates are missing or the saving is not relevant.
 - Calibrate `lane_overhead_seconds` from a measured parallel run. A plan is not an execution and carries no verdict.
 
+## Brief and knowledge (`fte.execution-brief.v1`, `fte.knowledge.v1`)
+
+`plan` gives every selected instance one `next` action:
+
+- `RECONCILE_FIRST`, `REIMPORT_EVIDENCE`, `CONTINUE_ATTEMPT`, `DONE`, `STALE_CASE_REVISION`: taken from the journal.
+- `NEEDS_PERSON`: a blocking Question, a definition conflict, or a manual reconciliation.
+- `NOT_NORMATIVE_PER_FTD`: for example EXPLORATORY_ONLY. The case may be explored, but never given a verdict.
+- `REPLAY_QUALIFIED_AUTOMATION`, `REVIEW_AND_REUSE_CANDIDATE`: automation found in the knowledge index.
+- `AUTHOR_AND_EXECUTE`: nothing to reuse.
+
+The brief is advice with reasons, not authority. Replayed automation is still judged on its new evidence and its
+review, and the agent may override any decision if it records why.
+
+The knowledge index is derived and rebuildable. It is built from the cases, FTE's own results, bindings and
+journals.
+
+- A case entry is SOURCE_OF_RECORD.
+- An automation entry is QUALIFIED only when its run was verified and its reviewer was independent. Otherwise it is
+  a CANDIDATE.
+- An entry goes STALE when the case digest or the script's hash changes.
+
+Observed results never change requirements, expected results or oracles.
+
 ## Interruption and retries
 
 `fte.py journal init|record|status` keeps an append-only, hash-chained journal (`fte.journal.v1`). Events:

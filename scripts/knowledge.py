@@ -73,13 +73,16 @@ def build(cases_path: Path, runs: list[Path], journals: list[Path] | None = None
                 continue
             binding = by_key.get((cid, row["test_point_id"], json.dumps(row.get("variant_row"), sort_keys=True))) or {}
             iteration = ((row.get("verification") or {}).get("iterations") or [{}])[0]
+            # bind to what was actually run: a run of another definition (or another cases document reusing
+            # the same ids) keeps its own digest and is then STALE against the current cases
+            run_binding = dict(bindings[cid], case_digest=binding.get("case_digest") or bindings[cid]["case_digest"])
             verified = (row.get("verification") or {}).get("level") == "ASSERTION_VERIFIED"
             independent = bool(reviewer.get("independent_of_author"))
             source = {"path": results_path.as_posix(), "sha256": _sha(results_path)}
             context = iteration.get("execution_context") or {}
             entries.append({
                 "kind": "RESULT", "authority": "EXECUTION_OBSERVATION" if verified else "AUTHOR_CLAIM",
-                "binding": {**bindings[cid], "automation_sha256": binding.get("automation_sha256"),
+                "binding": {**run_binding, "automation_sha256": binding.get("automation_sha256"),
                             "point": row["test_point_id"], **({"variant_row": row["variant_row"]}
                                                               if row.get("variant_row") else {})},
                 "text": f"{cases[cid].get('title')} {row['status']} {iteration.get('reasons') or ''}",
@@ -94,7 +97,7 @@ def build(cases_path: Path, runs: list[Path], journals: list[Path] | None = None
                 entries.append({
                     "kind": "AUTOMATION",
                     "authority": "EXECUTION_OBSERVATION" if verified and independent else "AUTHOR_CLAIM",
-                    "binding": {**bindings[cid], "automation_sha256": binding.get("automation_sha256")},
+                    "binding": {**run_binding, "automation_sha256": binding.get("automation_sha256")},
                     "text": f"{binding.get('file')} {binding.get('title')} " + " ".join(
                         s.get("native_step", "") for s in binding.get("steps") or []),
                     "data": {"file": binding.get("file"), "title": binding.get("title"), "project": binding.get("project"),
@@ -108,7 +111,8 @@ def build(cases_path: Path, runs: list[Path], journals: list[Path] | None = None
             failure = iteration.get("earliest_failure")
             if row["status"] == "FAIL" and verified and failure:
                 entries.append({"kind": "KNOWN_FAILURE", "authority": "EXECUTION_OBSERVATION",
-                                "binding": {**bindings[cid], "build": environment.get("build")},
+                                "binding": {**run_binding, "build": environment.get("build"),
+                                            **({"variant_row": row["variant_row"]} if row.get("variant_row") else {})},
                                 "text": f"{cases[cid].get('title')} step {failure.get('step')} {failure.get('message')}",
                                 "data": {"step": failure.get("step"), "assertion": failure.get("assertion"),
                                          "message": (failure.get("message") or "")[:400],

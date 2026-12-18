@@ -184,6 +184,54 @@ and `lanes-latency400-2026-12-18.json`.
   slow (11.9 s). Both were corrected before the recorded rounds.
 - Not shown: a corpus where parallel lanes pay off after calibration, and lanes run by separate agents.
 
+### Agentic comparison (arms A/B) and agentic recovery
+
+Run on 2026-12-18 on the same host. Each arm was a fresh subagent without this conversation, on the orchestrator's
+model (Opus 5.5). The gold was frozen before the arms. Arm B used a fresh clone with `qualification/` and the
+fault-naming docs removed. Record: `qualification/results/agentic-ab-2026-12-18.json`.
+
+| Arm | Outcome against gold (3 cases) | Cost (tokens / tool calls / time) | Standing of the verdicts |
+|---|---|---|---|
+| A: conventional agent, no FTE | 3/3 | 44,009 / 3 / 30.7 s | self-reported, not verifiable |
+| B: agent with FTE, runner only | INCONCLUSIVE ×3 | 74,838 / 15 / 157.7 s | bound to native evidence |
+| B + review 1 | 2/3, plus 1 INCONCLUSIVE miss | +56,833 / 2 / 50 s | the packet lacked annotations |
+| B + review 2 (fresh reviewer) | 3/3, 0 false PASS | +56,800 / 2 / 54 s | bound, independently reviewed |
+
+- On this corpus the conventional agent was not fooled. FTE's difference is in the standing of the verdicts, not
+  in their count, at roughly 3× the tokens with its review.
+- Review 1 missed one case because the packet left out the test annotations. FTE's review template now carries
+  `recorded_annotations`.
+- Activation gaps the arm-B agent met are now documented in the contract:
+  - how to write `fte:actor` and `fte:build`;
+  - where preconditions go;
+  - what `--automation-root` means.
+
+  Helpers are not hashed, which is a stated limit.
+- Agentic recovery (lost response, case 6001). Both agents reconciled correctly: one order, stock 7, checked by
+  the orchestrator.
+  - Conventional: 42,010 tokens, 6 calls, 51 s.
+  - With the journal: 52,919 tokens, 10 calls, 106 s.
+
+  The journal run exposed two gaps, both fixed: a missing finding for an adopted own effect
+  (`EFFECT_FOUND_ADOPTED`), and evidence and cleanup refused after `attempt-end`.
+- Smaller-model reviewer: a Haiku-family reviewer got 19/19 against gold with 0 false PASS
+  (`reviewer-haiku-2026-12-18.json`; 151,743 tokens, 18 calls, 151 s). Same vendor: not a different-family review.
+- One corpus and one run per arm. No general claim.
+
+### Automatic plan and finish
+
+`fte.py plan` writes `fte.execution-brief.v1` from an FTD handoff or local cases alone. `fte.py finish` imports a
+reviewed run and refreshes the derived knowledge index. End to end on 2026-12-18, in an ignored workspace, on the
+Q-FTD handoff:
+
+- `plan` from the handoff alone gave 4 × AUTHOR_AND_EXECUTE.
+- A real run finished without a review gave INCONCLUSIVE ×4, the review template, 2 check splits and 11
+  knowledge entries.
+- The reviewed run, with the same case digests, gave PASS 3 / FAIL 1, all 4 verified.
+- Replanning gave 4 × REPLAY_QUALIFIED_AUTOMATION. The known failure was shown only on the Bulk-cancel row.
+
+Unit tests: `tests/test_autoplan.py`.
+
 ## Efficiency, portability, distribution (CP4)
 
 | Item | Status | Note |
@@ -192,8 +240,13 @@ and `lanes-latency400-2026-12-18.json`.
 | Linux containers | **NOT_RUN** this round | v0.2.0 used `python:3.11-slim` and `python:3.12-slim` with `--network none`. CI (Linux, 3.11) runs on push. |
 | Harness on Windows | **Fixed** | Runner output decoded as UTF-8; it was `None` under cp1252. |
 | Context reuse and cache | **IMPLEMENTED (consumer)** | FTE reuses FTD's context and slices; it builds no second index or RAG. Results are never reused across a definition digest change (v0.2.0 rule). |
+| Execution knowledge index | **QUALIFIED (small corpus)** | `fte.py knowledge` (`fte.knowledge.v1`, JSON plus SQLite FTS5 from the standard library): a derived, rebuildable view of FTE's own runs and journals. Cases stay SOURCE_OF_RECORD; automation is QUALIFIED only when it is verified and independently reviewed; entries go STALE when the case digest or the script hash changes. Never edits requirements or oracles. A per-case query loads 1.7–8.7 KB against 168 KB of raw files (`knowledge-2026-12-18.json`). No embeddings: no benefit shown. |
+| Automatic planning (`plan`/`finish`) | **QUALIFIED (one handoff)** | [Result](#automatic-plan-and-finish). No profiles or modes; optional overrides only. Sensitive operations still need explicit authorization. |
+| Model selection | **PARTIAL** | Vendor-agnostic roles in [agent roles](../references/agent-roles.md). One smaller-model reviewer qualification (same vendor). No model names in the runtime. |
 | Parallel scheduling | **QUALIFIED (small corpus)** | `fte.py lanes`: conservative lanes over isolated environments ([result](#parallelism)). |
-| Fresh-host activation, Claude Code plugin packaging | **NOT_RUN** | Needs owner authorization for agentic sessions. |
+| Fresh-host activation | **PARTIAL** | Arm B: a fresh subagent on a stripped clone activated FTE from SKILL.md alone and produced reviewable runs. It surfaced 3 documentation gaps (now fixed). The test was not a separate host installation. |
+| Claude Code plugin packaging | **NOT_RUN** | |
+| Agentic comparison A/B | **QUALIFIED (one corpus)** | [Result](#agentic-comparison-arms-ab-and-agentic-recovery). |
 
 ## Live Azure (unchanged)
 

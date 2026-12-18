@@ -97,6 +97,15 @@ Do not run or publish anything yet.
 
 FTE does not invent missing requirements or modify approved expected results. An inspection-only request does not execute tests.
 
+You do not pick modes or profiles. The agent plans with one command, then follows the brief. The brief lists every
+decision, the tools found, any qualified automation to reuse, the lanes, the resume state and what needs you:
+
+```bash
+python .claude/skills/functional-test-executor/scripts/fte.py plan --handoff handoff.json   # or --cases cases.json
+# ... the agent executes, an independent reviewer writes review.json ...
+python .claude/skills/functional-test-executor/scripts/fte.py finish --run .fte/runs/r1 --cases .fte/cases.json
+```
+
 ### 3. Optional: inspect Azure or an FTD handoff
 
 The following commands run from the skill repository directory. Copy [config.example.json](config.example.json) to a private `fte.config.json`, configure your authorized Azure organization/project, and authenticate with Azure CLI or an appropriate environment variable. Never commit credentials.
@@ -107,6 +116,8 @@ python scripts/fte.py inspect --config fte.config.json --plan-id 12 --out .fte/i
 python scripts/fte.py handoff --handoff handoff.json --out plan.json
 python scripts/fte.py doctor --cwd path/to/project      # read-only tool inventory, never installs
 ```
+
+All other commands are optional building blocks and overrides: see the [CLI reference](references/cli.md).
 
 Fetch and inspect are read-only; live Azure access remains unqualified. An offline handoff check is a readiness plan, not proof of executability. For native runner setup and result import, see the [execution guide](procedures/execution.md) and [execution contract](references/execution-contract.md).
 

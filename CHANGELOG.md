@@ -49,6 +49,20 @@ Not released. Ledger: `docs/implementation-ledger.md`.
   readable attempts, a PASS ends `passed` and a FAIL ends `failed`. The round trip now runs at `119bb04` and records
   both commits; both producer gaps reported from FTE are confirmed fixed.
 - Docs: PR #4, PR #5 and the adaptive assurance note are carried in under `docs/history/`.
+- Automatic-first flow: `fte.py plan` (`fte.execution-brief.v1`) decides from the cases or an FTD handoff alone. It
+  covers local cases, tools, qualified automation reuse, known failures per variant row, resume state from the
+  journal, lanes and what needs a person. `fte.py finish` imports, splits checks, reports and refreshes knowledge.
+  There are no profiles or modes. SKILL.md, the READMEs and `docs/instructions.md` now describe this flow; the
+  other commands moved to `references/cli.md`.
+- `fte.py knowledge` (`fte.knowledge.v1`): a derived execution knowledge index (JSON plus SQLite FTS5) over FTE's
+  own runs and journals, with CURRENT/STALE re-derived from case digests and script hashes.
+- Journal: `EFFECT_FOUND_ADOPTED` (an own effect that completes the attempt) and `certainty=UNCERTAIN` effects.
+  Evidence and cleanup are accepted after `attempt-end`.
+- Review template: `recorded_annotations`. The contract now explains `fte:actor`/`fte:build`, preconditions and
+  `--automation-root`.
+- Qualification: agentic A/B and agentic recovery, plus a smaller-model reviewer
+  (`qualification/results/agentic-ab-2026-12-18.json`, `reviewer-haiku-2026-12-18.json`).
+- `references/agent-roles.md`: vendor-agnostic responsibilities and what each needs from a model.
 
 ## 0.2.0 (2026-12-07)
 

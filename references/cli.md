@@ -1,0 +1,22 @@
+# FTE command reference (advanced and optional)
+
+The default flow needs only `plan` and `finish` (see [SKILL.md](../SKILL.md)). Everything below stays available as
+building blocks and overrides; none of it is required for conventional use. `python scripts/fte.py <command> --help`
+lists each command's options.
+
+- `python scripts/fte.py fetch --config fte.config.json --plan-id N [--suite-id N]` is read-only.
+- `python scripts/fte.py inspect --config fte.config.json --plan-id N [--ftd-package PATH]` is read-only. Readiness output is structural only; the agent must interpret it.
+- `python scripts/fte.py inspect --raw PATH --out PATH` works offline.
+- Assertion-level web path: write one `test.step` per written step and tag each `expect` message with `[A<step>.<n>]`. Run the real runner with `scripts/playwright/fte-evidence-reporter.cjs`. Bind with an `fte.binding.v2` mapping. Get an independent review (`fte.py review-template`, `fte.review.v1`) from someone other than the author. Then run `fte.py import-playwright --cases C --mapping M --evidence E --review R --automation-root DIR --root .fte`. See [contract](references/execution-contract.md).
+- `python scripts/fte.py import-playwright --cases PATH --mapping PATH --report PATH --root .fte` still imports legacy `step_titles` bindings; those stay INCONCLUSIVE.
+- `python scripts/fte.py journal init|record|status` keeps a hash-chained execution journal for safe case-level restart. Record a sent request whose response was lost as `external-effect certainty=UNCERTAIN`; before any retry, read the system of record and record `reconcile finding=... observed=...`. `python scripts/fte.py plan-reexecution --before OLD --after NEW --results R` plans re-execution after case maintenance.
+- `python scripts/fte.py handoff --handoff H` reads an FTD handoff (scope, schedule, checks, variant rows, fixtures); `checks` gives per-check verdicts from verified results; `context` validates an optional FTD project context and `observe` writes a local `ftd-execution-observation/1`. `handoff-cases` makes local cases bound to `export_key` + `definition_digest` for a run without Azure; bind a declared variant row with `variant_row`. A selection is never a full-suite result.
+- `python scripts/fte.py lanes --cases C --resources R` plans conservative lanes over isolated environments. Never run runner workers in parallel over a shared environment; declare what each instance touches and prefer sequential unless the calibrated saving is relevant.
+- `python scripts/fte.py doctor [--cwd PROJECT]` lists installed native tools read-only. Presence is not qualification; you choose the tool from the case and project.
+- In bindings, declare `actor` when the case names who acts, and annotate `fte:actor` after the system confirms it. Review each step's `observed_actions`: a direct navigation where the case requires the interface path is NOT_FAITHFUL. Assert a required journey element before acting on it. Declare every literal destination of a spec in `environment.allowed_origins`.
+- `python scripts/fte.py validate --cases PATH --results PATH` checks the local result shape; it is not proof of semantic correctness.
+- `python scripts/fte.py publish --config PATH --cases PATH --results PATH --dry-run` verifies local prerequisites. Real publication additionally requires `--approve --approved-digest SHA256` from the saved, reviewed plan, current remote revision and exact destination. Native JSON alone never establishes functional PASS or FAIL. Even assertion-verified PASS/FAIL is not published while `NORMATIVE_PUBLICATION_ENABLED` is off; that needs live, authorized Azure qualification and separate approval. Do not bypass this limitation.
+- `python scripts/fte.py report --cases PATH --results PATH --out DIRECTORY [--root .fte]` produces local HTML, Markdown, JSON and CTRF 0.3.0 with full selected-scope accounting; only re-derived verdicts count as verified.
+- Keep raw reports, generated code and local evidence in the authorized workspace outside the skill repository. Do not add credentials or private artifacts to Git.
+- `python scripts/fte.py knowledge build|query` builds or queries the derived execution knowledge index (`finish` refreshes it automatically).
+- Overrides `plan` accepts: `--resources` (isolated environments and what each instance touches, for parallel lanes), `--context` (FTD project context), `--project` (tool inventory folder), `--no-tools`.
