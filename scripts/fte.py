@@ -28,6 +28,7 @@ import maintenance
 import native_evidence
 import publication
 import reporting
+import tool_inventory
 
 VALID_STATUSES = {"PASS", "FAIL", "BLOCKED", "ERROR", "MANUAL_REQUIRED", "NOT_RUN", "SKIPPED", "INCONCLUSIVE", "ABORTED"}
 ARTIFACT_KINDS = {"screenshot", "trace", "video", "console", "network", "log", "other"}
@@ -294,6 +295,15 @@ def cmd_observe(args: argparse.Namespace) -> int:
     path = ftd_context.write_observation(record, args.out_dir)
     print(f"{record['kind']} observation for {record['export_key']} written locally -> {path} "
           "(FTD validates it on contribute; it never edits an oracle)")
+    return 0
+
+
+def cmd_doctor(args: argparse.Namespace) -> int:
+    document = tool_inventory.inventory(tool_inventory.load_probes(args.probes), args.cwd)
+    save_json(args.out, document)
+    for item in document["tools"]:
+        print(f"  {item['state']:<13} {item['tool']:<28} {item.get('version_line', '')}")
+    print(f"{document['counts']} -> {args.out} (presence is not qualification; nothing installed)")
     return 0
 
 
@@ -705,6 +715,11 @@ def build_parser() -> argparse.ArgumentParser:
     hand.add_argument("--cases", type=Path, help="Azure snapshot from fetch/inspect, joined by ftd-key")
     hand.add_argument("--out", type=Path, default=Path(".fte/handoff-plan.json"))
     hand.set_defaults(func=cmd_handoff)
+    doc = sub.add_parser("doctor", help="Read-only inventory of native tools on this host; never installs")
+    doc.add_argument("--probes", type=Path, help="fte.tool-probes.v1 file (default: references/tool-probes.json)")
+    doc.add_argument("--cwd", type=Path, help="Directory to probe project-local tools from")
+    doc.add_argument("--out", type=Path, default=Path(".fte/tool-inventory.json"))
+    doc.set_defaults(func=cmd_doctor)
     chk = sub.add_parser("checks", help="Per-check verdicts of consolidated FTD cases from verified results; offline")
     chk.add_argument("--handoff", type=Path, required=True)
     chk.add_argument("--cases", type=Path, required=True, help="Azure snapshot whose cases carry ftd-key")

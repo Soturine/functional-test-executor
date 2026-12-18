@@ -1,0 +1,24 @@
+{
+  "schema": "fte.tool-probes.v1",
+  "note": "Read-only presence and version probes. Presence is not qualification and not a choice: the agent picks tools from the case and the project. Probes never install or download (npx uses --no-install). Extend with a project file passed to `fte.py doctor --probes`.",
+  "probes": [
+    {"tool": "python", "modality": "runtime", "argv": ["python", "--version"]},
+    {"tool": "node", "modality": "runtime", "argv": ["node", "--version"]},
+    {"tool": "playwright (project-local)", "modality": "web, api", "argv": ["npx", "--no-install", "playwright", "--version"], "note": "Run from the project that pins @playwright/test."},
+    {"tool": "curl", "modality": "api transport and reproduction", "argv": ["curl", "--version"], "note": "Transport and reproduction only, never a functional oracle by itself."},
+    {"tool": "hurl", "modality": "api", "argv": ["hurl", "--version"]},
+    {"tool": "bruno cli", "modality": "api", "argv": ["bru", "--version"]},
+    {"tool": "newman", "modality": "api (Postman collection v2.1)", "argv": ["newman", "--version"]},
+    {"tool": "postman cli", "modality": "api (local or cloud; check before use)", "argv": ["postman", "--version"]},
+    {"tool": "inso", "modality": "api (Insomnia)", "argv": ["inso", "--version"]},
+    {"tool": "schemathesis", "modality": "api schema/property (not a requirement PASS)", "argv": ["st", "--version"]},
+    {"tool": "pytest", "modality": "api/integration (project tests)", "argv": ["pytest", "--version"]},
+    {"tool": "k6", "modality": "load (authorized labs only)", "argv": ["k6", "version"]},
+    {"tool": "locust", "modality": "load (authorized labs only)", "argv": ["locust", "--version"]},
+    {"tool": "grpcurl", "modality": "grpc", "argv": ["grpcurl", "--version"]},
+    {"tool": "maestro", "modality": "mobile", "argv": ["maestro", "--version"]},
+    {"tool": "appium", "modality": "mobile/desktop", "argv": ["appium", "--version"]},
+    {"tool": "adb", "modality": "android device bridge", "argv": ["adb", "version"]},
+    {"tool": "docker", "modality": "isolated environments", "argv": ["docker", "--version"]}
+  ]
+}
