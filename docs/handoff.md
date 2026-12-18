@@ -24,6 +24,7 @@ commits; nothing depends on chat memory, temporary files or local credentials.
 | Tool inventory | `python scripts/fte.py doctor --cwd qualification/dogfood` |
 | API Q1 | `cd qualification/dogfood && npm ci`, then `python qualification/dogfood/api/run_api.py run`, an independent review into `qualification/dogfood/api/reviews/`, then `run_api.py score` |
 | Q-FTD (checks, variant rows) | `python qualification/dogfood/api/build_handoff.py`, `run_qftd.py run`, an independent review into `qualification/dogfood/api/reviews-ftd/`, then `run_qftd.py score` |
+| Recovery after a lost response | after `run_qftd.py run B0-correct`: `python qualification/dogfood/api/run_recovery.py` |
 | Handoff-only local cases | `python scripts/fte.py handoff-cases --handoff H --out .fte/cases.json` |
 | Shelfwise/Appointly | `qualification/dogfood/README.md`. If the Playwright 1.64 browser build is not cached, `FTE_BROWSER_CHANNEL=msedge` (or `chrome`) uses an installed browser. |
 
@@ -40,7 +41,7 @@ Full suite at the integration branch head, on Windows 11: Python 3.12.10 and 3.1
 1. Owner decisions: close PRs #4/#5, review the integration PR, decide the version (proposed 0.3.0 once the
    FTD v2.9.0 tag is re-checked).
 2. JF-01 real-run control: a shortcut that replaces a required menu, two shells, with an independent review.
-3. A real lost-response run through the journal (`certainty=UNCERTAIN`, `reconcile`).
+3. An agentic (not scripted) reconciliation of an uncertain effect, with a different reviewer.
 4. Egress/destination controls for native runs (Q6) and schedule-driven isolation/parallel phases.
 5. A second API runner (Hurl or Bruno) only when a case needs it, with installation approved. The same applies to
    Schemathesis and k6 in an authorized lab.

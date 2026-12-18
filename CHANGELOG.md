@@ -33,6 +33,8 @@ Not released. Ledger: `docs/implementation-ledger.md`.
   no longer releases a retry.
 - Q-FTD dogfood: synthetic handoff (consolidated, no-continuation and two variant rows) run for real on Tallyhouse,
   independent review, 18/18 against frozen gold.
+- Recovery qualification: a real lost-response run; a naive retry turns the orphan effect into a false failure
+  (stock 4 vs 7), the journal refuses the retry until a typed reconciliation, then the retry passes natively.
 - Docs: PR #4, PR #5 and the adaptive assurance note are carried in under `docs/history/`.
 
 ## 0.2.0 (2026-12-07)

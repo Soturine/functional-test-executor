@@ -34,7 +34,7 @@ PRs #4 and #5 are left open for the owner to close as superseded by the integrat
 | JF-02 | Bind actor, environment, configuration, build, revision, attempt; unknown is not confirmed | **QUALIFIED (API)** | Bindings may declare `actor` (one or several). It must be observed through `fte:actor`, else `ACTOR_NOT_OBSERVED`/`WRONG_ACTOR`. Each instance records declared vs observed actor, build, target, browser/channel, runner versions and attempts; unobserved is `UNKNOWN`. A real Q1 run found and fixed the multi-actor rule. Deployment identity beyond the `fte:build` annotation stays the automation's responsibility. |
 | JF-03 | Invalidate automation and bindings when case, oracle, flow or state changes | **QUALIFIED (handoff-only)** | Case digest, `automation_sha256`, review staleness, `plan-reexecution`, FTD lineage; context of another suite version refused. `fte.py handoff-cases` makes local cases bound to `export_key` + `definition_digest` (revision `ftd:<digest>`), so a changed FTD definition changes the case digest and stales bindings and reviews. Results carry the `ftd` block. Used by the Q-FTD run. |
 | JF-04 | Actionable readiness: fixtures, setup/reset, blockers, human actions | **IMPLEMENTED** | Handoff plan carries fixture guidance (`entity`, `eligibility`, `how_to_obtain`, `differs_from`), `restoration` with `RESET_REQUIRED:*`, cleanup, mandatory predecessors as waits (BLOCKED, not FAIL), blocking Questions. Not exercised on a human-run case. |
-| JF-05 | Meaningful observations: persistence, backend state, races, rollback, retries | **PARTIAL** | Q1 cases assert persisted state read back, not status alone; the status-only control is the "success notification" trap. Lost-response retries: the journal now needs a typed `reconcile` finding after an UNCERTAIN effect, even when the attempt ended (tests); a real lost-response run is NOT_RUN. Async ordering, concurrency barriers, file content, rollback: NOT_RUN. |
+| JF-05 | Meaningful observations: persistence, backend state, races, rollback, retries | **PARTIAL** | Q1 cases assert persisted state read back, not status alone; the status-only control is the "success notification" trap. Lost-response retry: **qualified on a real run** (see [recovery](#recovery-after-an-uncertain-effect)). Async ordering, concurrency barriers, file content, rollback: NOT_RUN. |
 | JF-06 | Read-back/recovery and exact result scope | **PARTIAL** (unchanged) | v0.2.0 publication reconciliation against a REST double. Live Azure: BLOCKED (owner authorization). |
 | JF-07 | Selectivity, resume, risk order, typed feedback, checkpoints | **PARTIAL** | Selection scope (never a full-suite result), schedule, per-check verdicts, typed observations to FTD (`ftd-execution-observation/1`). Journal unchanged. Risk-ordered scheduling across hosts: NOT_RUN. |
 | FTE-S1 | Evidence mechanism is not the functional requirement | **IMPLEMENTED (API)** | The same `fte.binding.v2` contract carries API steps through `APIRequestContext` (no browser). No other runner adapter was added. |
@@ -115,6 +115,21 @@ with per-check judgements. Record: `qualification/results/api-qftd-2026-12-18.js
 Limits: one author for service, cases, automation and runtime change; the reviewer marked steps that did not run
 (after a hard failure) FAITHFUL from code. FTE does not let that turn into a check PASS, because the check rule
 requires executed steps.
+
+### Recovery after an uncertain effect
+
+Real runs on 2026-12-18 (`qualification/dogfood/api/run_recovery.py`, record
+`qualification/results/recovery-lost-response-2026-12-18.json`). Shared environment without reset between
+attempts; fault `lost-response-once` commits the first order and then drops the connection; case TC-101 (stock 10,
+order 3, expects 7). Two service instances, same fault.
+
+| Arm | Attempt 1 | Retry | State left |
+|---|---|---|---|
+| naive retry | ECONNRESET on POST (order committed) | **red at A3.1: stock 4, expected 7**, a false product-failure signal | 2 orders, stock 4 |
+| FTE journal | same; recorded `external-effect certainty=UNCERTAIN`, `attempt-end ERROR` | refused (`RECONCILE_BEFORE_RETRY`) until `reconcile EFFECT_FOUND_COMPENSATED` (orphan order found by read-back and cancelled, stock 10); retry passed natively | only the retry's own order |
+
+The reconciler was a scripted stand-in for the agent, not an agentic session; the result qualifies the journal
+gate, not an agent's reconciliation judgement. The retry's result still needs an independent review to be PASS.
 
 ## Efficiency, portability, distribution (CP4)
 

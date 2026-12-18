@@ -15,8 +15,9 @@ async function as(alias, baseURL) {
   return context;
 }
 
+// FTE_NO_RESET=1 models a shared environment that cannot be reset between attempts (recovery qualification).
 test.beforeEach(async ({ request: anonymous }) => {
-  await anonymous.post('/api/test/reset');
+  if (!process.env.FTE_NO_RESET) await anonymous.post('/api/test/reset');
   const { build } = await (await anonymous.get('/api/build')).json();
   test.info().annotations.push({ type: 'fte:build', description: build });
 });

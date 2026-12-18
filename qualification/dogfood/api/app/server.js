@@ -4,6 +4,7 @@
 //   auditor-can-create  the read-only AUDITOR role may create orders
 //   cancel-noop         cancel answers 200 but changes nothing (the status-only false green)
 //   bulk-cancel-noop    the bulk cancel endpoint answers 200 but changes nothing; single cancel works
+//   lost-response-once  the first order creation is committed, then the connection drops before the response
 'use strict';
 const http = require('http');
 
@@ -13,7 +14,7 @@ const BUILD = 'tallyhouse-1.0.0+' + ([...FAULTS].sort().join('+') || 'correct');
 const TOKENS = { 'synthetic-clerk-token': { user: 'clerk.a', role: 'CLERK' },
                  'synthetic-auditor-token': { user: 'auditor.b', role: 'AUDITOR' } };
 
-let items, orders, nextId;
+let items, orders, nextId, dropped = false;
 function reset() {
   items = { 'ITEM-X': { id: 'ITEM-X', name: 'Synthetic widget', unit_price_cents: 1250, stock: 10 } };
   orders = new Map();
@@ -63,6 +64,7 @@ const server = http.createServer(async (req, res) => {
     const total = FAULTS.has('wrong-total') ? item.unit_price_cents : item.unit_price_cents * quantity;
     const order = { id: nextId++, item_id: item.id, quantity, total_cents: total, status: 'OPEN', created_by: who.user };
     orders.set(order.id, order);
+    if (FAULTS.has('lost-response-once') && !dropped) { dropped = true; return req.socket.destroy(); }
     return send(res, 201, order);
   }
   if (req.method === 'POST' && url.pathname === '/api/orders/cancel') {

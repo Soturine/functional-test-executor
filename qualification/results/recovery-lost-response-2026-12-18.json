@@ -1,0 +1,54 @@
+{
+  "date": "2026-12-18",
+  "case": "TC-101 (local case 1, synthetic handoff)",
+  "fault": "lost-response-once",
+  "environment": "shared, no reset between attempts",
+  "reconciler": "scripted agent stand-in (not an agentic session)",
+  "naive": {
+    "attempt1": {
+      "runner_exit": 1,
+      "native_status": "failed",
+      "first_error": "{\"message\": \"Error: apiRequestContext.post: socket hang up (ECONNRESET)\\nCall log:\\n  - \\u2192 POST http://127.0.0.1:4330/api/orders\\n    - user-agent: Playwright/1.64.0 (x64; windows 10.0) node/26.13"
+    },
+    "attempt2": {
+      "runner_exit": 1,
+      "native_status": "failed",
+      "first_error": "{\"message\": \"Error: [A3.1] stock is 7\\n\\nexpect(received).toBe(expected) // Object.is equality\\n\\nExpected: 7\\nReceived: 4\"}"
+    },
+    "orders_left": 2,
+    "stock_left": 4
+  },
+  "journal": {
+    "steps": [
+      {
+        "attempt1": {
+          "runner_exit": 1,
+          "native_status": "failed",
+          "first_error": "{\"message\": \"Error: apiRequestContext.post: socket hang up (ECONNRESET)\\nCall log:\\n  - \\u2192 POST http://127.0.0.1:4330/api/orders\\n    - user-agent: Playwright/1.64.0 (x64; windows 10.0) node/26.13"
+        }
+      },
+      {
+        "after_attempt1": "RECONCILE_BEFORE_RETRY",
+        "retry_refused": true,
+        "refusal": "ERROR: 1:1:-: the previous attempt may have left external effects; read the system of record and record a reconcile event with its finding first"
+      },
+      {
+        "reconcile": "EFFECT_FOUND_COMPENSATED",
+        "observed": "GET /api/orders: 1 OPEN order(s) by clerk.a (1 qty 3); cancelled; ITEM-X stock read back 10",
+        "after_reconcile": "DONE"
+      },
+      {
+        "attempt2": {
+          "runner_exit": 0,
+          "native_status": "passed",
+          "first_error": null
+        }
+      },
+      {
+        "final_next_action": "REIMPORT_EVIDENCE",
+        "attempts": 2,
+        "orders_left_open": 1
+      }
+    ]
+  }
+}
