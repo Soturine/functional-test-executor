@@ -30,7 +30,7 @@ the raw evidence under `.fte/` is not committed.
 
 ## Last checks
 
-Full suite at the integration branch head, on Windows 11: Python 3.12.10 and 3.11.18, 265 tests, 1 skip
+Full suite at the integration branch head, on Windows 11: Python 3.12.10 and 3.11.18, 260 tests, 1 skip
 (symlink, no privilege). Linux containers were not re-run; CI (Linux, 3.11) runs on push.
 
 ## Open work, in priority order
