@@ -71,6 +71,10 @@ Not released. Ledger: `docs/implementation-ledger.md`.
   - reads the knowledge index once;
   - detects edited scripts through the automation root that `finish` records;
   - groups the needs-person output.
+- Dependency-aware automation fingerprint. The reporter records, per spec, a static closure: transitive local
+  imports, the runner config, package versions and the runner version. An inherited review needs equal,
+  complete closures. A dynamic or unresolved import refuses inheritance (`ATTESTATION_REFUSED`), and knowledge
+  re-hashes every closure file.
 - `plan --handoff` accepts a pre-handoff FTD export package (for example v2.8), with FTD status deciding
   readiness and an FTE-derived revision.
 

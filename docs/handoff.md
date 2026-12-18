@@ -37,25 +37,68 @@ the raw evidence under `.fte/` is not committed.
 
 ## Last checks
 
-Full suite at the integration branch head, on Windows 11, Python 3.12.10 and 3.11.18: 320 tests, 1 skip
+Full suite at the integration branch head, on Windows 11, Python 3.12.10 and 3.11.18: 324 tests, 1 skip
 (symlink, no privilege). Linux containers were not re-run; CI (Linux, 3.11) runs on push.
+
+## Private-project dogfood: state and findings (generic)
+
+A real-project dogfood is in progress. Its data, automation, evidence and exact resume steps stay in a private
+checkpoint on the project's machine, never in this repository. What is generic:
+
+- Environment pattern that worked: a disposable `--rm` container of the project's own local image, with the source
+  mounted read-only, an in-container SQLite, a seed modelled on the project's own test fixtures, lab actors, and a
+  random password kept inside the container. Limits: SQLite is not the deployment database, and egress was not
+  blocked (only the shared stack's network was out of reach).
+- First real run (15 READY cases × 2 layouts). FTE gave ERROR for harness failures (an ambiguous locator), not FAIL,
+  and INCONCLUSIVE until review. There was no false verdict. `finish` took 1.9 s for 28 instances. The dependency
+  closures were complete: spec, support helper, runner config, package.
+- Second run: the harness was fixed; not yet finished or reviewed.
+
+Gaps and improvements found, to work on next:
+
+1. **Case/build divergence needs a first-class outcome.** Older suites can name controls that the served build no
+   longer has (in the observed case, an orphan template that no view renders). Today it surfaces as an assertion
+   failure plus a review diagnosis (`TEST_CASE_DEFECT` vs `PRODUCT_DEFECT`). Consider recording such divergences in
+   the brief and report, and as FTD observations, so FTD maintenance gets them without a reviewer re-deriving
+   them.
+2. **Label variants.** The agent accepted label variants of the same control, and recorded each one. Make this an
+   explicit contract rule: what counts as the same control, and what must be recorded. Document it in the authoring
+   guidance.
+3. **Layouts and configurations from export packages.** The export package has no configurations. The agent added
+   execution slots per layout outside FTE. Consider letting `plan` propose configurations from the cases' text or
+   the project, which the agent confirms.
+4. **Bindings by hand.** A private script built `fte.binding.v2` from the evidence. FTE could generate a mapping
+   draft from evidence plus cases (titles, `N:` steps, `[A<step>.<n>]` ids) for the agent to confirm. That would
+   remove a recurring authoring cost.
+5. **Windows Git Bash** rewrites container paths in `docker exec` arguments, which silently gave an empty
+   credential. Document `MSYS_NO_PATHCONV=1`, and fail early when a required secret is empty.
+6. **Runner-step setup.** Precondition helpers (sign-in, navigation to the start screen) run outside the written
+   steps, and the actor is annotated there. That worked; document it as the pattern.
+7. Still open from before:
+   - the regression measurement (conventional agent vs FTE replay with attestation, on equal cases);
+   - a reviewer of another model family;
+   - environment-level egress isolation;
+   - `finish` imports Playwright evidence only;
+   - the full knowledge rebuild on each `finish`.
 
 ## Open work, in priority order
 
 1. Owner decisions: close PRs #4 and #5, review the integration PR, and decide the version (0.3.0 is proposed once
    the FTD v2.9.0 tag is re-checked).
-2. Measure the regression arm on equal cases: a conventional agent re-executing, against an FTE replay with
+2. Resume the private-project dogfood from its private checkpoint: finish and review the second run, replay it,
+   measure first-run vs regression cost, run arm A. Then address the gaps listed above.
+3. Measure the regression arm on equal cases: a conventional agent re-executing, against an FTE replay with
    attested automation (tokens, calls and time; first run and recurring cost kept separate). Then resume the
    private-project dogfood. Its exact steps are in the private checkpoint kept with that project, outside this
    repository: a disposable environment or actor credentials (a person decides), a representative READY sample,
    and arms A, B and D.
-3. A reviewer from a different model family, or a person, on the gold corpora. Needs authorization.
-4. Egress control at the environment level: a container that exposes only the declared origins. Docker is
+4. A reviewer from a different model family, or a person, on the gold corpora. Needs authorization.
+5. Egress control at the environment level: a container that exposes only the declared origins. Docker is
    present, but pulling an image needs approval.
-5. A corpus where calibrated lanes pay off, and lanes run by separate agents.
-6. A real handoff of about 300 specs from FTD. It needs model generation on the FTD side: NOT_RUN.
-7. A second API runner (Hurl or Bruno) only when a case needs it, with the installation approved.
-8. Live Azure qualification. BLOCKED on a disposable project and owner authorization.
+6. A corpus where calibrated lanes pay off, and lanes run by separate agents.
+7. A real handoff of about 300 specs from FTD. It needs model generation on the FTD side: NOT_RUN.
+8. A second API runner (Hurl or Bruno) only when a case needs it, with the installation approved.
+9. Live Azure qualification. BLOCKED on a disposable project and owner authorization.
 
 ## Rules that carry over
 
