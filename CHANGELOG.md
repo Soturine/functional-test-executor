@@ -36,6 +36,9 @@ Not released. Ledger: `docs/implementation-ledger.md`.
 - Evidence security: credential-named call-log headers and JSON fields are redacted; literal destinations in the
   executed spec must be declared by `environment.allowed_origins` / `base_url_origin` (`UNDECLARED_DESTINATION`,
   `URL_CREDENTIALS_IN_SOURCE`).
+- JF-01 journey control on real browser runs: a direct-address shortcut that replaces a required menu is
+  runner-green and INCONCLUSIVE in FTE; the faithful spec FAILs on the missing link; the allowed direct route passes.
+  Authoring rule: assert a required journey element before acting on it.
 - Recovery qualification: a real lost-response run; a naive retry turns the orphan effect into a false failure
   (stock 4 vs 7), the journal refuses the retry until a typed reconciliation, then the retry passes natively.
 - Docs: PR #4, PR #5 and the adaptive assurance note are carried in under `docs/history/`.

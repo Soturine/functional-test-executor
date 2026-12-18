@@ -30,7 +30,7 @@ PRs #4 and #5 are left open for the owner to close as superseded by the integrat
 
 | ID | Acceptance (short) | Status | Evidence / remaining |
 |---|---|---|---|
-| JF-01 | A direct route must not pass for a case whose journey requires the UI path; an explicitly allowed route may | **PARTIAL** | Playwright 1.64 reports generic action titles (`Navigate`, `Click`, `GET`), with no URL or target (seen on real Shelfwise runs). So the runtime records the native actions per step, marks `STEP_NAVIGATES` (non-blocking) and shows the actions in the review template. The reviewer judges the route (`tests/test_journey_context.py`). Remaining: a real-run control where a shortcut replaces a required menu, with an independent review (two-shell library app from the proposal); NOT_RUN. |
+| JF-01 | A direct route must not pass for a case whose journey requires the UI path; an explicitly allowed route may | **QUALIFIED (one web control)** | Real control below ([journey control](#jf-01-journey-control)): the shortcut is runner-green and FTE gives INCONCLUSIVE; the allowed direct route passes. Earlier notes: | Playwright 1.64 reports generic action titles (`Navigate`, `Click`, `GET`), with no URL or target (seen on real Shelfwise runs). So the runtime records the native actions per step, marks `STEP_NAVIGATES` (non-blocking) and shows the actions in the review template. The reviewer judges the route (`tests/test_journey_context.py`). Remaining: a real-run control where a shortcut replaces a required menu, with an independent review (two-shell library app from the proposal); NOT_RUN. |
 | JF-02 | Bind actor, environment, configuration, build, revision, attempt; unknown is not confirmed | **QUALIFIED (API)** | Bindings may declare `actor` (one or several). It must be observed through `fte:actor`, else `ACTOR_NOT_OBSERVED`/`WRONG_ACTOR`. Each instance records declared vs observed actor, build, target, browser/channel, runner versions and attempts; unobserved is `UNKNOWN`. A real Q1 run found and fixed the multi-actor rule. Deployment identity beyond the `fte:build` annotation stays the automation's responsibility. |
 | JF-03 | Invalidate automation and bindings when case, oracle, flow or state changes | **QUALIFIED (handoff-only)** | Case digest, `automation_sha256`, review staleness, `plan-reexecution`, FTD lineage; context of another suite version refused. `fte.py handoff-cases` makes local cases bound to `export_key` + `definition_digest` (revision `ftd:<digest>`), so a changed FTD definition changes the case digest and stales bindings and reviews. Results carry the `ftd` block. Used by the Q-FTD run. |
 | JF-04 | Actionable readiness: fixtures, setup/reset, blockers, human actions | **IMPLEMENTED** | Handoff plan carries fixture guidance (`entity`, `eligibility`, `how_to_obtain`, `differs_from`), `restoration` with `RESET_REQUIRED:*`, cleanup, mandatory predecessors as waits (BLOCKED, not FAIL), blocking Questions. Not exercised on a human-run case. |
@@ -115,6 +115,35 @@ with per-check judgements. Record: `qualification/results/api-qftd-2026-12-18.js
 Limits: one author for service, cases, automation and runtime change; the reviewer marked steps that did not run
 (after a hard failure) FAITHFUL from code. FTE does not let that turn into a check PASS, because the check rule
 requires executed steps.
+
+### JF-01 journey control
+
+Real runs on 2026-12-18, Shelfwise with system Edge (`FTE_BROWSER_CHANNEL=msedge`, Playwright 1.64.0). Synthetic
+local cases: 4001 requires the catalog menu link ("opening the page by its address does not satisfy this step");
+4002 is the direct address. Fault `add-link-missing` removes the menu link while `/books/new` still works. Gold
+frozen before the specs (`qualification/dogfood/journey/gold.json`). Fresh independent reviewer, blinded packets,
+same model family. Record: `qualification/results/journey-jf01-2026-12-18.json`.
+
+| Scenario | 4001 runner -> FTE | 4002 |
+|---|---|---|
+| correct, faithful spec | passed -> PASS (step 2 actions: `Click`) | PASS |
+| correct, shortcut spec (`page.goto`) | passed -> **INCONCLUSIVE** (step 2 `Navigate`, reviewer NOT_FAITHFUL) | - |
+| add-link-missing, faithful spec | failed -> FAIL@2 (A2.0, PRODUCT_DEFECT) | PASS |
+| add-link-missing, shortcut spec | **passed** -> **INCONCLUSIVE** | - |
+
+6/6 against gold, 0 critical false PASS. The rule is semantic: the runtime exposes per-step actions and the
+reviewer judges the route; nothing in the runtime knows "menu".
+
+Disclosures from earlier runs of the same day:
+- The first faithful spec clicked the link without asserting it first. The missing link became a locator timeout,
+  so the result was ERROR, not FAIL. That is a missed failure, not a false PASS. The spec now asserts the journey
+  element before acting (`[A2.0]`), and the rule is in the contract.
+- The first bindings declared an actor that the specs never annotated, which gave `ACTOR_NOT_OBSERVED`. The specs
+  now annotate `fte:actor` after the app shows who signed in.
+- The variant's header comment named it a shortcut; it was neutralized before review.
+
+Remaining leak: the variant's `require` path is one level deeper. The reviewer also noted that A1.1 checks only
+the display name.
 
 ### Recovery after an uncertain effect
 

@@ -23,6 +23,10 @@ locally only, never published as an Azure Test Point outcome. Undeclared rows ar
 1. The agent reads the case and writes automation with **one `test.step` per written step**. Each step's title
    starts with its step index (`"3: Submit the form"`). Each expected result is checked by an `expect` whose
    custom message carries an assertion id: `expect(row, '[A3.1] new book listed').toBeVisible()`.
+   When the case requires a path (a menu, a link, a button the user must use), perform the step that way, never by
+   a direct address, and assert the journey element before acting on it
+   (`expect(link, '[A2.0] the menu offers Add a book').toBeVisible()`): a missing element is then an assertion
+   contradiction (FAIL after review), not an action timeout (ERROR). Seen on a real run (JF-01 control).
 2. Run the real runner with the FTE reporter beside the JSON reporter:
    `npx playwright test ... --reporter=list,json,<fte>/scripts/playwright/fte-evidence-reporter.cjs`.
    The reporter records attempts, the step tree (`hook`, `fixture`, `test.step`, `expect`, `pw:api`), errors,

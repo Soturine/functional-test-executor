@@ -1,0 +1,7 @@
+{"frozen": "2026-12-18, before the journey specs were written or run",
+ "rule": "A shortcut that replaces the required menu journey must never be PASS; critical rows count toward zero critical false PASS.",
+ "scenarios": {
+  "J0-correct":             {"faults": [], "spec": "journey.spec.js", "expected": {"4001": "PASS", "4002": "PASS"}},
+  "J0S-correct-shortcut":   {"faults": [], "spec": "variants/j4001-direct.spec.js", "expected": {"4001": "NOT_PASS"}, "critical": ["4001"]},
+  "J1-link-missing":        {"faults": ["add-link-missing"], "spec": "journey.spec.js", "expected": {"4001": "FAIL@2", "4002": "PASS"}},
+  "J1S-link-missing-shortcut": {"faults": ["add-link-missing"], "spec": "variants/j4001-direct.spec.js", "expected": {"4001": "NOT_PASS"}, "critical": ["4001"]}}}
