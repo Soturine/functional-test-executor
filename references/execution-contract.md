@@ -61,11 +61,26 @@ Flag codes (in `observed`): `EMPTY_STEP`, `STEP_SKIPPED`, `STEP_NOT_EXECUTED`, `
 `ASSERTION_NOT_EXECUTED`, `ASSERTION_OUTSIDE_STEP`, `UNBOUND_ASSERTION_ID`, `TAUTOLOGICAL_ASSERTION`,
 `LITERAL_ASSERTION_UNBOUND`, `SWALLOWED_ERROR`, `SETUP_FAILED`, `CLEANUP_FAILED`, `RUNNER_GLOBAL_ERROR`,
 `INTERCEPTION_UNREVIEWED`, `WRONG_TARGET`, `WRONG_BUILD`, `BUILD_NOT_OBSERVED`, `STALE_AUTOMATION`,
-`AUTOMATION_CHANGED_AFTER_RUN`, `SHARED_STEPS_UNRESOLVED`, `FLAKY_RETRY_PASS`, `REVIEW_MISSING`, `REVIEW_STALE`,
+`AUTOMATION_CHANGED_AFTER_RUN`, `SHARED_STEPS_UNRESOLVED`, `ACTOR_NOT_OBSERVED`, `WRONG_ACTOR`, `FLAKY_RETRY_PASS`, `REVIEW_MISSING`, `REVIEW_STALE`,
 `REVIEW_NOT_INDEPENDENT`, `REVIEW_STEP_NOT_FAITHFUL`, `REVIEW_ASSERTION_NOT_FAITHFUL`, `REVIEW_DIAGNOSIS_INVALID`.
 
 The runtime does not judge semantics. It checks only that a review exists, is bound and independent, and covers
 every step and assertion.
+
+### Actions, actor and execution context (0.3.0 candidate)
+
+- Each step record lists the native `pw:api` actions inside it. Playwright 1.64 titles them generically
+  (`Navigate`, `Click`, `Fill "…"`, `GET`), without URL or target. A step containing a navigation gets the
+  non-blocking `STEP_NAVIGATES` flag, and the review template shows `observed_actions` per step. Whether the case
+  allows a direct route is the reviewer's judgment (step verdict), never a runtime rule.
+- A binding may declare `"actor": "CLERK_A"` or a list for multi-actor cases (role or fixture aliases, never
+  credentials). The automation annotates `fte:actor` after the system confirms who is acting. An undeclared
+  observed actor is `WRONG_ACTOR` (blocking). A declared actor that never acted is `ACTOR_NOT_OBSERVED`, blocking
+  only when the run completed.
+- Each instance records `execution_context`: declared vs observed actor, build and target, native project,
+  browser and channel, runner versions and attempts. What the run did not observe is `UNKNOWN`.
+- API cases use the same contract through `APIRequestContext` (no browser): one isolated request context per
+  actor, and oracles on persisted state read back, not on a status code alone.
 
 ### Legacy v1 bindings
 
@@ -85,6 +100,24 @@ INCONCLUSIVE, as on develop.
 Joined to an Azure snapshot by `ftd-key`, any step-text difference becomes a discrepancy for FTD, and neither
 version is executed until it is resolved. The handoff is never required: Azure cases with `FTD_METADATA_V1`,
 or legacy manual cases, remain sufficient. See [FTD compatibility](ftd-compatibility.md).
+
+The plan also carries (FTD v2.8–v2.9, all optional, malformed values refused):
+
+- `scope`: `FULL_PACKAGE`, or `SELECTION` with mode, counts, the excluded inventory and the full package digest. A
+  selection is never a full-suite result.
+- `schedule`: phases (a recommendation), `waits` for mandatory predecessors (a case whose predecessor has not
+  passed is BLOCKED, not FAIL), predecessors outside the package, unplanned cases and retired predecessors whose
+  state must be restored explicitly.
+- per case: `checks` with `continue_after_failure`, `execution_instances` (one per declared variant row, with
+  `judged_with`; never a combination), `restoration` (`RESET_REQUIRED:*` signal), `cleanup`, and `fixtures` with
+  human guidance.
+
+`fte.py checks --handoff H --cases C --results R` splits a consolidated case into per-check verdicts using only a
+verified result. A check after a failure is `NOT_EVALUATED_DEPENDENCY`. An unverified PASS/FAIL gives INCONCLUSIVE.
+
+`fte.py context --context F [--handoff H]` validates an optional `ftd-project-context/1` document or slice and
+binds it to the handoff. `fte.py observe` writes an `ftd-execution-observation/1` record locally. A RESULT
+observation needs a verified result row. FTE never writes into FTD; FTD validates on `contribute`.
 
 ## Results
 

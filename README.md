@@ -105,6 +105,7 @@ The following commands run from the skill repository directory. Copy [config.exa
 python scripts/fte.py fetch --config fte.config.json --plan-id 12
 python scripts/fte.py inspect --config fte.config.json --plan-id 12 --out .fte/inspection
 python scripts/fte.py handoff --handoff handoff.json --out plan.json
+python scripts/fte.py doctor --cwd path/to/project      # read-only tool inventory, never installs
 ```
 
 Fetch and inspect are read-only; live Azure access remains unqualified. An offline handoff check is a readiness plan, not proof of executability. For native runner setup and result import, see the [execution guide](procedures/execution.md) and [execution contract](references/execution-contract.md).
@@ -118,6 +119,7 @@ Fetch and inspect are read-only; live Azure access remains unqualified. An offli
 | Shelfwise synthetic library app | 36/36 instances matched frozen gold; 0 critical false PASS and 0 false FAIL |
 | Appointly held-out booking app | 6/6 instances matched |
 | Defective automation controls | 9/9 kept off PASS despite green native runner results |
+| Tallyhouse synthetic API (integration branch, 2026-12-18) | 13/13 matched frozen gold; status-only automation stayed off PASS on a build where cancel returned 200 and changed nothing |
 
 The web dogfoods were performed on December 6, 2026; the candidate was developed on Shelfwise, and the held-out app is the less biased check. The reviewer was a separate subagent from the same model family. These results are scoped evidence, not universal guarantees. See the [qualification ledger](docs/qualification-ledger.md), [release readiness](docs/release-readiness.md) and [recorded results](qualification/results/).
 

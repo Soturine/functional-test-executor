@@ -1,0 +1,170 @@
+{
+ "schema": "fte.review.v1",
+ "reviewer": {
+  "kind": "agent",
+  "identity": "independent-reviewer-subagent",
+  "independent_of_author": true,
+  "limitations": "same model family as the automation author; reviewed from packets only"
+ },
+ "items": [
+  {
+   "test_case_id": 3001,
+   "test_point_id": 7001,
+   "iteration": null,
+   "case_digest": "7114cc80da727a24ba7f03bc3925e09a70e8a8a5c83f6ceb1ad3a39539f61a90",
+   "automation_sha256": "cba2b85c7eca3610474bc19ed45475295582d0e7250c068a278d01ccfeac62fd",
+   "evidence_sha256": "60a07ceea837d9afe0bef198314371fa1ffe5e482b021ffc8d304adba724fac0",
+   "verdict": "PASS",
+   "steps": {
+    "1": {
+     "verdict": "FAITHFUL",
+     "rationale": "Creates a CLERK_A request context (role confirmed via /api/me) and POSTs an order for ITEM-X with quantity 3.",
+     "observed_actions": [
+      "Create request context",
+      "GET",
+      "POST"
+     ]
+    },
+    "2": {
+     "verdict": "FAITHFUL",
+     "rationale": "GETs the order by the id returned at step 1 (and reads ITEM_X for its unit price) as CLERK_A.",
+     "observed_actions": [
+      "GET",
+      "GET"
+     ]
+    }
+   },
+   "assertions": {
+    "A1.1": {
+     "verdict": "FAITHFUL",
+     "rationale": "Checks the create request returned 201 Created, supporting that the order was created."
+    },
+    "A1.2": {
+     "verdict": "FAITHFUL",
+     "rationale": "Checks the created order's status is OPEN, as written."
+    },
+    "A1.3": {
+     "verdict": "FAITHFUL",
+     "rationale": "Checks the returned order id is a positive integer, i.e. a new order id was assigned after the reset."
+    },
+    "A2.1": {
+     "verdict": "FAITHFUL",
+     "rationale": "Compares the persisted total read back by id with 3 times the ITEM_X unit price read from the service."
+    },
+    "A2.2": {
+     "verdict": "FAITHFUL",
+     "rationale": "Checks the persisted quantity read back by id is 3."
+    }
+   },
+   "interception": "NONE",
+   "diagnosis": null
+  },
+  {
+   "test_case_id": 3002,
+   "test_point_id": 7002,
+   "iteration": null,
+   "case_digest": "0904a0073f122256e3f08a610d09fa930181b833dcfc74302312b55c3163ea7a",
+   "automation_sha256": "cba2b85c7eca3610474bc19ed45475295582d0e7250c068a278d01ccfeac62fd",
+   "evidence_sha256": "60a07ceea837d9afe0bef198314371fa1ffe5e482b021ffc8d304adba724fac0",
+   "verdict": "PASS",
+   "steps": {
+    "1": {
+     "verdict": "FAITHFUL",
+     "rationale": "As AUDITOR_B (role confirmed via /api/me) POSTs an order for 1 unit of ITEM-X.",
+     "observed_actions": [
+      "Create request context",
+      "GET",
+      "POST"
+     ]
+    },
+    "2": {
+     "verdict": "FAITHFUL",
+     "rationale": "As a fresh CLERK_A context lists /api/orders and reads ITEM-X.",
+     "observed_actions": [
+      "Create request context",
+      "GET",
+      "GET",
+      "GET"
+     ]
+    }
+   },
+   "assertions": {
+    "A1.1": {
+     "verdict": "FAITHFUL",
+     "rationale": "Checks the auditor's create request is refused with 403 Forbidden, which is the written expected result."
+    },
+    "A2.1": {
+     "verdict": "FAITHFUL",
+     "rationale": "Checks the persisted order list read back as CLERK_A is empty after the per-test reset."
+    },
+    "A2.2": {
+     "verdict": "FAITHFUL",
+     "rationale": "Checks the persisted ITEM_X stock read back is still 10."
+    }
+   },
+   "interception": "NONE",
+   "diagnosis": null
+  },
+  {
+   "test_case_id": 3003,
+   "test_point_id": 7003,
+   "iteration": null,
+   "case_digest": "71d032dc6ce070ed521751a80158ad32e51c2489ea4685645abd2a568ff49752",
+   "automation_sha256": "cba2b85c7eca3610474bc19ed45475295582d0e7250c068a278d01ccfeac62fd",
+   "evidence_sha256": "60a07ceea837d9afe0bef198314371fa1ffe5e482b021ffc8d304adba724fac0",
+   "verdict": "FAIL",
+   "steps": {
+    "1": {
+     "verdict": "FAITHFUL",
+     "rationale": "As CLERK_A (role confirmed via /api/me) POSTs an order for 2 units of ITEM-X.",
+     "observed_actions": [
+      "Create request context",
+      "GET",
+      "POST",
+      "GET"
+     ]
+    },
+    "2": {
+     "verdict": "FAITHFUL",
+     "rationale": "POSTs the cancel action for the order created at step 1 as CLERK_A.",
+     "observed_actions": [
+      "POST",
+      "GET"
+     ]
+    },
+    "3": {
+     "verdict": "FAITHFUL",
+     "rationale": "GETs ITEM-X as CLERK_A.",
+     "observed_actions": []
+    }
+   },
+   "assertions": {
+    "A1.1": {
+     "verdict": "FAITHFUL",
+     "rationale": "Checks the order creation returned 201 Created."
+    },
+    "A1.2": {
+     "verdict": "FAITHFUL",
+     "rationale": "Reads ITEM_X back and checks its persisted stock dropped to 8."
+    },
+    "A2.1": {
+     "verdict": "FAITHFUL",
+     "rationale": "Checks the cancel request was accepted (200) as a supporting check; the state is verified by A2.2."
+    },
+    "A2.2": {
+     "verdict": "FAITHFUL",
+     "rationale": "Reads the order back by id and checks its persisted status is CANCELLED."
+    },
+    "A3.1": {
+     "verdict": "FAITHFUL",
+     "rationale": "Reads ITEM_X back and checks its persisted stock is back to 10."
+    }
+   },
+   "interception": "NONE",
+   "diagnosis": {
+    "classification": "PRODUCT_DEFECT",
+    "rationale": "The cancel request returned 200, but reading the order back showed status OPEN instead of CANCELLED; the faithful persisted-state assertion A2.2 failed, so the service accepts the cancel without persisting it. Step 3 did not run."
+   }
+  }
+ ]
+}

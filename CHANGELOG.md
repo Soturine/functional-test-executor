@@ -1,5 +1,24 @@
 # Changelog
 
+## Unreleased — v0.3.0 integration candidate (branch `feat/v0.3.0-execution-integration`)
+
+Not released. Ledger: `docs/implementation-ledger.md`.
+
+- FTD v2.9.0 candidate (`d39ce14`): the handoff plan reports selection scope (a selection is never a full-suite
+  result), the execution schedule (mandatory predecessors as waits, unplanned and retired predecessors),
+  consolidated checks, declared variant-row instances, restoration and fixture guidance. Malformed output fails
+  closed. The v0.2.0 consumer accepted these packages but silently dropped these semantics.
+- `fte.py checks`: per-check verdicts of consolidated cases from verified results only.
+- `fte.py context` / `fte.py observe`: optional `ftd-project-context/1` consumer and local
+  `ftd-execution-observation/1` writer. Round trip through FTD's own `contribute` recorded.
+- Evidence: native actions per step, `STEP_NAVIGATES` signal and review-template actions (JF-01); declared vs
+  observed actor (`fte:actor`, `ACTOR_NOT_OBSERVED`, `WRONG_ACTOR`) and per-instance execution context (JF-02).
+  Reporter 0.3.0 records the browser channel.
+- `fte.py doctor`: read-only native tool inventory.
+- Qualification: Tallyhouse synthetic API (Q1), real Playwright `APIRequestContext` runs, independent review,
+  13/13 against frozen gold. Harness: UTF-8 runner output on Windows, optional `FTE_BROWSER_CHANNEL`.
+- Docs: PR #4, PR #5 and the adaptive assurance note are carried in under `docs/history/`.
+
 ## 0.2.0 (2026-12-07)
 
 Qualified for local execution. Normative PASS/FAIL publication to Azure stays blocked. See

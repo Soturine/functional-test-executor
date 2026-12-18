@@ -1,44 +1,51 @@
 # Resumable handoff
 
-State of the v0.2.0 qualification work, for whoever continues it. Everything here is reproducible from the
-repository; nothing depends on a private workspace.
+State for whoever continues (any host). Everything here can be reproduced from the repository and public FTD
+commits; nothing depends on chat memory, temporary files or local credentials.
 
-## Where things are
+## Where things are (2026-12-18)
 
-- Branch `feat/v0.2.0-qualification`, implementation PR to `develop`. `main` is v0.1.0 (`33ce895`).
-- Release candidate 0.2.0 (`VERSION`). Merge, tag `v0.2.0` and GitHub Release wait for the owner's approval.
-- PR #1 is carried in as `8b62e23`. PR #2's documents are kept verbatim in [history](history/README.md); its items
-  are mapped in [reconciliation](reconciliation.md). Both PRs are left open for the owner.
+- `main` = `develop` = `da54f21`: v0.2.0 release plus onboarding docs. Tag `v0.2.0`.
+- Integration branch `feat/v0.3.0-execution-integration`, with its PR to `develop`. It carries PR #4, PR #5 and the
+  adaptive assurance note as merge commits. PRs #4 and #5 stay open for the owner to close as superseded.
+- Item status: [implementation ledger](implementation-ledger.md). The v0.2.0 history is in
+  [reconciliation](reconciliation.md).
+- `VERSION` is still 0.2.0. Version bump, merge, tag and release wait for the owner.
+- FTD reference: PR #8 snapshot `d39ce14` (fixture pinned). The PR head was `7c48286` at the end of the round and is
+  not integrated. Re-generate the fixture at the integration milestone or the v2.9.0 tag.
 
-## Evidence and how to reproduce it
+## Reproduce
 
-| What | Record | Reproduce |
-|---|---|---|
-| Unit and contract suite | ledger, Platforms | `python -m unittest discover -s tests` |
-| Shelfwise dogfood (historical) | `qualification/results/dogfood-2026-12-06.json` | `qualification/dogfood/README.md` (needs Node and Playwright 1.64.0) |
-| Appointly holdout (historical) | `qualification/results/holdout-2026-12-06.json` | `qualification/dogfood/holdout/run_holdout.py` |
-| Deterministic replay | `qualification/results/replay-2026-12-07.json` | re-decides committed evidence; no browser |
-| Arms C/D/E | `qualification/results/comparison-2026-12-06.json` | `qualification/comparison/run_arms.py` |
-| Assertiva audit | `qualification/results/assertiva-2026-12-07.json` | Assertiva installed in a throwaway venv |
-| Mutation | `qualification/results/mutation-2026-12-07.json` | `qualification/mutation/run_parallel.py` (Cosmic Ray in a throwaway venv) |
-| FTD v2.7.0 fixture | `tests/fixtures/ftd_v2_7_0.json` | `qualification/ftd-compat/generate_handoff_fixture.py CHECKOUT OUT ca67230… v2.7.0` on an archive of the FTD `v2.7.0` tag |
+| What | Command |
+|---|---|
+| Unit and contract suite | `python -m unittest discover -s tests` (Python 3.11 and 3.12) |
+| FTD v2.9 fixture | `python -I qualification/ftd-compat/generate_v2_9_fixture.py FTD_CHECKOUT tests/fixtures/ftd_v2_9_0_candidate.json <commit>` (clean clone of FTD; FTD needs `jsonschema`, `PyYAML`) |
+| Observation round trip | `python -I qualification/ftd-compat/observation_roundtrip.py FTD_CHECKOUT OUT.json` |
+| Tool inventory | `python scripts/fte.py doctor --cwd qualification/dogfood` |
+| API Q1 | `cd qualification/dogfood && npm ci`, then `python qualification/dogfood/api/run_api.py run`, an independent review into `qualification/dogfood/api/reviews/`, then `run_api.py score` |
+| Shelfwise/Appointly | `qualification/dogfood/README.md`. If the Playwright 1.64 browser build is not cached, `FTE_BROWSER_CHANNEL=msedge` (or `chrome`) uses an installed browser. |
 
-Mutation runs bind to the committed module and tests; the driver refuses a dirty tree. On Windows, Cosmic Ray
-restores files with CRLF, so compare content modulo line endings.
+Committed API reviews are bound to evidence digests from the 2026-12-18 run. A fresh run needs a fresh review;
+the raw evidence under `.fte/` is not committed.
+
+## Last checks
+
+Full suite at the integration branch head, on Windows 11: Python 3.12.10 and 3.11.18, 265 tests, 1 skip
+(symlink, no privilege). Linux containers were not re-run; CI (Linux, 3.11) runs on push.
 
 ## Open work, in priority order
 
-1. **Live Azure qualification** (owner authorization required): fetch, dry run, approved publication and
-   read-back on a disposable project. Only after that can `NORMATIVE_PUBLICATION_ENABLED` be reconsidered.
-2. **Fresh-session activation** (M1) and **arms A and B** (agent without FTE, runner-only gate). These are
-   token-heavy agentic runs and need authorization first.
-3. **Independent reviewer diversity**: a reviewer outside the author's model family, or a human (arm F).
-4. **FTD releases after v2.7.0**: regenerate the fixture from each new tag and update the
-   [matrix](../references/ftd-compatibility.md).
-5. Mutation: all survivors are classified equivalent; re-run the full campaign only when `native_evidence.py` changes.
-6. Mobile, IoT and devices, only when the tools exist in the environment.
+1. Owner decisions: close PRs #4/#5, review the integration PR, decide the version (proposed 0.3.0 once the
+   FTD v2.9.0 tag is re-checked).
+2. JF-01 real-run control: a shortcut that replaces a required menu, two shells, with an independent review.
+3. Variant-row result identity (FTD29-05) and the FTD `definition_digest` in bindings for handoff-only runs (JF-03).
+4. A second API runner (Hurl or Bruno) only when a case needs it, with installation approved. The same applies to
+   Schemathesis and k6 in an authorized lab.
+5. Live Azure qualification, fresh-session activation, arms A/B and a different-model or human reviewer: each needs
+   owner authorization.
 
 ## Rules that carry over
 
-Synthetic fixtures only. No Azure writes without authorization. Never count NOT_RUN as a pass. Do not present
-the 2026-12-06 dogfood and holdout numbers as new results. No AI co-author trailers in commits.
+Synthetic fixtures only. No Azure writes. `NORMATIVE_PUBLICATION_ENABLED = False`. NOT_RUN is never a pass. Do not
+present older dogfood numbers as new runs. No AI co-author trailers in commits. Do not modify the FTD repository;
+report producer gaps with reproductions.

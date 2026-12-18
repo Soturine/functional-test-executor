@@ -103,6 +103,7 @@ No diretório da skill, copie [config.example.json](config.example.json) para um
 python scripts/fte.py fetch --config fte.config.json --plan-id 12
 python scripts/fte.py inspect --config fte.config.json --plan-id 12 --out .fte/inspection
 python scripts/fte.py handoff --handoff handoff.json --out plan.json
+python scripts/fte.py doctor --cwd caminho/do/projeto   # inventário de ferramentas, somente leitura
 ```
 
 Fetch e inspect são somente leitura; Azure real permanece não qualificado. O handoff offline gera um plano, não comprova que um TC é executável. Consulte o [procedimento de execução](procedures/execution.md) e o [contrato técnico](references/execution-contract.md).
@@ -116,6 +117,7 @@ Fetch e inspect são somente leitura; Azure real permanece não qualificado. O h
 | Aplicação sintética Shelfwise | 36/36 conforme gabarito; 0 falso PASS crítico e 0 falso FAIL |
 | Aplicação reservada Appointly | 6/6 conforme gabarito |
 | Automações propositalmente defeituosas | 9/9 não receberam PASS, apesar do runner verde |
+| API sintética Tallyhouse (branch de integração, 18/12/2026) | 13/13 conforme gabarito; automação que só verificava status não recebeu PASS quando o cancelamento retornava 200 sem efeito |
 
 Os dogfoods web foram executados em 06/12/2026. A candidata foi desenvolvida com o corpus Shelfwise; Appointly é a avaliação menos enviesada. A revisão foi feita por um subagente separado da mesma família de modelos. Os resultados se limitam aos cenários avaliados. Veja o [ledger de qualificação](docs/qualification-ledger.md), a [prontidão da release](docs/release-readiness.md) e os [resultados registrados](qualification/results/).
 

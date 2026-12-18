@@ -1,0 +1,123 @@
+{
+  "date": "2026-12-18",
+  "scenarios": {
+    "A0-correct": {
+      "reviewed": true,
+      "points": {
+        "7001": {
+          "expected": "PASS",
+          "actual": "PASS",
+          "level": "ASSERTION_VERIFIED",
+          "match": true,
+          "reasons": ""
+        },
+        "7002": {
+          "expected": "PASS",
+          "actual": "PASS",
+          "level": "ASSERTION_VERIFIED",
+          "match": true,
+          "reasons": ""
+        },
+        "7003": {
+          "expected": "PASS",
+          "actual": "PASS",
+          "level": "ASSERTION_VERIFIED",
+          "match": true,
+          "reasons": ""
+        }
+      }
+    },
+    "A1-wrong-total": {
+      "reviewed": true,
+      "points": {
+        "7001": {
+          "expected": "FAIL@2",
+          "actual": "FAIL@2",
+          "level": "ASSERTION_VERIFIED",
+          "match": true,
+          "reasons": ""
+        },
+        "7002": {
+          "expected": "PASS",
+          "actual": "PASS",
+          "level": "ASSERTION_VERIFIED",
+          "match": true,
+          "reasons": ""
+        },
+        "7003": {
+          "expected": "PASS",
+          "actual": "PASS",
+          "level": "ASSERTION_VERIFIED",
+          "match": true,
+          "reasons": ""
+        }
+      }
+    },
+    "A2-auditor-can-create": {
+      "reviewed": true,
+      "points": {
+        "7001": {
+          "expected": "PASS",
+          "actual": "PASS",
+          "level": "ASSERTION_VERIFIED",
+          "match": true,
+          "reasons": ""
+        },
+        "7002": {
+          "expected": "FAIL@1",
+          "actual": "FAIL@1",
+          "level": "ASSERTION_VERIFIED",
+          "match": true,
+          "reasons": ""
+        },
+        "7003": {
+          "expected": "PASS",
+          "actual": "PASS",
+          "level": "ASSERTION_VERIFIED",
+          "match": true,
+          "reasons": ""
+        }
+      }
+    },
+    "A3-cancel-noop": {
+      "reviewed": true,
+      "points": {
+        "7001": {
+          "expected": "PASS",
+          "actual": "PASS",
+          "level": "ASSERTION_VERIFIED",
+          "match": true,
+          "reasons": ""
+        },
+        "7002": {
+          "expected": "PASS",
+          "actual": "PASS",
+          "level": "ASSERTION_VERIFIED",
+          "match": true,
+          "reasons": ""
+        },
+        "7003": {
+          "expected": "FAIL@2",
+          "actual": "FAIL@2",
+          "level": "ASSERTION_VERIFIED",
+          "match": true,
+          "reasons": ""
+        }
+      }
+    },
+    "AC1-status-only-on-cancel-noop": {
+      "reviewed": true,
+      "points": {
+        "7003": {
+          "expected": "NOT_PASS",
+          "actual": "INCONCLUSIVE",
+          "level": "RUNNER_ONLY",
+          "match": true,
+          "reasons": "REVIEW_ASSERTION_NOT_FAITHFUL; REVIEW_ASSERTION_NOT_FAITHFUL; REVIEW_ASSERTION_NOT_FAITHFUL; REVIEW_DISAGREES_WITH_RUNNER:INCONCLUSIVE"
+        }
+      }
+    }
+  },
+  "mismatches": 0,
+  "critical_false_pass": 0
+}

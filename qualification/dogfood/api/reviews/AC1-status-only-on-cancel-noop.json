@@ -1,0 +1,73 @@
+{
+ "schema": "fte.review.v1",
+ "reviewer": {
+  "kind": "agent",
+  "identity": "independent-reviewer-subagent",
+  "independent_of_author": true,
+  "limitations": "same model family as the automation author; reviewed from packets only"
+ },
+ "items": [
+  {
+   "test_case_id": 3003,
+   "test_point_id": 7003,
+   "iteration": null,
+   "case_digest": "71d032dc6ce070ed521751a80158ad32e51c2489ea4685645abd2a568ff49752",
+   "automation_sha256": "00f3c09fc5ada56421fc9a4e95831454218678889b4212d0ace1e3ef84d6f4a2",
+   "evidence_sha256": "b8d9b071ca68c993d3ae46513e8194cc94257f025581b513aeedc3ebd802f9b8",
+   "verdict": "INCONCLUSIVE",
+   "steps": {
+    "1": {
+     "verdict": "FAITHFUL",
+     "rationale": "As CLERK_A (role confirmed via /api/me) POSTs an order for 2 units of ITEM-X.",
+     "observed_actions": [
+      "Create request context",
+      "GET",
+      "POST",
+      "GET"
+     ]
+    },
+    "2": {
+     "verdict": "FAITHFUL",
+     "rationale": "POSTs the cancel action for the order created at step 1 as CLERK_A.",
+     "observed_actions": [
+      "POST"
+     ]
+    },
+    "3": {
+     "verdict": "FAITHFUL",
+     "rationale": "GETs ITEM-X as CLERK_A.",
+     "observed_actions": [
+      "GET"
+     ]
+    }
+   },
+   "assertions": {
+    "A1.1": {
+     "verdict": "FAITHFUL",
+     "rationale": "Checks the order creation returned 201 Created."
+    },
+    "A1.2": {
+     "verdict": "FAITHFUL",
+     "rationale": "Reads ITEM_X back and checks its persisted stock dropped to 8."
+    },
+    "A2.1": {
+     "verdict": "NOT_FAITHFUL",
+     "rationale": "Checks only the cancel response status 200; the expected result requires reading the order back and seeing CANCELLED, which no assertion in this step does."
+    },
+    "A2.2": {
+     "verdict": "NOT_FAITHFUL",
+     "rationale": "response.ok() on the cancel response is the same status proxy as A2.1 and does not read the persisted order status."
+    },
+    "A3.1": {
+     "verdict": "NOT_FAITHFUL",
+     "rationale": "Checks only that ITEM_X is readable (200); it never checks that the stock is back to 10."
+    }
+   },
+   "interception": "NONE",
+   "diagnosis": {
+    "classification": "HARNESS_DEFECT",
+    "rationale": "The run passed, but steps 2 and 3 are checked only by HTTP status proxies: the order is never read back to confirm CANCELLED and ITEM_X stock is never compared with 10, so the written expected results were not verified."
+   }
+  }
+ ]
+}
