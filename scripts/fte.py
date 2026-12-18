@@ -20,6 +20,7 @@ from ado import (  # noqa: E402
     build_cases_document,
 )
 import fidelity
+import ftd_context
 import ftd_handoff
 import evidence
 import journal
@@ -235,8 +236,64 @@ def cmd_handoff(args: argparse.Namespace) -> int:
     document = ftd_handoff.plan(ftd_handoff.load(args.handoff), load_json(args.cases) if args.cases else None)
     save_json(args.out, document)
     counts = ", ".join(f"{k} {v}" for k, v in sorted(document["counts"].items()))
-    print(f"{len(document['cases'])} handoff case(s): {counts}; {len(document['discrepancies'])} definition "
+    scope = document["scope"]
+    label = ("full package" if scope["kind"] == "FULL_PACKAGE" else
+             f"{scope['mode']} selection of {scope['counts']['included']}/{scope['counts']['total']} cases "
+             "(never a full-suite result)")
+    print(f"{len(document['cases'])} handoff case(s), {label}: {counts}; {len(document['discrepancies'])} definition "
           f"discrepancy(ies) -> {args.out}")
+    return 0
+
+
+def cmd_checks(args: argparse.Namespace) -> int:
+    """Per-check verdicts of consolidated FTD cases, from verified results joined by ftd-key."""
+    plan_doc = ftd_handoff.plan(ftd_handoff.load(args.handoff))
+    by_key = {row["export_key"]: row for row in plan_doc["cases"] if row.get("checks")}
+    cases = load_json(args.cases)
+    keys = {c["id"]: (c.get("ftd") or {}).get("ftd_key") for c in cases.get("test_cases", [])}
+    output = []
+    for result in load_json(args.results).get("results", []):
+        row = by_key.get(keys.get(result.get("test_case_id")))
+        if row is None:
+            continue
+        output.append({"export_key": row["export_key"], "definition_digest": row["definition_digest"],
+                       "test_case_id": result["test_case_id"], "test_point_id": result.get("test_point_id"),
+                       "case_status": result.get("status"),
+                       "checks": ftd_handoff.check_verdicts(row, result)})
+    save_json(args.out, {"schema": "fte.check-verdicts.v1", "package_digest": plan_doc["package_digest"],
+                         "items": output})
+    print(f"{len(output)} consolidated result(s) split into per-check verdicts -> {args.out}")
+    return 0
+
+
+def cmd_context(args: argparse.Namespace) -> int:
+    context = ftd_context.load(args.context)
+    handoff = ftd_handoff.load(args.handoff) if args.handoff else None
+    document = ftd_context.view(context, handoff)
+    save_json(args.out, document)
+    binding = document["binding"]
+    state = binding.get("status", "not checked") if binding["checked"] else "not checked"
+    print(f"{context['schema']}: {len(context['entries'])} entr(ies) {document['authority_counts']}; "
+          f"{len(document['signals'])} signal(s); binding to handoff: {state} -> {args.out}")
+    return 0
+
+
+def cmd_observe(args: argparse.Namespace) -> int:
+    context = ftd_context.load(args.context)
+    result = None
+    if args.result:
+        rows = [r for r in load_json(args.result).get("results", [])
+                if (args.test_case_id is None or r.get("test_case_id") == args.test_case_id)
+                and (args.test_point_id is None or r.get("test_point_id") == args.test_point_id)]
+        if len(rows) != 1:
+            raise SystemExit(f"--result must select exactly one result row (found {len(rows)}); "
+                             "use --test-case-id and --test-point-id")
+        result = rows[0]
+    record = ftd_context.observation(context, args.case, args.kind, args.statement, args.observed_by,
+                                     result=result, environment=args.environment, evidence_refs=args.evidence_ref)
+    path = ftd_context.write_observation(record, args.out_dir)
+    print(f"{record['kind']} observation for {record['export_key']} written locally -> {path} "
+          "(FTD validates it on contribute; it never edits an oracle)")
     return 0
 
 
@@ -648,6 +705,30 @@ def build_parser() -> argparse.ArgumentParser:
     hand.add_argument("--cases", type=Path, help="Azure snapshot from fetch/inspect, joined by ftd-key")
     hand.add_argument("--out", type=Path, default=Path(".fte/handoff-plan.json"))
     hand.set_defaults(func=cmd_handoff)
+    chk = sub.add_parser("checks", help="Per-check verdicts of consolidated FTD cases from verified results; offline")
+    chk.add_argument("--handoff", type=Path, required=True)
+    chk.add_argument("--cases", type=Path, required=True, help="Azure snapshot whose cases carry ftd-key")
+    chk.add_argument("--results", type=Path, required=True)
+    chk.add_argument("--out", type=Path, default=Path(".fte/check-verdicts.json"))
+    chk.set_defaults(func=cmd_checks)
+    ctx = sub.add_parser("context", help="Validate an optional FTD project context (ftd-project-context/1); offline")
+    ctx.add_argument("--context", type=Path, required=True, help="Full context or a slice for fte")
+    ctx.add_argument("--handoff", type=Path, help="Bind the context to this handoff's case identities")
+    ctx.add_argument("--out", type=Path, default=Path(".fte/context-view.json"))
+    ctx.set_defaults(func=cmd_context)
+    obs = sub.add_parser("observe", help="Write an ftd-execution-observation/1 record locally (never into FTD)")
+    obs.add_argument("--context", type=Path, required=True, help="The full ftd-project-context/1 document")
+    obs.add_argument("--case", required=True, help="FTD case id, e.g. TC-001")
+    obs.add_argument("--kind", required=True, choices=("RESULT", "EVIDENCE", "IMPEDIMENT", "DISCREPANCY"))
+    obs.add_argument("--statement", required=True)
+    obs.add_argument("--observed-by", required=True, help="Executor identity, e.g. fte-0.3.0/<host>")
+    obs.add_argument("--result", type=Path, help="FTE results file; required for RESULT")
+    obs.add_argument("--test-case-id", type=int, help="Azure/local test case id of the result row")
+    obs.add_argument("--test-point-id", type=int, help="Test Point of the result row")
+    obs.add_argument("--environment", help="Environment label (no URL credentials)")
+    obs.add_argument("--evidence-ref", action="append", default=[], help="Evidence reference, repeatable")
+    obs.add_argument("--out-dir", type=Path, default=Path(".fte/observations"))
+    obs.set_defaults(func=cmd_observe)
     report = sub.add_parser("report", help="Render offline selected-scope execution report")
     report.add_argument("--cases", type=Path, default=Path(".fte/cases.json"))
     report.add_argument("--results", type=Path, default=Path(".fte/results.json"))

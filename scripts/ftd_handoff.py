@@ -27,6 +27,8 @@ ELIGIBILITY = ("ELIGIBLE", "EXPLORATORY_ONLY", "REVIEW_REQUIRED", "BLOCKED")
 EXPORT_KEY = re.compile(r"^(canonical:TC-\d+|adr:TC-\d+|chaos:[^:\s]+:CH-\d+)$")
 CASE_FIELDS = ("export_key", "case_id", "definition_digest", "status", "execution", "steps", "oracle_steps",
                "configuration_applicability", "lineage")
+SELECTION_MODES = ("full", "critical", "smoke", "impacted")
+FIXTURE_DETAILS = ("entity", "eligibility", "how_to_obtain", "differs_from")
 
 
 def package_digest(package: dict[str, Any]) -> str:
@@ -75,7 +77,91 @@ def validate(package: Any) -> dict[str, Any]:
             raise ValueError(f"{key}: oracle_steps must name existing steps")
         if not isinstance(item["lineage"], dict):
             raise ValueError(f"{key}: lineage must be an object")
+        _validate_additive(item, key, len(steps))
+    _validate_plan(package)
+    _validate_selection(package)
     return package
+
+
+def _validate_additive(item: dict[str, Any], key: str, step_count: int) -> None:
+    """Fields FTD added within /1 (v2.8–v2.9). Absent is fine; present and malformed fails closed."""
+    if "checks" in item:
+        checks = item["checks"]
+        if not isinstance(checks, list) or not checks:
+            raise ValueError(f"{key}: checks must be a non-empty list")
+        used: set[int] = set()
+        for check in checks:
+            refs = check.get("step_refs") if isinstance(check, dict) else None
+            if not isinstance(check, dict) or not isinstance(check.get("claim_id"), str) or not isinstance(refs, list) \
+                    or not refs or not set(refs) <= set(range(1, step_count + 1)):
+                raise ValueError(f"{key}: every check needs a claim_id and step_refs naming existing steps")
+            if used & set(refs):
+                raise ValueError(f"{key}: two checks are judged on the same step")
+            used.update(refs)
+        if not isinstance(item.get("continue_after_failure"), bool):
+            raise ValueError(f"{key}: a consolidated case must state continue_after_failure")
+    for row in item.get("variant_rows", []) or []:
+        if not isinstance(row, dict) or not isinstance(row.get("matrix"), str) or not isinstance(row.get("values"), list) \
+                or not isinstance(row.get("judged_with"), list):
+            raise ValueError(f"{key}: variant_rows entries need matrix, values and judged_with")
+    if "variant_rows" in item and not isinstance(item["variant_rows"], list):
+        raise ValueError(f"{key}: variant_rows must be a list")
+    order = item.get("execution_order")
+    if order is not None:
+        if not isinstance(order, dict) or not isinstance(order.get("phase_number"), int) \
+                or not isinstance(order.get("parallel"), bool) \
+                or not isinstance(order.get("mandatory_predecessors"), list) \
+                or not isinstance(order.get("retired_predecessors", []), list):
+            raise ValueError(f"{key}: malformed execution_order")
+    if not isinstance(item.get("test_data", []), list):
+        raise ValueError(f"{key}: test_data must be a list")
+
+
+def _validate_plan(package: dict[str, Any]) -> None:
+    plan = package.get("execution_plan")
+    if plan is None:
+        return
+    if not isinstance(plan, dict) or not isinstance(plan.get("phases"), list) \
+            or not isinstance(plan.get("dependencies"), list):
+        raise ValueError("execution_plan needs phases and dependencies")
+    edges: dict[str, set[str]] = {}
+    for dependency in plan["dependencies"]:
+        if not isinstance(dependency, dict) or not dependency.get("before") or not dependency.get("after"):
+            raise ValueError("execution_plan dependencies need before and after")
+        edges.setdefault(dependency["before"], set()).add(dependency["after"])
+    state: dict[str, int] = {}
+
+    def visit(node: str) -> None:  # a cycle would make every member wait forever
+        if state.get(node) == 1:
+            raise ValueError(f"execution_plan dependencies form a cycle through {node}")
+        if state.get(node) == 2:
+            return
+        state[node] = 1
+        for nxt in edges.get(node, ()):
+            visit(nxt)
+        state[node] = 2
+    for node in list(edges):
+        visit(node)
+
+
+def _validate_selection(package: dict[str, Any]) -> None:
+    selection = package.get("execution_selection")
+    if selection is None:
+        return
+    if not isinstance(selection, dict) or selection.get("mode") not in SELECTION_MODES:
+        raise ValueError("execution_selection has an unknown mode")
+    if not isinstance(selection.get("full_package_digest"), str) \
+            or not re.fullmatch(r"[0-9a-f]{64}", selection["full_package_digest"]):
+        raise ValueError("execution_selection must name the full package digest")
+    included = [i.get("case_id") for i in selection.get("included") or [] if isinstance(i, dict)]
+    excluded = [i.get("case_id") for i in selection.get("excluded") or [] if isinstance(i, dict)]
+    listed = [c["case_id"] for c in package["test_cases"]]
+    if sorted(included) != sorted(listed) or set(included) & set(excluded) \
+            or len(set(included) | set(excluded)) != len(included) + len(excluded):
+        raise ValueError("execution_selection inventory does not match the listed cases")
+    counts = selection.get("counts") or {}
+    if counts.get("total") != len(included) + len(excluded):
+        raise ValueError("execution_selection counts do not add up")
 
 
 def load(path: Path) -> dict[str, Any]:
@@ -116,6 +202,7 @@ def plan(package: dict[str, Any], cases_doc: dict[str, Any] | None = None) -> di
         key = (case.get("ftd") or {}).get("ftd_key")
         if key:
             azure.setdefault(key, []).append(case)
+    listed = {item["case_id"] for item in package["test_cases"]}
     retired_aliases = {alias.get("export_key") for item in package["test_cases"]
                        for alias in item["lineage"].get("aliases") or [] if isinstance(alias, dict)}
     rows, discrepancies = [], []
@@ -123,10 +210,15 @@ def plan(package: dict[str, Any], cases_doc: dict[str, Any] | None = None) -> di
         classification, reasons, signals = classify(item)
         if item["export_key"] in retired_aliases and classification != "RETIRED_DO_NOT_EXECUTE":
             classification, reasons = "RETIRED_DO_NOT_EXECUTE", reasons + ["RETIRED_ALIAS_OF_SURVIVOR"]
-        row = {"export_key": item["export_key"], "definition_digest": item["definition_digest"],
+        row = {"export_key": item["export_key"], "case_id": item["case_id"],
+               "definition_digest": item["definition_digest"],
                "ftd_status": item["status"], "eligibility": item["execution"]["eligibility"],
                "classification": classification, "reasons": reasons, "signals": signals,
-               "requires_semantic_review": True}
+               "requires_semantic_review": True, **_execution_facets(item, listed)}
+        if row.get("restoration") not in (None, "SELF_CLEANING"):
+            row["signals"].append("RESET_REQUIRED:" + str(row["restoration"]))
+        if row.get("checks"):
+            row["signals"].append(f"CONSOLIDATED_CHECKS:{len(row['checks'])}")
         if cases_doc is not None:
             matches = azure.pop(item["export_key"], [])
             if not matches:
@@ -158,5 +250,121 @@ def plan(package: dict[str, Any], cases_doc: dict[str, Any] | None = None) -> di
     for row in rows:
         counts[row["classification"]] = counts.get(row["classification"], 0) + 1
     return {"schema": PLAN_SCHEMA, "handoff_schema": SCHEMA, "package_digest": package["package_digest"],
-            "source": package["source"], "counts": counts, "cases": rows, "discrepancies": discrepancies,
+            "producer": {k: (package.get("producer") or {}).get(k) for k in ("release", "skill_commit")},
+            "source": package["source"], "scope": _scope(package), "schedule": _schedule(package, rows),
+            "counts": counts, "cases": rows, "discrepancies": discrepancies,
             "azure_cases_not_in_handoff": unmatched}
+
+
+def _execution_facets(item: dict[str, Any], listed: set[str]) -> dict[str, Any]:
+    """What the executor must honour beyond the steps, copied as declared (never expanded or inferred)."""
+    facets: dict[str, Any] = {"priority": item.get("priority")}
+    if item.get("checks"):
+        # one execution judged as several checks, each on its own steps and with its own verdict
+        facets["checks"] = [{"claim_id": c["claim_id"], "step_refs": list(c["step_refs"]),
+                             "failure_domain": c.get("failure_domain"), "expected": c.get("expected")}
+                            for c in item["checks"]]
+        facets["continue_after_failure"] = item["continue_after_failure"]
+    rows = item.get("variant_rows") or []
+    # a declared row is one execution instance with its own verdict; no row means one instance, and nothing
+    # is ever fanned out to combinations FTD did not list
+    facets["execution_instances"] = [
+        {"instance": f"{r['matrix']}: {' / '.join(map(str, r['values']))}", "matrix": r["matrix"],
+         "values": list(r["values"]), "judged_with": list(r["judged_with"]),
+         **({"judged_with_not_listed": sorted(set(r["judged_with"]) - listed)}
+            if set(r["judged_with"]) - listed else {})} for r in rows] or [{"instance": "single"}]
+    restoration = item.get("restoration") or item.get("state_contract")
+    if restoration:
+        facets["restoration"] = restoration
+    if item.get("cleanup"):
+        facets["cleanup"] = list(item["cleanup"])
+    fixtures = []
+    for data in item.get("test_data") or []:
+        if isinstance(data, dict) and data.get("name"):
+            fixtures.append({k: data[k] for k in ("name", "description", *FIXTURE_DETAILS) if data.get(k)})
+    if fixtures:
+        # human guidance for preparing data; never a value, never a credential
+        facets["fixtures"] = fixtures
+    if item.get("execution_order"):
+        facets["execution_order"] = item["execution_order"]
+    return facets
+
+
+def _scope(package: dict[str, Any]) -> dict[str, Any]:
+    selection = package.get("execution_selection")
+    if not selection:
+        return {"kind": "FULL_PACKAGE", "cases": len(package["test_cases"])}
+    return {"kind": "SELECTION", "mode": selection["mode"], "adr_run_id": selection.get("adr_run_id"),
+            "full_package_digest": selection["full_package_digest"], "counts": selection["counts"],
+            "excluded": selection.get("excluded") or [],
+            "rule": "A selection is never a full-suite result; excluded cases stay unexecuted, not passed."}
+
+
+def _schedule(package: dict[str, Any], rows: list[dict[str, Any]]) -> dict[str, Any] | None:
+    """Phases are a recommended order; mandatory predecessors must pass first. Nothing here executes."""
+    plan = package.get("execution_plan")
+    if not plan:
+        return None
+    runnable = {r["case_id"] for r in rows if r["classification"] not in ("RETIRED_DO_NOT_EXECUTE",)}
+    listed = {r["case_id"] for r in rows}
+    waits = []
+    for row in rows:
+        order = row.get("execution_order") or {}
+        for before in order.get("mandatory_predecessors") or []:
+            waits.append({"case_id": row["case_id"], "requires_passed": before,
+                          **({"predecessor": "NOT_IN_THIS_PACKAGE"} if before not in listed else {})})
+        for before in order.get("retired_predecessors") or []:
+            waits.append({"case_id": row["case_id"], "requires_state_of": before,
+                          "predecessor": "RETIRED_RESTORE_STATE_EXPLICITLY"})
+    return {"phases": [{"name": p.get("name"), "parallel": bool(p.get("parallel")),
+                        "cases": [c for c in p.get("cases") or [] if c in runnable]} for p in plan["phases"]],
+            "unplanned": [c for c in plan.get("unplanned") or [] if c in listed],
+            "retired_in_plan": list(plan.get("retired_in_plan") or []),
+            "waits": waits,
+            "rule": ("Phase order is a recommendation. A case whose mandatory predecessor has not passed is "
+                     "BLOCKED, not FAIL. Parallel only within a parallel phase and only for isolated cases. "
+                     "An unplanned case has no assumed position or predecessor.")}
+
+
+CHECK_NOT_EVALUATED = "NOT_EVALUATED_DEPENDENCY"
+
+
+def check_verdicts(row: dict[str, Any], result: dict[str, Any]) -> list[dict[str, Any]]:
+    """Per-check verdicts of one consolidated execution, derived only from the verified result.
+
+    A verified PASS passes every check. A verified FAIL fails the checks on the failed step and passes the
+    checks whose steps all completed before it with executed, passing assertions. A check after the failure
+    is NOT_EVALUATED_DEPENDENCY when FTD says not to continue or nothing verified it; it is never PASS or
+    FAIL by inference, and the action is never re-run only to separate results. Any other result status
+    applies to every check unchanged."""
+    status = result.get("status")
+    verified = (result.get("verification") or {}).get("level") == "ASSERTION_VERIFIED"
+    steps = {s.get("index"): s for s in result.get("steps") or []}
+    failed = result.get("failed_step")
+    verdicts = []
+    for check in row.get("checks") or []:
+        refs = check["step_refs"]
+        if status == "PASS" and verified:
+            verdict, why = "PASS", "case verified PASS"
+        elif status == "FAIL" and verified and isinstance(failed, int):
+            if failed in refs:
+                verdict, why = "FAIL", f"verified failure at step {failed}"
+            elif max(refs) < failed and all(_step_passed(steps.get(r)) for r in refs):
+                verdict, why = "PASS", f"its steps completed with passing assertions before step {failed} failed"
+            elif not row.get("continue_after_failure"):
+                verdict, why = CHECK_NOT_EVALUATED, f"FTD declares no continuation after a failed check (step {failed})"
+            else:
+                verdict, why = CHECK_NOT_EVALUATED, f"not verified after the failure at step {failed}"
+        elif status in ("PASS", "FAIL"):  # a PASS/FAIL without assertion-level verification decides nothing
+            verdict, why = "INCONCLUSIVE", f"unverified {status} ({(result.get('verification') or {}).get('level')})"
+        else:
+            verdict, why = status or "NOT_RUN", "the case result is not a verified PASS or FAIL"
+        verdicts.append({"claim_id": check["claim_id"], "step_refs": refs, "verdict": verdict, "basis": why})
+    return verdicts
+
+
+def _step_passed(step: dict[str, Any] | None) -> bool:
+    if not step or not step.get("executed") or step.get("error"):
+        return False
+    assertions = step.get("assertions") or []
+    return bool(assertions) and all(a.get("executed") and a.get("passed") and not a.get("literal") for a in assertions)

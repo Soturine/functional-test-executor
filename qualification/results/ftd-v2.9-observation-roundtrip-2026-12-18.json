@@ -1,0 +1,33 @@
+{
+  "ftd_commit": "d39ce14c6874ccfac3c03ce60ec71590fd649f7c",
+  "fte_module": "scripts/ftd_context.py",
+  "cases": {
+    "discrepancy": {
+      "accepted": true,
+      "authority": "EXECUTION_OBSERVATION",
+      "requires_review": true,
+      "idempotent": true,
+      "fields_preserved": true
+    },
+    "impediment": {
+      "accepted": true,
+      "authority": "EXECUTION_OBSERVATION",
+      "requires_review": false,
+      "idempotent": true,
+      "fields_preserved": true
+    },
+    "verified_result": {
+      "accepted": true,
+      "authority": "EXECUTION_OBSERVATION",
+      "requires_review": false,
+      "idempotent": true,
+      "fields_preserved": true
+    },
+    "adr_bound_to_canonical_context": {
+      "accepted": false,
+      "refusal": "the observation was made against another version of this context"
+    }
+  },
+  "context_unchanged": true,
+  "matches_expectation": true
+}
