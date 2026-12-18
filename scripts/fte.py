@@ -252,6 +252,7 @@ def cmd_checks(args: argparse.Namespace) -> int:
     by_key = {row["export_key"]: row for row in plan_doc["cases"] if row.get("checks")}
     cases = load_json(args.cases)
     keys = {c["id"]: (c.get("ftd") or {}).get("ftd_key") for c in cases.get("test_cases", [])}
+    offsets = {c["id"]: (c.get("runner_steps") or {}).get("offset", 0) for c in cases.get("test_cases", [])}
     output = []
     for result in load_json(args.results).get("results", []):
         row = by_key.get(keys.get(result.get("test_case_id")))
@@ -260,7 +261,7 @@ def cmd_checks(args: argparse.Namespace) -> int:
         output.append({"export_key": row["export_key"], "definition_digest": row["definition_digest"],
                        "test_case_id": result["test_case_id"], "test_point_id": result.get("test_point_id"),
                        "case_status": result.get("status"),
-                       "checks": ftd_handoff.check_verdicts(row, result)})
+                       "checks": ftd_handoff.check_verdicts(row, result, offsets.get(result["test_case_id"], 0))})
     save_json(args.out, {"schema": "fte.check-verdicts.v1", "package_digest": plan_doc["package_digest"],
                          "items": output})
     print(f"{len(output)} consolidated result(s) split into per-check verdicts -> {args.out}")

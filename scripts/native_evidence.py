@@ -407,6 +407,7 @@ def evaluate_binding(binding: dict[str, Any], case: dict[str, Any], test: dict[s
     item_digests = dict(digests, automation_sha256=automation or "")
     review, review_summary = review_flags(item, reviewer, binding, item_digests, analysis, interception)
     status, level, reasons = decide(objective, analysis, flags, review, item)
+    status, level, reasons, runner_note = _runner_step_rules(case, analysis, flags, review, item, status, level, reasons)
     earliest = analysis["earliest_failure"]
     row: dict[str, Any] = {
         "iteration": binding.get("iteration"), "status": status, "objective": objective,
@@ -417,12 +418,48 @@ def evaluate_binding(binding: dict[str, Any], case: dict[str, Any], test: dict[s
         "earliest_failure": earliest, "native_test": {"file": binding["file"], "title": binding["title"],
                                                       "project": binding["project"]},
         "automation_sha256": automation,
+        **({"runner_step": runner_note} if runner_note else {}),
         "execution_context": _execution_context(binding, final, evidence, environment, project, attempts),
     }
     if earliest and earliest.get("step"):
         written = next((s for s in case["steps"] if s["index"] == earliest["step"]), {})
         row.update(failed_step=earliest["step"], expected=written.get("expected"), actual=earliest.get("message"))
     return row
+
+
+def _runner_step_rules(case: dict[str, Any], analysis: dict[str, Any], flags: list[dict[str, Any]],
+                       review: list[dict[str, Any]], item: dict[str, Any] | None, status: str, level: str,
+                       reasons: list[str]) -> tuple[str, str, list[str], dict[str, Any] | None]:
+    """FTD runner-only steps (PM-32). A setup step that fails means a precondition or fixture is missing: the
+    case is blocked, never failed. A cleanup step that fails is recorded apart and does not change the verdict
+    of the canonical steps; the residual state must be reviewed before the next case."""
+    roles = {s["index"]: s.get("runner_role") for s in case.get("steps") or []}
+    if not any(roles.values()):
+        return status, level, reasons, None
+    earliest = analysis.get("earliest_failure") or {}
+    failed = earliest.get("step")
+    bound_review = item is not None and not [f for f in review if f["blocking"] and f["code"] in
+                                              ("REVIEW_STALE", "REVIEW_NOT_INDEPENDENT")]
+    if failed and roles.get(failed) == "SETUP":
+        diagnosis = _diagnosis(item)
+        if bound_review and diagnosis == "ENVIRONMENT":
+            return "BLOCKED", "RUNNER_ONLY", ["RUNNER_SETUP_STEP_NOT_MET"], {"role": "SETUP", "step": failed}
+        return "INCONCLUSIVE", "RUNNER_ONLY", ["RUNNER_SETUP_STEP_NOT_MET"] + [r for r in reasons if r != "FAIL"], \
+            {"role": "SETUP", "step": failed}
+    if failed and roles.get(failed) == "CLEANUP":
+        canonical = {i for i, r in roles.items() if r in ("CANONICAL", "SETUP")}
+        steps_ok = all(s["executed"] and not s["error"] and all(a["executed"] and a["passed"] for a in s["assertions"])
+                       for s in analysis["steps"] if s["index"] in canonical)
+        hidden = [f for f in flags if f["blocking"] and (f.get("step") is None or f["step"] in canonical)
+                  and f["code"] not in ("SETUP_FAILED", "CLEANUP_FAILED")]
+        review_hidden = [f for f in review if f["blocking"] and (f.get("step") is None or f["step"] in canonical)]
+        note = {"role": "CLEANUP", "step": failed, "status": "FAILED",
+                "residual_state": "REVIEW_BEFORE_NEXT_CASE", "message": earliest.get("message")}
+        if steps_ok and not hidden and not review_hidden and (item or {}).get("verdict") == "PASS":
+            flags.append(_flag("RUNNER_CLEANUP_STEP_FAILED", step=failed, blocking=False))
+            return "PASS", "ASSERTION_VERIFIED", [], note
+        return status, level, reasons, note
+    return status, level, reasons, None
 
 
 def _execution_context(binding: dict[str, Any], final: dict[str, Any], evidence: dict[str, Any],

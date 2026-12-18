@@ -34,7 +34,7 @@ def rows(plan):
 
 class ProducerFixtureTests(unittest.TestCase):
     def test_fixture_is_pinned_to_the_snapshot(self):
-        self.assertEqual("d39ce14c6874ccfac3c03ce60ec71590fd649f7c", FIXTURE["producer_commit"])
+        self.assertEqual("720a1336d47bd07e0f6aa8234c3192b0cab916f0", FIXTURE["producer_commit"])
         self.assertIn("unreleased", FIXTURE["producer_release"])
 
     def test_every_recorded_package_validates(self):

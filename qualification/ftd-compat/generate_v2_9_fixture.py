@@ -30,6 +30,8 @@ def main() -> int:
     import test_azure_publish  # type: ignore  # noqa: F401  (puts FTD scripts on the path first)
     import adr  # type: ignore
     import adr_support as fx  # type: ignore
+    import azure_export as az  # type: ignore
+    from integrations import azure_devops as ado  # type: ignore
     import handoff  # type: ignore
     import pipeline  # type: ignore
     import project_context as pc  # type: ignore
@@ -81,6 +83,17 @@ def main() -> int:
         selections["impacted"] = handoff.build_handoff(run.run_dir, adr_id, selection="impacted")
         adr_context = pc.build(run.run_dir, adr_id, project="fte-synthetic-saas")
         fte_slice = pc.slice_for(context, "fte")
+        # PM-32 Azure runner steps (`--setup-step`): FTD's own mapper, as Prepare/Apply/Verify use it.
+        exported = json.loads(Path(az.convert_run(run.run_dir)["package"]).read_text(encoding="utf-8"))
+        runner_wire = {}
+        for item in exported["test_cases"]:
+            payload = ado.map_test_case({**item, "id": item["export_key"], "tags": item["execution_tags"]})
+            runner_wire[item["export_key"]] = ado.work_item_fields({**payload, "setup_step": True}, item["export_key"])
+            if item["export_key"] == "canonical:TC-001":
+                # a case with a declared cleanup but nothing to set up: a trailing step and no offset
+                bare = {**payload, "setup_step": True, "preconditions": [], "test_data": [],
+                        "execution": {**(payload.get("execution") or {}), "variants": []}}
+                runner_wire["cleanup_only:TC-001"] = ado.work_item_fields(bare, item["export_key"])
     finally:
         run.close()
 
@@ -101,7 +114,7 @@ def main() -> int:
         "notes": "Real FTD output from its own synthetic packs and test scenarios. No private data.",
         "plan_matrix": {"canonical": canonical, "adr_round": adr_id, "effective": effective,
                         "selections": selections, "context": context, "adr_context": adr_context,
-                        "fte_slice": fte_slice},
+                        "fte_slice": fte_slice, "runner_wire": runner_wire},
         "consolidated": {"canonical": consolidated},
         "observation_schema": pc.OBSERVATION_SCHEMA,
         "observation_kinds": list(pc.OBSERVATION_KINDS),

@@ -2,13 +2,13 @@
  "consolidated": {
   "canonical": {
    "output_locale": "pt-BR",
-   "package_digest": "64fc308cd9984a9f2dc2d6ed34eba6e694d3a12603a58e71c39d429d7894f24e",
+   "package_digest": "c549d977e6c706f79e70b190f9e094d4af8a3a52d781c7e5d427f7d8492c50c0",
    "producer": {
     "generator": "functional-test-designer/2.9.0",
     "internal_schema_version": "2",
     "public_schema_version": "2.2",
     "release": "2.9.0",
-    "skill_commit": "d39ce14c6874ccfac3c03ce60ec71590fd649f7c"
+    "skill_commit": "720a1336d47bd07e0f6aa8234c3192b0cab916f0"
    },
    "rules": [
     "identity is export_key + definition_digest, never the title",
@@ -20,8 +20,8 @@
    "schema": "ftd-execution-handoff/1",
    "source": {
     "adr_run_id": null,
-    "canonical_digest": "5d7b0da3d190af707eeb4b3299cef67e1f970596895bbec290880b66077f7fb7",
-    "effective_digest": "906e9c0a089da382e6fc4166a3dcf88629b36e5d853d5d83c761ca45ff4dc125",
+    "canonical_digest": "5a8123fdbcd2d8c85cfb747bee0b4a8ce0f0473fa0efd1ed3b8c46ce937df78e",
+    "effective_digest": "5fa967ce2f5e9d8f42d4c2d864bb688e5f9ce1c1aa2fbdbcbc8a1728d502b37b",
     "run_id": "logistics-storage"
    },
    "test_cases": [
@@ -970,7 +970,7 @@
  "plan_matrix": {
   "adr_context": {
    "adr_run_id": "adr-001",
-   "canonical_digest": "e4755f65268b5cdfdee10a03a4547421142e370b9d81a3077de946396394f983",
+   "canonical_digest": "0bc8df216f0661972b3b6d626a02470e30ab8ef00baae24a75ebda5fbeea9413",
    "cases": {
     "TC-001": {
      "definition_digest": "f3432d36824a5859cd56a0422aaedb6a49c02598ee3ff774d975b6e6b967b986",
@@ -1025,7 +1025,7 @@
      "export_key": "adr:TC-013"
     }
    },
-   "context_digest": "53b2678fd5916115237300da3792dd1aa5b2e71855ff6431dd06294105f9ec51",
+   "context_digest": "abb7476269b89cf534396c0bfce539665b4a837f93fa857dd46ffa82b01b1392",
    "counts": {
     "claim": 8,
     "coverage_point": 9,
@@ -1038,7 +1038,7 @@
     "question": 3,
     "requirement": 5
    },
-   "effective_digest": "2f5fba0fb7c2f7c32afaf540cc99edcb86acae8c8ee3c766c9f7406aa609488f",
+   "effective_digest": "aa40e94760517589e9240ce7e7afd6a090fa836056138b232e18cd5dbe5139c3",
    "entries": [
     {
      "authority": "CONFIRMED",
@@ -2765,13 +2765,13 @@
     "unplanned": []
    },
    "output_locale": "en",
-   "package_digest": "8231ea66b8e6c82720a17f895539b8546a2d3d074236945cdd53b9699cc50722",
+   "package_digest": "2d4357f11091708406c73c1c2364c684ea3e469f52a86bc10ff80a59c259d2c2",
    "producer": {
     "generator": "functional-test-designer/2.9.0",
     "internal_schema_version": "2",
     "public_schema_version": "2.2",
     "release": "2.9.0",
-    "skill_commit": "d39ce14c6874ccfac3c03ce60ec71590fd649f7c"
+    "skill_commit": "720a1336d47bd07e0f6aa8234c3192b0cab916f0"
    },
    "rules": [
     "identity is export_key + definition_digest, never the title",
@@ -2785,8 +2785,8 @@
    "schema": "ftd-execution-handoff/1",
    "source": {
     "adr_run_id": null,
-    "canonical_digest": "e4755f65268b5cdfdee10a03a4547421142e370b9d81a3077de946396394f983",
-    "effective_digest": "354c144fa6a658263371f879a7f2468f7fff7a7dec2d2b7b94b2d29a9937f521",
+    "canonical_digest": "0bc8df216f0661972b3b6d626a02470e30ab8ef00baae24a75ebda5fbeea9413",
+    "effective_digest": "08892312d2c33ad8e90d1f40d2804e7536354907250a8a8262f25884b13d2cbd",
     "run_id": "saas-accounts"
    },
    "test_cases": [
@@ -3998,7 +3998,7 @@
   },
   "context": {
    "adr_run_id": null,
-   "canonical_digest": "e4755f65268b5cdfdee10a03a4547421142e370b9d81a3077de946396394f983",
+   "canonical_digest": "0bc8df216f0661972b3b6d626a02470e30ab8ef00baae24a75ebda5fbeea9413",
    "cases": {
     "TC-001": {
      "definition_digest": "f3432d36824a5859cd56a0422aaedb6a49c02598ee3ff774d975b6e6b967b986",
@@ -4049,7 +4049,7 @@
      "export_key": "canonical:TC-012"
     }
    },
-   "context_digest": "3e5325af4e5047ad45a8af6baf224c20511a8686394e741a225e4da71f309c4a",
+   "context_digest": "42fa4b634e91ae42797f6d12146977e67bf0236f97e66d06d1cefea4868c8966",
    "counts": {
     "claim": 8,
     "coverage_point": 8,
@@ -4061,7 +4061,7 @@
     "question": 2,
     "requirement": 5
    },
-   "effective_digest": "354c144fa6a658263371f879a7f2468f7fff7a7dec2d2b7b94b2d29a9937f521",
+   "effective_digest": "08892312d2c33ad8e90d1f40d2804e7536354907250a8a8262f25884b13d2cbd",
    "entries": [
     {
      "authority": "CONFIRMED",
@@ -5600,13 +5600,13 @@
     ]
    },
    "output_locale": "en",
-   "package_digest": "5a0d4fdf615b0c019fbea34903d28f0715621926c1cd4fe9685712f9d85de795",
+   "package_digest": "6583d4ef2264ba5774da3825e37fade7ec1f0d04f2694812ac9674caccbc0d78",
    "producer": {
     "generator": "functional-test-designer/2.9.0",
     "internal_schema_version": "2",
     "public_schema_version": "2.2",
     "release": "2.9.0",
-    "skill_commit": "d39ce14c6874ccfac3c03ce60ec71590fd649f7c"
+    "skill_commit": "720a1336d47bd07e0f6aa8234c3192b0cab916f0"
    },
    "rules": [
     "identity is export_key + definition_digest, never the title",
@@ -5620,8 +5620,8 @@
    "schema": "ftd-execution-handoff/1",
    "source": {
     "adr_run_id": "adr-001",
-    "canonical_digest": "e4755f65268b5cdfdee10a03a4547421142e370b9d81a3077de946396394f983",
-    "effective_digest": "2f5fba0fb7c2f7c32afaf540cc99edcb86acae8c8ee3c766c9f7406aa609488f",
+    "canonical_digest": "0bc8df216f0661972b3b6d626a02470e30ab8ef00baae24a75ebda5fbeea9413",
+    "effective_digest": "aa40e94760517589e9240ce7e7afd6a090fa836056138b232e18cd5dbe5139c3",
     "run_id": "saas-accounts"
    },
    "test_cases": [
@@ -6959,7 +6959,7 @@
    ]
   },
   "fte_slice": {
-   "context_digest": "3e5325af4e5047ad45a8af6baf224c20511a8686394e741a225e4da71f309c4a",
+   "context_digest": "42fa4b634e91ae42797f6d12146977e67bf0236f97e66d06d1cefea4868c8966",
    "entries": [
     {
      "at": "docs/requirements.md FR-01 (line 3); docs/requirements.md FR-01",
@@ -7115,6 +7115,99 @@
    },
    "stale_left_out": []
   },
+  "runner_wire": {
+   "canonical:TC-001": {
+    "Microsoft.VSTS.Common.Priority": 2,
+    "Microsoft.VSTS.TCM.Steps": "<steps id=\"0\" last=\"5\"><step id=\"2\" type=\"ValidateStep\"><parameterizedString isformatted=\"true\">Before running: USER_OWNER_A is signed in to ACCOUNT_A, which has free seats. Test data: USER_OWNER_A: user with the Owner role in ACCOUNT_A; EMAIL_NEW: an email address not yet invited to ACCOUNT_A; ACCOUNT_A: account owned by USER_OWNER_A with free seats below its seat limit</parameterizedString><parameterizedString isformatted=\"true\">Every precondition holds and each test datum exists as described. If not, stop: the case is blocked, not failed.</parameterizedString><description/></step><step id=\"3\" type=\"ValidateStep\"><parameterizedString isformatted=\"true\">Open the member management page of ACCOUNT_A.</parameterizedString><parameterizedString isformatted=\"true\">The page shows the invite form.</parameterizedString><description/></step><step id=\"4\" type=\"ValidateStep\"><parameterizedString isformatted=\"true\">Submit an invitation for EMAIL_NEW.</parameterizedString><parameterizedString isformatted=\"true\">A pending invitation for EMAIL_NEW is created and listed.</parameterizedString><description/></step><step id=\"5\" type=\"ValidateStep\"><parameterizedString isformatted=\"true\">After running, restore the environment: The harness restores the shared seed accounts before the next case.</parameterizedString><parameterizedString isformatted=\"true\">The environment is restored as described and ready for the next execution. Record a cleanup problem separately; it does not change this case&#x27;s verdict.</parameterizedString><description/></step></steps>",
+    "System.Description": "<h3>FTD execution status</h3><ul><li>Status: READY</li><li>Source: CANONICAL</li><li>Automation suitability: HIGH</li><li>Automation readiness: READY</li><li>Automation layer: UI</li><li>Tool hint: NONE</li></ul><h3>Preconditions</h3><ul><li>USER_OWNER_A is signed in to ACCOUNT_A, which has free seats.</li></ul><h3>Test data</h3><ul><li>USER_OWNER_A: user with the Owner role in ACCOUNT_A</li><li>EMAIL_NEW: an email address not yet invited to ACCOUNT_A</li><li>ACCOUNT_A: account owned by USER_OWNER_A with free seats below its seat limit</li></ul><h3>Cleanup</h3><ul><li>The harness restores the shared seed accounts before the next case.</li></ul><h3>State contract</h3><ul><li>REQUIRES_FIXTURE_RESET</li></ul><h3>Variant matrix rows</h3><ul><li>Invitation configurations: Input channel=Member page, Dropdown selection=New (also judged by TC-003) — docs/matrix.md (member page)</li></ul><h3>FTD metadata</h3><pre>FTD_METADATA_V1 {&quot;automation&quot;:{&quot;layer&quot;:&quot;UI&quot;,&quot;readiness&quot;:&quot;READY&quot;,&quot;readiness_blockers&quot;:[],&quot;suitability&quot;:&quot;HIGH&quot;,&quot;tool_hint&quot;:&quot;NONE&quot;},&quot;export_key&quot;:&quot;canonical:TC-001&quot;,&quot;question_refs&quot;:[],&quot;related_test_cases&quot;:[],&quot;request_contract&quot;:null,&quot;requirement_refs&quot;:[&quot;FR-01&quot;],&quot;runner_step_offset&quot;:1,&quot;runner_trailing_steps&quot;:1,&quot;schema&quot;:&quot;FTD_METADATA_V1&quot;,&quot;source_kind&quot;:&quot;CANONICAL&quot;,&quot;status&quot;:&quot;READY&quot;}</pre>",
+    "System.Tags": "ftd-managed; ftd-key:canonical:TC-001; FTD_STATUS:READY; FTD_READINESS:READY; FTD_SUITABILITY:HIGH; FTD_LAYER:UI; FTD_TOOL:NONE; FR-01",
+    "System.Title": "TC-001 — Owner invites a user by email"
+   },
+   "canonical:TC-002": {
+    "Microsoft.VSTS.Common.Priority": 3,
+    "Microsoft.VSTS.TCM.Steps": "<steps id=\"0\" last=\"4\"><step id=\"2\" type=\"ValidateStep\"><parameterizedString isformatted=\"true\">Before running: An invitation for EMAIL_OLD was sent to ACCOUNT_A eight days ago. Test data: EMAIL_OLD: invited address whose invitation is older than seven days; ACCOUNT_A: account owned by USER_OWNER_A with free seats below its seat limit</parameterizedString><parameterizedString isformatted=\"true\">Every precondition holds and each test datum exists as described. If not, stop: the case is blocked, not failed.</parameterizedString><description/></step><step id=\"3\" type=\"ValidateStep\"><parameterizedString isformatted=\"true\">Open the invitation link received by EMAIL_OLD.</parameterizedString><parameterizedString isformatted=\"true\">The invitation page loads.</parameterizedString><description/></step><step id=\"4\" type=\"ValidateStep\"><parameterizedString isformatted=\"true\">Check the invitation status shown.</parameterizedString><parameterizedString isformatted=\"true\">The invitation status is expired because more than 7 days passed.</parameterizedString><description/></step></steps>",
+    "System.Description": "<h3>FTD execution status</h3><ul><li>Status: READY</li><li>Source: CANONICAL</li><li>Automation suitability: MEDIUM</li><li>Automation readiness: NEEDS_FIXTURE</li><li>Automation layer: UI</li><li>Tool hint: NONE</li><li>Readiness blockers: MISSING_FIXTURE</li></ul><h3>Preconditions</h3><ul><li>An invitation for EMAIL_OLD was sent to ACCOUNT_A eight days ago.</li></ul><h3>Test data</h3><ul><li>EMAIL_OLD: invited address whose invitation is older than seven days</li><li>ACCOUNT_A: account owned by USER_OWNER_A with free seats below its seat limit</li></ul><h3>State contract</h3><ul><li>REQUIRES_FIXTURE_RESET</li></ul><h3>FTD metadata</h3><pre>FTD_METADATA_V1 {&quot;automation&quot;:{&quot;layer&quot;:&quot;UI&quot;,&quot;readiness&quot;:&quot;NEEDS_FIXTURE&quot;,&quot;readiness_blockers&quot;:[&quot;MISSING_FIXTURE&quot;],&quot;suitability&quot;:&quot;MEDIUM&quot;,&quot;tool_hint&quot;:&quot;NONE&quot;},&quot;export_key&quot;:&quot;canonical:TC-002&quot;,&quot;question_refs&quot;:[],&quot;related_test_cases&quot;:[],&quot;request_contract&quot;:null,&quot;requirement_refs&quot;:[&quot;FR-01&quot;],&quot;runner_step_offset&quot;:1,&quot;schema&quot;:&quot;FTD_METADATA_V1&quot;,&quot;source_kind&quot;:&quot;CANONICAL&quot;,&quot;status&quot;:&quot;READY&quot;}</pre>",
+    "System.Tags": "ftd-managed; ftd-key:canonical:TC-002; FTD_STATUS:READY; FTD_READINESS:NEEDS_FIXTURE; FTD_SUITABILITY:MEDIUM; FTD_LAYER:UI; FTD_TOOL:NONE; FR-01",
+    "System.Title": "TC-002 — Invitation expires after seven days"
+   },
+   "canonical:TC-003": {
+    "Microsoft.VSTS.Common.Priority": 2,
+    "Microsoft.VSTS.TCM.Steps": "<steps id=\"0\" last=\"4\"><step id=\"2\" type=\"ValidateStep\"><parameterizedString isformatted=\"true\">Before running: A pending, unexpired invitation exists for EMAIL_NEW in ACCOUNT_A. Test data: EMAIL_NEW: invited address with a valid pending invitation; ACCOUNT_A: account owned by USER_OWNER_A with free seats below its seat limit</parameterizedString><parameterizedString isformatted=\"true\">Every precondition holds and each test datum exists as described. If not, stop: the case is blocked, not failed.</parameterizedString><description/></step><step id=\"3\" type=\"ValidateStep\"><parameterizedString isformatted=\"true\">Open the invitation link as EMAIL_NEW.</parameterizedString><parameterizedString isformatted=\"true\">The invitation page offers the accept action.</parameterizedString><description/></step><step id=\"4\" type=\"ValidateStep\"><parameterizedString isformatted=\"true\">Accept the invitation.</parameterizedString><parameterizedString isformatted=\"true\">EMAIL_NEW joins ACCOUNT_A with the Member role.</parameterizedString><description/></step></steps>",
+    "System.Description": "<h3>FTD execution status</h3><ul><li>Status: READY</li><li>Source: CANONICAL</li><li>Automation suitability: HIGH</li><li>Automation readiness: READY</li><li>Automation layer: UI</li><li>Tool hint: NONE</li></ul><h3>Preconditions</h3><ul><li>A pending, unexpired invitation exists for EMAIL_NEW in ACCOUNT_A.</li></ul><h3>Test data</h3><ul><li>EMAIL_NEW: invited address with a valid pending invitation</li><li>ACCOUNT_A: account owned by USER_OWNER_A with free seats below its seat limit</li></ul><h3>State contract</h3><ul><li>REQUIRES_FIXTURE_RESET</li></ul><h3>Variant matrix rows</h3><ul><li>Invitation configurations: Input channel=Member page, Dropdown selection=New (also judged by TC-001) — docs/matrix.md (member page)</li></ul><h3>FTD metadata</h3><pre>FTD_METADATA_V1 {&quot;automation&quot;:{&quot;layer&quot;:&quot;UI&quot;,&quot;readiness&quot;:&quot;READY&quot;,&quot;readiness_blockers&quot;:[],&quot;suitability&quot;:&quot;HIGH&quot;,&quot;tool_hint&quot;:&quot;NONE&quot;},&quot;export_key&quot;:&quot;canonical:TC-003&quot;,&quot;question_refs&quot;:[],&quot;related_test_cases&quot;:[],&quot;request_contract&quot;:null,&quot;requirement_refs&quot;:[&quot;FR-02&quot;],&quot;runner_step_offset&quot;:1,&quot;schema&quot;:&quot;FTD_METADATA_V1&quot;,&quot;source_kind&quot;:&quot;CANONICAL&quot;,&quot;status&quot;:&quot;READY&quot;}</pre>",
+    "System.Tags": "ftd-managed; ftd-key:canonical:TC-003; FTD_STATUS:READY; FTD_READINESS:READY; FTD_SUITABILITY:HIGH; FTD_LAYER:UI; FTD_TOOL:NONE; FR-02",
+    "System.Title": "TC-003 — Valid invitation adds a member"
+   },
+   "canonical:TC-004": {
+    "Microsoft.VSTS.Common.Priority": 2,
+    "Microsoft.VSTS.TCM.Steps": "<steps id=\"0\" last=\"4\"><step id=\"2\" type=\"ValidateStep\"><parameterizedString isformatted=\"true\">Before running: An expired invitation exists for EMAIL_OLD in ACCOUNT_A. Test data: EMAIL_OLD: invited address whose invitation expired; ACCOUNT_A: account owned by USER_OWNER_A with free seats below its seat limit</parameterizedString><parameterizedString isformatted=\"true\">Every precondition holds and each test datum exists as described. If not, stop: the case is blocked, not failed.</parameterizedString><description/></step><step id=\"3\" type=\"ValidateStep\"><parameterizedString isformatted=\"true\">Open the invitation link as EMAIL_OLD.</parameterizedString><parameterizedString isformatted=\"true\">The invitation page loads.</parameterizedString><description/></step><step id=\"4\" type=\"ValidateStep\"><parameterizedString isformatted=\"true\">Accept the invitation.</parameterizedString><parameterizedString isformatted=\"true\">The page shows &quot;Invitation expired&quot; and no membership is created for EMAIL_OLD.</parameterizedString><description/></step></steps>",
+    "System.Description": "<h3>FTD execution status</h3><ul><li>Status: READY</li><li>Source: CANONICAL</li><li>Automation suitability: HIGH</li><li>Automation readiness: READY</li><li>Automation layer: UI</li><li>Tool hint: NONE</li></ul><h3>Preconditions</h3><ul><li>An expired invitation exists for EMAIL_OLD in ACCOUNT_A.</li></ul><h3>Test data</h3><ul><li>EMAIL_OLD: invited address whose invitation expired</li><li>ACCOUNT_A: account owned by USER_OWNER_A with free seats below its seat limit</li></ul><h3>State contract</h3><ul><li>REQUIRES_FIXTURE_RESET</li></ul><h3>Variant matrix rows</h3><ul><li>Invitation configurations: Input channel=Invitation link, Dropdown selection=Expired — docs/matrix.md (expired link)</li></ul><h3>FTD metadata</h3><pre>FTD_METADATA_V1 {&quot;automation&quot;:{&quot;layer&quot;:&quot;UI&quot;,&quot;readiness&quot;:&quot;READY&quot;,&quot;readiness_blockers&quot;:[],&quot;suitability&quot;:&quot;HIGH&quot;,&quot;tool_hint&quot;:&quot;NONE&quot;},&quot;export_key&quot;:&quot;canonical:TC-004&quot;,&quot;question_refs&quot;:[],&quot;related_test_cases&quot;:[],&quot;request_contract&quot;:null,&quot;requirement_refs&quot;:[&quot;FR-02&quot;],&quot;runner_step_offset&quot;:1,&quot;schema&quot;:&quot;FTD_METADATA_V1&quot;,&quot;source_kind&quot;:&quot;CANONICAL&quot;,&quot;status&quot;:&quot;READY&quot;}</pre>",
+    "System.Tags": "ftd-managed; ftd-key:canonical:TC-004; FTD_STATUS:READY; FTD_READINESS:READY; FTD_SUITABILITY:HIGH; FTD_LAYER:UI; FTD_TOOL:NONE; FR-02",
+    "System.Title": "TC-004 — Expired invitation cannot be accepted"
+   },
+   "canonical:TC-005": {
+    "Microsoft.VSTS.Common.Priority": 1,
+    "Microsoft.VSTS.TCM.Steps": "<steps id=\"0\" last=\"4\"><step id=\"2\" type=\"ValidateStep\"><parameterizedString isformatted=\"true\">Before running: USER_OWNER_A is signed in to ACCOUNT_FULL, whose active members equal the seat limit. Test data: ACCOUNT_FULL: account whose active members equal the plan seat limit; EMAIL_NEW: an email address not yet invited to ACCOUNT_A; USER_OWNER_A: user with the Owner role in ACCOUNT_A</parameterizedString><parameterizedString isformatted=\"true\">Every precondition holds and each test datum exists as described. If not, stop: the case is blocked, not failed.</parameterizedString><description/></step><step id=\"3\" type=\"ValidateStep\"><parameterizedString isformatted=\"true\">Open the member management page of ACCOUNT_FULL.</parameterizedString><parameterizedString isformatted=\"true\">The invite form is shown.</parameterizedString><description/></step><step id=\"4\" type=\"ValidateStep\"><parameterizedString isformatted=\"true\">Submit an invitation for EMAIL_NEW.</parameterizedString><parameterizedString isformatted=\"true\">The invitation is rejected with &quot;No seats available&quot;.</parameterizedString><description/></step></steps>",
+    "System.Description": "<h3>FTD execution status</h3><ul><li>Status: READY</li><li>Source: CANONICAL</li><li>Automation suitability: HIGH</li><li>Automation readiness: READY</li><li>Automation layer: UI</li><li>Tool hint: NONE</li></ul><h3>Preconditions</h3><ul><li>USER_OWNER_A is signed in to ACCOUNT_FULL, whose active members equal the seat limit.</li></ul><h3>Test data</h3><ul><li>ACCOUNT_FULL: account whose active members equal the plan seat limit</li><li>EMAIL_NEW: an email address not yet invited to ACCOUNT_A</li><li>USER_OWNER_A: user with the Owner role in ACCOUNT_A</li></ul><h3>State contract</h3><ul><li>REQUIRES_FIXTURE_RESET</li></ul><h3>FTD metadata</h3><pre>FTD_METADATA_V1 {&quot;automation&quot;:{&quot;layer&quot;:&quot;UI&quot;,&quot;readiness&quot;:&quot;READY&quot;,&quot;readiness_blockers&quot;:[],&quot;suitability&quot;:&quot;HIGH&quot;,&quot;tool_hint&quot;:&quot;NONE&quot;},&quot;export_key&quot;:&quot;canonical:TC-005&quot;,&quot;question_refs&quot;:[],&quot;related_test_cases&quot;:[],&quot;request_contract&quot;:null,&quot;requirement_refs&quot;:[&quot;BR-01&quot;],&quot;runner_step_offset&quot;:1,&quot;schema&quot;:&quot;FTD_METADATA_V1&quot;,&quot;source_kind&quot;:&quot;CANONICAL&quot;,&quot;status&quot;:&quot;READY&quot;}</pre>",
+    "System.Tags": "ftd-managed; ftd-key:canonical:TC-005; FTD_STATUS:READY; FTD_READINESS:READY; FTD_SUITABILITY:HIGH; FTD_LAYER:UI; FTD_TOOL:NONE; BR-01",
+    "System.Title": "TC-005 — Invitation beyond the seat limit is rejected"
+   },
+   "canonical:TC-006": {
+    "Microsoft.VSTS.Common.Priority": 2,
+    "Microsoft.VSTS.TCM.Steps": "<steps id=\"0\" last=\"3\"><step id=\"2\" type=\"ValidateStep\"><parameterizedString isformatted=\"true\">Before running: USER_MEMBER_A is signed in to ACCOUNT_A with the Member role. Test data: USER_MEMBER_A: user with the Member role in ACCOUNT_A; ACCOUNT_A: account owned by USER_OWNER_A with free seats below its seat limit; EMAIL_NEW: an email address not yet invited to ACCOUNT_A</parameterizedString><parameterizedString isformatted=\"true\">Every precondition holds and each test datum exists as described. If not, stop: the case is blocked, not failed.</parameterizedString><description/></step><step id=\"3\" type=\"ValidateStep\"><parameterizedString isformatted=\"true\">Submit an invitation for EMAIL_NEW as USER_MEMBER_A.</parameterizedString><parameterizedString isformatted=\"true\">The invitation is refused as not permitted.</parameterizedString><description/></step></steps>",
+    "System.Description": "<h3>FTD execution status</h3><ul><li>Status: READY</li><li>Source: CANONICAL</li><li>Automation suitability: HIGH</li><li>Automation readiness: READY</li><li>Automation layer: API</li><li>Tool hint: NONE</li></ul><h3>Preconditions</h3><ul><li>USER_MEMBER_A is signed in to ACCOUNT_A with the Member role.</li></ul><h3>Test data</h3><ul><li>USER_MEMBER_A: user with the Member role in ACCOUNT_A</li><li>ACCOUNT_A: account owned by USER_OWNER_A with free seats below its seat limit</li><li>EMAIL_NEW: an email address not yet invited to ACCOUNT_A</li></ul><h3>State contract</h3><ul><li>REQUIRES_FIXTURE_RESET</li></ul><h3>FTD metadata</h3><pre>FTD_METADATA_V1 {&quot;automation&quot;:{&quot;layer&quot;:&quot;API&quot;,&quot;readiness&quot;:&quot;READY&quot;,&quot;readiness_blockers&quot;:[],&quot;suitability&quot;:&quot;HIGH&quot;,&quot;tool_hint&quot;:&quot;NONE&quot;},&quot;export_key&quot;:&quot;canonical:TC-006&quot;,&quot;question_refs&quot;:[],&quot;related_test_cases&quot;:[],&quot;request_contract&quot;:null,&quot;requirement_refs&quot;:[&quot;BR-02&quot;],&quot;runner_step_offset&quot;:1,&quot;schema&quot;:&quot;FTD_METADATA_V1&quot;,&quot;source_kind&quot;:&quot;CANONICAL&quot;,&quot;status&quot;:&quot;READY&quot;}</pre>",
+    "System.Tags": "ftd-managed; ftd-key:canonical:TC-006; FTD_STATUS:READY; FTD_READINESS:READY; FTD_SUITABILITY:HIGH; FTD_LAYER:API; FTD_TOOL:NONE; BR-02",
+    "System.Title": "TC-006 — Member cannot invite users"
+   },
+   "canonical:TC-007": {
+    "Microsoft.VSTS.Common.Priority": 2,
+    "Microsoft.VSTS.TCM.Steps": "<steps id=\"0\" last=\"3\"><step id=\"2\" type=\"ValidateStep\"><parameterizedString isformatted=\"true\">Before running: USER_MEMBER_A and USER_MEMBER_B belong to ACCOUNT_A with the Member role. Test data: USER_MEMBER_B: second member of ACCOUNT_A; ACCOUNT_A: account owned by USER_OWNER_A with free seats below its seat limit; USER_MEMBER_A: user with the Member role in ACCOUNT_A</parameterizedString><parameterizedString isformatted=\"true\">Every precondition holds and each test datum exists as described. If not, stop: the case is blocked, not failed.</parameterizedString><description/></step><step id=\"3\" type=\"ValidateStep\"><parameterizedString isformatted=\"true\">Request removal of USER_MEMBER_B as USER_MEMBER_A.</parameterizedString><parameterizedString isformatted=\"true\">The removal is refused as not permitted.</parameterizedString><description/></step></steps>",
+    "System.Description": "<h3>FTD execution status</h3><ul><li>Status: READY</li><li>Source: CANONICAL</li><li>Automation suitability: HIGH</li><li>Automation readiness: READY</li><li>Automation layer: API</li><li>Tool hint: NONE</li></ul><h3>Preconditions</h3><ul><li>USER_MEMBER_A and USER_MEMBER_B belong to ACCOUNT_A with the Member role.</li></ul><h3>Test data</h3><ul><li>USER_MEMBER_B: second member of ACCOUNT_A</li><li>ACCOUNT_A: account owned by USER_OWNER_A with free seats below its seat limit</li><li>USER_MEMBER_A: user with the Member role in ACCOUNT_A</li></ul><h3>State contract</h3><ul><li>REQUIRES_FIXTURE_RESET</li></ul><h3>FTD metadata</h3><pre>FTD_METADATA_V1 {&quot;automation&quot;:{&quot;layer&quot;:&quot;API&quot;,&quot;readiness&quot;:&quot;READY&quot;,&quot;readiness_blockers&quot;:[],&quot;suitability&quot;:&quot;HIGH&quot;,&quot;tool_hint&quot;:&quot;NONE&quot;},&quot;export_key&quot;:&quot;canonical:TC-007&quot;,&quot;question_refs&quot;:[],&quot;related_test_cases&quot;:[],&quot;request_contract&quot;:null,&quot;requirement_refs&quot;:[&quot;BR-02&quot;],&quot;runner_step_offset&quot;:1,&quot;schema&quot;:&quot;FTD_METADATA_V1&quot;,&quot;source_kind&quot;:&quot;CANONICAL&quot;,&quot;status&quot;:&quot;READY&quot;}</pre>",
+    "System.Tags": "ftd-managed; ftd-key:canonical:TC-007; FTD_STATUS:READY; FTD_READINESS:READY; FTD_SUITABILITY:HIGH; FTD_LAYER:API; FTD_TOOL:NONE; BR-02",
+    "System.Title": "TC-007 — Member cannot remove members"
+   },
+   "canonical:TC-008": {
+    "Microsoft.VSTS.Common.Priority": 3,
+    "Microsoft.VSTS.TCM.Steps": "<steps id=\"0\" last=\"4\"><step id=\"2\" type=\"ValidateStep\"><parameterizedString isformatted=\"true\">Before running: EMAIL_NEW accepted its invitation to ACCOUNT_A. Test data: USER_OWNER_A: user with the Owner role in ACCOUNT_A; ACCOUNT_A: account owned by USER_OWNER_A with free seats below its seat limit; EMAIL_NEW: an email address not yet invited to ACCOUNT_A</parameterizedString><parameterizedString isformatted=\"true\">Every precondition holds and each test datum exists as described. If not, stop: the case is blocked, not failed.</parameterizedString><description/></step><step id=\"3\" type=\"ValidateStep\"><parameterizedString isformatted=\"true\">Open the member list of ACCOUNT_A as USER_OWNER_A.</parameterizedString><parameterizedString isformatted=\"true\">The member list is displayed.</parameterizedString><description/></step><step id=\"4\" type=\"ValidateStep\"><parameterizedString isformatted=\"true\">Locate EMAIL_NEW in the member list.</parameterizedString><parameterizedString isformatted=\"true\">The teammate appears in the member list with the Member role.</parameterizedString><description/></step></steps>",
+    "System.Description": "<h3>FTD execution status</h3><ul><li>Status: READY</li><li>Source: CANONICAL</li><li>Automation suitability: HIGH</li><li>Automation readiness: READY</li><li>Automation layer: UI</li><li>Tool hint: NONE</li></ul><h3>Preconditions</h3><ul><li>EMAIL_NEW accepted its invitation to ACCOUNT_A.</li></ul><h3>Test data</h3><ul><li>USER_OWNER_A: user with the Owner role in ACCOUNT_A</li><li>ACCOUNT_A: account owned by USER_OWNER_A with free seats below its seat limit</li><li>EMAIL_NEW: an email address not yet invited to ACCOUNT_A</li></ul><h3>State contract</h3><ul><li>REQUIRES_FIXTURE_RESET</li></ul><h3>FTD metadata</h3><pre>FTD_METADATA_V1 {&quot;automation&quot;:{&quot;layer&quot;:&quot;UI&quot;,&quot;readiness&quot;:&quot;READY&quot;,&quot;readiness_blockers&quot;:[],&quot;suitability&quot;:&quot;HIGH&quot;,&quot;tool_hint&quot;:&quot;NONE&quot;},&quot;export_key&quot;:&quot;canonical:TC-008&quot;,&quot;question_refs&quot;:[],&quot;related_test_cases&quot;:[],&quot;request_contract&quot;:null,&quot;requirement_refs&quot;:[&quot;UC-01&quot;],&quot;runner_step_offset&quot;:1,&quot;schema&quot;:&quot;FTD_METADATA_V1&quot;,&quot;source_kind&quot;:&quot;CANONICAL&quot;,&quot;status&quot;:&quot;READY&quot;}</pre>",
+    "System.Tags": "ftd-managed; ftd-key:canonical:TC-008; FTD_STATUS:READY; FTD_READINESS:READY; FTD_SUITABILITY:HIGH; FTD_LAYER:UI; FTD_TOOL:NONE; UC-01",
+    "System.Title": "TC-008 — New teammate is listed as Member"
+   },
+   "canonical:TC-009": {
+    "Microsoft.VSTS.Common.Priority": 2,
+    "Microsoft.VSTS.TCM.Steps": "<steps id=\"0\" last=\"4\"><step id=\"2\" type=\"ValidateStep\"><parameterizedString isformatted=\"true\">Before running: ACCOUNT_ONE_LEFT has exactly one free seat. Test data: ACCOUNT_ONE_LEFT: account with active members equal to the seat limit minus one; EMAIL_NEW: an email address not yet invited to ACCOUNT_A</parameterizedString><parameterizedString isformatted=\"true\">Every precondition holds and each test datum exists as described. If not, stop: the case is blocked, not failed.</parameterizedString><description/></step><step id=\"3\" type=\"ValidateStep\"><parameterizedString isformatted=\"true\">Open the member management page of ACCOUNT_ONE_LEFT as its owner.</parameterizedString><parameterizedString isformatted=\"true\">The invite form is shown.</parameterizedString><description/></step><step id=\"4\" type=\"ValidateStep\"><parameterizedString isformatted=\"true\">Submit an invitation for EMAIL_NEW.</parameterizedString><parameterizedString isformatted=\"true\">The invitation is created because the seat limit is not exceeded.</parameterizedString><description/></step></steps>",
+    "System.Description": "<h3>FTD execution status</h3><ul><li>Status: READY</li><li>Source: CANONICAL</li><li>Automation suitability: HIGH</li><li>Automation readiness: READY</li><li>Automation layer: UI</li><li>Tool hint: NONE</li></ul><h3>Preconditions</h3><ul><li>ACCOUNT_ONE_LEFT has exactly one free seat.</li></ul><h3>Test data</h3><ul><li>ACCOUNT_ONE_LEFT: account with active members equal to the seat limit minus one</li><li>EMAIL_NEW: an email address not yet invited to ACCOUNT_A</li></ul><h3>State contract</h3><ul><li>REQUIRES_FIXTURE_RESET</li></ul><h3>FTD metadata</h3><pre>FTD_METADATA_V1 {&quot;automation&quot;:{&quot;layer&quot;:&quot;UI&quot;,&quot;readiness&quot;:&quot;READY&quot;,&quot;readiness_blockers&quot;:[],&quot;suitability&quot;:&quot;HIGH&quot;,&quot;tool_hint&quot;:&quot;NONE&quot;},&quot;export_key&quot;:&quot;canonical:TC-009&quot;,&quot;question_refs&quot;:[],&quot;related_test_cases&quot;:[],&quot;request_contract&quot;:null,&quot;requirement_refs&quot;:[&quot;BR-01&quot;],&quot;runner_step_offset&quot;:1,&quot;schema&quot;:&quot;FTD_METADATA_V1&quot;,&quot;source_kind&quot;:&quot;CANONICAL&quot;,&quot;status&quot;:&quot;READY&quot;}</pre>",
+    "System.Tags": "ftd-managed; ftd-key:canonical:TC-009; FTD_STATUS:READY; FTD_READINESS:READY; FTD_SUITABILITY:HIGH; FTD_LAYER:UI; FTD_TOOL:NONE; BR-01",
+    "System.Title": "TC-009 — Last free seat can still be invited"
+   },
+   "canonical:TC-010": {
+    "Microsoft.VSTS.Common.Priority": 2,
+    "Microsoft.VSTS.TCM.Steps": "<steps id=\"0\" last=\"5\"><step id=\"2\" type=\"ValidateStep\"><parameterizedString isformatted=\"true\">Before running: ACCOUNT_ONE_LEFT has one free seat and two pending invitations for EMAIL_X and EMAIL_Y. Test data: EMAIL_X: first pending invitee; EMAIL_Y: second pending invitee; ACCOUNT_ONE_LEFT: account with active members equal to the seat limit minus one</parameterizedString><parameterizedString isformatted=\"true\">Every precondition holds and each test datum exists as described. If not, stop: the case is blocked, not failed.</parameterizedString><description/></step><step id=\"3\" type=\"ValidateStep\"><parameterizedString isformatted=\"true\">Prepare two sessions, one for EMAIL_X and one for EMAIL_Y, each on its invitation page.</parameterizedString><parameterizedString isformatted=\"true\">Both invitation pages offer the accept action.</parameterizedString><description/></step><step id=\"4\" type=\"ValidateStep\"><parameterizedString isformatted=\"true\">Accept both invitations at the same moment.</parameterizedString><parameterizedString isformatted=\"true\">At most one acceptance succeeds.</parameterizedString><description/></step><step id=\"5\" type=\"ValidateStep\"><parameterizedString isformatted=\"true\">Count the active members of ACCOUNT_ONE_LEFT.</parameterizedString><parameterizedString isformatted=\"true\">Active members stay within the seat limit after both acceptances.</parameterizedString><description/></step></steps>",
+    "System.Description": "<h3>FTD execution status</h3><ul><li>Status: READY</li><li>Source: CANONICAL</li><li>Automation suitability: MEDIUM</li><li>Automation readiness: READY</li><li>Automation layer: API</li><li>Tool hint: NONE</li></ul><h3>Preconditions</h3><ul><li>ACCOUNT_ONE_LEFT has one free seat and two pending invitations for EMAIL_X and EMAIL_Y.</li></ul><h3>Test data</h3><ul><li>EMAIL_X: first pending invitee</li><li>EMAIL_Y: second pending invitee</li><li>ACCOUNT_ONE_LEFT: account with active members equal to the seat limit minus one</li></ul><h3>State contract</h3><ul><li>REQUIRES_FIXTURE_RESET</li></ul><h3>FTD metadata</h3><pre>FTD_METADATA_V1 {&quot;automation&quot;:{&quot;layer&quot;:&quot;API&quot;,&quot;readiness&quot;:&quot;READY&quot;,&quot;readiness_blockers&quot;:[],&quot;suitability&quot;:&quot;MEDIUM&quot;,&quot;tool_hint&quot;:&quot;NONE&quot;},&quot;export_key&quot;:&quot;canonical:TC-010&quot;,&quot;question_refs&quot;:[],&quot;related_test_cases&quot;:[],&quot;request_contract&quot;:null,&quot;requirement_refs&quot;:[&quot;BR-01&quot;],&quot;runner_step_offset&quot;:1,&quot;schema&quot;:&quot;FTD_METADATA_V1&quot;,&quot;source_kind&quot;:&quot;CANONICAL&quot;,&quot;status&quot;:&quot;READY&quot;}</pre>",
+    "System.Tags": "ftd-managed; ftd-key:canonical:TC-010; FTD_STATUS:READY; FTD_READINESS:READY; FTD_SUITABILITY:MEDIUM; FTD_LAYER:API; FTD_TOOL:NONE; BR-01",
+    "System.Title": "TC-010 — Simultaneous acceptance never exceeds the seat limit"
+   },
+   "canonical:TC-011": {
+    "Microsoft.VSTS.Common.Priority": 3,
+    "Microsoft.VSTS.TCM.Steps": "<steps id=\"0\" last=\"4\"><step id=\"2\" type=\"ValidateStep\"><parameterizedString isformatted=\"true\">Before running: The email provider used by the product is made unavailable in the test environment. Test data: USER_OWNER_A: user with the Owner role in ACCOUNT_A; EMAIL_NEW: an email address not yet invited to ACCOUNT_A</parameterizedString><parameterizedString isformatted=\"true\">Every precondition holds and each test datum exists as described. If not, stop: the case is blocked, not failed.</parameterizedString><description/></step><step id=\"3\" type=\"ValidateStep\"><parameterizedString isformatted=\"true\">Submit an invitation for EMAIL_NEW as USER_OWNER_A.</parameterizedString><parameterizedString isformatted=\"true\">The product responds to the submission.</parameterizedString><description/></step><step id=\"4\" type=\"ValidateStep\"><parameterizedString isformatted=\"true\">Check the invitation list and any message shown.</parameterizedString><parameterizedString isformatted=\"true\">No invitation is reported as delivered while the provider is failing.</parameterizedString><description/></step></steps>",
+    "System.Description": "<h3>FTD execution status</h3><ul><li>Status: EXPLORATORY</li><li>Source: CANONICAL</li><li>Automation suitability: LOW</li><li>Automation readiness: NEEDS_POLICY</li><li>Automation layer: INTEGRATION</li><li>Tool hint: NONE</li><li>Readiness blockers: AMBIGUOUS_POLICY</li><li>Questions: Q-002</li></ul><h3>Preconditions</h3><ul><li>The email provider used by the product is made unavailable in the test environment.</li></ul><h3>Test data</h3><ul><li>USER_OWNER_A: user with the Owner role in ACCOUNT_A</li><li>EMAIL_NEW: an email address not yet invited to ACCOUNT_A</li></ul><h3>State contract</h3><ul><li>REQUIRES_FIXTURE_RESET</li></ul><h3>FTD metadata</h3><pre>FTD_METADATA_V1 {&quot;automation&quot;:{&quot;layer&quot;:&quot;INTEGRATION&quot;,&quot;readiness&quot;:&quot;NEEDS_POLICY&quot;,&quot;readiness_blockers&quot;:[&quot;AMBIGUOUS_POLICY&quot;],&quot;suitability&quot;:&quot;LOW&quot;,&quot;tool_hint&quot;:&quot;NONE&quot;},&quot;export_key&quot;:&quot;canonical:TC-011&quot;,&quot;question_refs&quot;:[&quot;Q-002&quot;],&quot;related_test_cases&quot;:[],&quot;request_contract&quot;:null,&quot;requirement_refs&quot;:[&quot;FR-01&quot;],&quot;runner_step_offset&quot;:1,&quot;schema&quot;:&quot;FTD_METADATA_V1&quot;,&quot;source_kind&quot;:&quot;CANONICAL&quot;,&quot;status&quot;:&quot;EXPLORATORY&quot;}</pre>",
+    "System.Tags": "ftd-managed; ftd-key:canonical:TC-011; FTD_STATUS:EXPLORATORY; FTD_READINESS:NEEDS_POLICY; FTD_SUITABILITY:LOW; FTD_LAYER:INTEGRATION; FTD_TOOL:NONE; FR-01",
+    "System.Title": "[EXPLORATORY] TC-011 — Invitation when email delivery fails"
+   },
+   "canonical:TC-012": {
+    "Microsoft.VSTS.Common.Priority": 2,
+    "Microsoft.VSTS.TCM.Steps": "<steps id=\"0\" last=\"5\"><step id=\"2\" type=\"ValidateStep\"><parameterizedString isformatted=\"true\">Before running: ACCOUNT_A has free seats and USER_OWNER_A is signed in. Test data: USER_OWNER_A: user with the Owner role in ACCOUNT_A; EMAIL_NEW: address of the teammate; ACCOUNT_A: account owned by USER_OWNER_A with free seats below its seat limit</parameterizedString><parameterizedString isformatted=\"true\">Every precondition holds and each test datum exists as described. If not, stop: the case is blocked, not failed.</parameterizedString><description/></step><step id=\"3\" type=\"ValidateStep\"><parameterizedString isformatted=\"true\">Submit an invitation for EMAIL_NEW as USER_OWNER_A.</parameterizedString><parameterizedString isformatted=\"true\">A pending invitation is created.</parameterizedString><description/></step><step id=\"4\" type=\"ValidateStep\"><parameterizedString isformatted=\"true\">Open the invitation link as EMAIL_NEW and accept it.</parameterizedString><parameterizedString isformatted=\"true\">EMAIL_NEW joins with the Member role.</parameterizedString><description/></step><step id=\"5\" type=\"ValidateStep\"><parameterizedString isformatted=\"true\">Open the member list as USER_OWNER_A.</parameterizedString><parameterizedString isformatted=\"true\">The teammate appears in the member list with the Member role.</parameterizedString><description/></step></steps>",
+    "System.Description": "<h3>FTD execution status</h3><ul><li>Status: READY</li><li>Source: CANONICAL</li><li>Automation suitability: HIGH</li><li>Automation readiness: READY</li><li>Automation layer: UI</li><li>Tool hint: NONE</li></ul><h3>Preconditions</h3><ul><li>ACCOUNT_A has free seats and USER_OWNER_A is signed in.</li></ul><h3>Test data</h3><ul><li>USER_OWNER_A: user with the Owner role in ACCOUNT_A</li><li>EMAIL_NEW: address of the teammate</li><li>ACCOUNT_A: account owned by USER_OWNER_A with free seats below its seat limit</li></ul><h3>State contract</h3><ul><li>REQUIRES_FIXTURE_RESET</li></ul><h3>FTD metadata</h3><pre>FTD_METADATA_V1 {&quot;automation&quot;:{&quot;layer&quot;:&quot;UI&quot;,&quot;readiness&quot;:&quot;READY&quot;,&quot;readiness_blockers&quot;:[],&quot;suitability&quot;:&quot;HIGH&quot;,&quot;tool_hint&quot;:&quot;NONE&quot;},&quot;export_key&quot;:&quot;canonical:TC-012&quot;,&quot;question_refs&quot;:[],&quot;related_test_cases&quot;:[],&quot;request_contract&quot;:null,&quot;requirement_refs&quot;:[&quot;FR-01&quot;,&quot;FR-02&quot;,&quot;UC-01&quot;],&quot;runner_step_offset&quot;:1,&quot;schema&quot;:&quot;FTD_METADATA_V1&quot;,&quot;source_kind&quot;:&quot;CANONICAL&quot;,&quot;status&quot;:&quot;READY&quot;}</pre>",
+    "System.Tags": "ftd-managed; ftd-key:canonical:TC-012; FTD_STATUS:READY; FTD_READINESS:READY; FTD_SUITABILITY:HIGH; FTD_LAYER:UI; FTD_TOOL:NONE; FR-01; FR-02; UC-01",
+    "System.Title": "TC-012 — Onboard a teammate end to end"
+   },
+   "cleanup_only:TC-001": {
+    "Microsoft.VSTS.Common.Priority": 2,
+    "Microsoft.VSTS.TCM.Steps": "<steps id=\"0\" last=\"4\"><step id=\"2\" type=\"ValidateStep\"><parameterizedString isformatted=\"true\">Open the member management page of ACCOUNT_A.</parameterizedString><parameterizedString isformatted=\"true\">The page shows the invite form.</parameterizedString><description/></step><step id=\"3\" type=\"ValidateStep\"><parameterizedString isformatted=\"true\">Submit an invitation for EMAIL_NEW.</parameterizedString><parameterizedString isformatted=\"true\">A pending invitation for EMAIL_NEW is created and listed.</parameterizedString><description/></step><step id=\"4\" type=\"ValidateStep\"><parameterizedString isformatted=\"true\">After running, restore the environment: The harness restores the shared seed accounts before the next case.</parameterizedString><parameterizedString isformatted=\"true\">The environment is restored as described and ready for the next execution. Record a cleanup problem separately; it does not change this case&#x27;s verdict.</parameterizedString><description/></step></steps>",
+    "System.Description": "<h3>FTD execution status</h3><ul><li>Status: READY</li><li>Source: CANONICAL</li><li>Automation suitability: HIGH</li><li>Automation readiness: READY</li><li>Automation layer: UI</li><li>Tool hint: NONE</li></ul><h3>Cleanup</h3><ul><li>The harness restores the shared seed accounts before the next case.</li></ul><h3>State contract</h3><ul><li>REQUIRES_FIXTURE_RESET</li></ul><h3>Variant matrix rows</h3><ul><li>Invitation configurations: Input channel=Member page, Dropdown selection=New (also judged by TC-003) — docs/matrix.md (member page)</li></ul><h3>FTD metadata</h3><pre>FTD_METADATA_V1 {&quot;automation&quot;:{&quot;layer&quot;:&quot;UI&quot;,&quot;readiness&quot;:&quot;READY&quot;,&quot;readiness_blockers&quot;:[],&quot;suitability&quot;:&quot;HIGH&quot;,&quot;tool_hint&quot;:&quot;NONE&quot;},&quot;export_key&quot;:&quot;canonical:TC-001&quot;,&quot;question_refs&quot;:[],&quot;related_test_cases&quot;:[],&quot;request_contract&quot;:null,&quot;requirement_refs&quot;:[&quot;FR-01&quot;],&quot;runner_trailing_steps&quot;:1,&quot;schema&quot;:&quot;FTD_METADATA_V1&quot;,&quot;source_kind&quot;:&quot;CANONICAL&quot;,&quot;status&quot;:&quot;READY&quot;}</pre>",
+    "System.Tags": "ftd-managed; ftd-key:canonical:TC-001; FTD_STATUS:READY; FTD_READINESS:READY; FTD_SUITABILITY:HIGH; FTD_LAYER:UI; FTD_TOOL:NONE; FR-01",
+    "System.Title": "TC-001 — Owner invites a user by email"
+   }
+  },
   "selections": {
    "critical": {
     "execution_plan": {
@@ -7207,7 +7300,7 @@
        "reason": "PRIORITY_HIGH"
       }
      ],
-     "full_package_digest": "8231ea66b8e6c82720a17f895539b8546a2d3d074236945cdd53b9699cc50722",
+     "full_package_digest": "2d4357f11091708406c73c1c2364c684ea3e469f52a86bc10ff80a59c259d2c2",
      "included": [
       {
        "case_id": "TC-002",
@@ -7222,13 +7315,13 @@
      "mode": "critical"
     },
     "output_locale": "en",
-    "package_digest": "8dbe4c67f2a00a68b732d34cfc64510c1c4aa5d08e0281a8ec3991cf07901ed8",
+    "package_digest": "a610b7c20d7a82ea68a5c5c2c0351be5ddb206cf06797cc0326d8f2355b0a363",
     "producer": {
      "generator": "functional-test-designer/2.9.0",
      "internal_schema_version": "2",
      "public_schema_version": "2.2",
      "release": "2.9.0",
-     "skill_commit": "d39ce14c6874ccfac3c03ce60ec71590fd649f7c"
+     "skill_commit": "720a1336d47bd07e0f6aa8234c3192b0cab916f0"
     },
     "rules": [
      "identity is export_key + definition_digest, never the title",
@@ -7242,8 +7335,8 @@
     "schema": "ftd-execution-handoff/1",
     "source": {
      "adr_run_id": null,
-     "canonical_digest": "e4755f65268b5cdfdee10a03a4547421142e370b9d81a3077de946396394f983",
-     "effective_digest": "354c144fa6a658263371f879a7f2468f7fff7a7dec2d2b7b94b2d29a9937f521",
+     "canonical_digest": "0bc8df216f0661972b3b6d626a02470e30ab8ef00baae24a75ebda5fbeea9413",
+     "effective_digest": "08892312d2c33ad8e90d1f40d2804e7536354907250a8a8262f25884b13d2cbd",
      "run_id": "saas-accounts"
     },
     "test_cases": [
@@ -7517,7 +7610,7 @@
       "total": 12
      },
      "excluded": [],
-     "full_package_digest": "8231ea66b8e6c82720a17f895539b8546a2d3d074236945cdd53b9699cc50722",
+     "full_package_digest": "2d4357f11091708406c73c1c2364c684ea3e469f52a86bc10ff80a59c259d2c2",
      "included": [
       {
        "case_id": "TC-001",
@@ -7571,13 +7664,13 @@
      "mode": "full"
     },
     "output_locale": "en",
-    "package_digest": "1e98f57a6a7695ee5d2489847b81b6119f3bf827e984affe9151068795786cda",
+    "package_digest": "547f4915b97d09ab67e2bbbdd82c2d3997355810789533d5429751d1bcb75db7",
     "producer": {
      "generator": "functional-test-designer/2.9.0",
      "internal_schema_version": "2",
      "public_schema_version": "2.2",
      "release": "2.9.0",
-     "skill_commit": "d39ce14c6874ccfac3c03ce60ec71590fd649f7c"
+     "skill_commit": "720a1336d47bd07e0f6aa8234c3192b0cab916f0"
     },
     "rules": [
      "identity is export_key + definition_digest, never the title",
@@ -7591,8 +7684,8 @@
     "schema": "ftd-execution-handoff/1",
     "source": {
      "adr_run_id": null,
-     "canonical_digest": "e4755f65268b5cdfdee10a03a4547421142e370b9d81a3077de946396394f983",
-     "effective_digest": "354c144fa6a658263371f879a7f2468f7fff7a7dec2d2b7b94b2d29a9937f521",
+     "canonical_digest": "0bc8df216f0661972b3b6d626a02470e30ab8ef00baae24a75ebda5fbeea9413",
+     "effective_digest": "08892312d2c33ad8e90d1f40d2804e7536354907250a8a8262f25884b13d2cbd",
      "run_id": "saas-accounts"
     },
     "test_cases": [
@@ -8891,7 +8984,7 @@
        "reason": "NOT_CHANGED_BY_ADR"
       }
      ],
-     "full_package_digest": "5a0d4fdf615b0c019fbea34903d28f0715621926c1cd4fe9685712f9d85de795",
+     "full_package_digest": "6583d4ef2264ba5774da3825e37fade7ec1f0d04f2694812ac9674caccbc0d78",
      "included": [
       {
        "case_id": "TC-002",
@@ -8913,13 +9006,13 @@
      "mode": "impacted"
     },
     "output_locale": "en",
-    "package_digest": "a07dda52f1670218f04ce7df1920acd2ca0ebba8fca59e41e08f5527b18a5623",
+    "package_digest": "abf4a9bacd1c8258da7eb1d8399cdf541c25eb8e527b8734a5c87e1232523729",
     "producer": {
      "generator": "functional-test-designer/2.9.0",
      "internal_schema_version": "2",
      "public_schema_version": "2.2",
      "release": "2.9.0",
-     "skill_commit": "d39ce14c6874ccfac3c03ce60ec71590fd649f7c"
+     "skill_commit": "720a1336d47bd07e0f6aa8234c3192b0cab916f0"
     },
     "rules": [
      "identity is export_key + definition_digest, never the title",
@@ -8933,8 +9026,8 @@
     "schema": "ftd-execution-handoff/1",
     "source": {
      "adr_run_id": "adr-001",
-     "canonical_digest": "e4755f65268b5cdfdee10a03a4547421142e370b9d81a3077de946396394f983",
-     "effective_digest": "2f5fba0fb7c2f7c32afaf540cc99edcb86acae8c8ee3c766c9f7406aa609488f",
+     "canonical_digest": "0bc8df216f0661972b3b6d626a02470e30ab8ef00baae24a75ebda5fbeea9413",
+     "effective_digest": "aa40e94760517589e9240ce7e7afd6a090fa836056138b232e18cd5dbe5139c3",
      "run_id": "saas-accounts"
     },
     "test_cases": [
@@ -9510,7 +9603,7 @@
        "reason": "NOT_DECLARED"
       }
      ],
-     "full_package_digest": "8231ea66b8e6c82720a17f895539b8546a2d3d074236945cdd53b9699cc50722",
+     "full_package_digest": "2d4357f11091708406c73c1c2364c684ea3e469f52a86bc10ff80a59c259d2c2",
      "included": [
       {
        "case_id": "TC-001",
@@ -9521,13 +9614,13 @@
      "mode": "smoke"
     },
     "output_locale": "en",
-    "package_digest": "2da4e613257c1c60ba4d0361f71af58599de4f5f83e1416abaa26daf8d998900",
+    "package_digest": "246d6c368be62991b23eab307f32f53ffe545a7f18871a47654930f747b31a09",
     "producer": {
      "generator": "functional-test-designer/2.9.0",
      "internal_schema_version": "2",
      "public_schema_version": "2.2",
      "release": "2.9.0",
-     "skill_commit": "d39ce14c6874ccfac3c03ce60ec71590fd649f7c"
+     "skill_commit": "720a1336d47bd07e0f6aa8234c3192b0cab916f0"
     },
     "rules": [
      "identity is export_key + definition_digest, never the title",
@@ -9541,8 +9634,8 @@
     "schema": "ftd-execution-handoff/1",
     "source": {
      "adr_run_id": null,
-     "canonical_digest": "e4755f65268b5cdfdee10a03a4547421142e370b9d81a3077de946396394f983",
-     "effective_digest": "354c144fa6a658263371f879a7f2468f7fff7a7dec2d2b7b94b2d29a9937f521",
+     "canonical_digest": "0bc8df216f0661972b3b6d626a02470e30ab8ef00baae24a75ebda5fbeea9413",
+     "effective_digest": "08892312d2c33ad8e90d1f40d2804e7536354907250a8a8262f25884b13d2cbd",
      "run_id": "saas-accounts"
     },
     "test_cases": [
@@ -9704,7 +9797,7 @@
    }
   }
  },
- "producer_commit": "d39ce14c6874ccfac3c03ce60ec71590fd649f7c",
+ "producer_commit": "720a1336d47bd07e0f6aa8234c3192b0cab916f0",
  "producer_release": "2.9.0 (unreleased candidate)",
  "producer_tag": null
 }

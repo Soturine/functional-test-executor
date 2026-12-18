@@ -228,10 +228,16 @@ def plan(package: dict[str, Any], cases_doc: dict[str, Any] | None = None) -> di
                 row["azure_case_ids"] = sorted(c["id"] for c in matches)
             else:
                 case = matches[0]
-                written = [(_norm(s.get("action")), _norm(s.get("expected"))) for s in case.get("steps") or []]
+                # FTD's runner-only setup/cleanup steps are not part of the definition (PM-32)
+                written = [(_norm(s.get("action")), _norm(s.get("expected"))) for s in case.get("steps") or []
+                           if s.get("runner_role") in (None, "CANONICAL")]
                 handed = [(_norm(s.get("action")), _norm(s.get("expected_result"))) for s in item["steps"]]
                 differing = [i + 1 for i in range(max(len(written), len(handed)))
                              if i >= len(written) or i >= len(handed) or written[i] != handed[i]]
+                offset = (case.get("runner_steps") or {}).get("offset", 0)
+                if case.get("runner_steps"):
+                    row["runner_steps"] = case["runner_steps"]
+                    row["azure_oracle_steps"] = [n + offset for n in item["oracle_steps"]]
                 row.update(azure_case_id=case["id"], azure_revision=case.get("revision"),
                            azure_points=[p.get("id") for p in case.get("point_assignments") or []],
                            azure="DEFINITION_MATCH" if not differing else "DEFINITION_MISMATCH")
@@ -329,21 +335,22 @@ def _schedule(package: dict[str, Any], rows: list[dict[str, Any]]) -> dict[str, 
 CHECK_NOT_EVALUATED = "NOT_EVALUATED_DEPENDENCY"
 
 
-def check_verdicts(row: dict[str, Any], result: dict[str, Any]) -> list[dict[str, Any]]:
+def check_verdicts(row: dict[str, Any], result: dict[str, Any], offset: int = 0) -> list[dict[str, Any]]:
     """Per-check verdicts of one consolidated execution, derived only from the verified result.
 
     A verified PASS passes every check. A verified FAIL fails the checks on the failed step and passes the
     checks whose steps all completed before it with executed, passing assertions. A check after the failure
     is NOT_EVALUATED_DEPENDENCY when FTD says not to continue or nothing verified it; it is never PASS or
     FAIL by inference, and the action is never re-run only to separate results. Any other result status
-    applies to every check unchanged."""
+    applies to every check unchanged. `offset` is FTD's runner_step_offset when the result's step numbers are
+    Azure runner steps (setup step first); check step_refs stay canonical in the output."""
     status = result.get("status")
     verified = (result.get("verification") or {}).get("level") == "ASSERTION_VERIFIED"
     steps = {s.get("index"): s for s in result.get("steps") or []}
     failed = result.get("failed_step")
     verdicts = []
     for check in row.get("checks") or []:
-        refs = check["step_refs"]
+        refs = [r + offset for r in check["step_refs"]]
         if status == "PASS" and verified:
             verdict, why = "PASS", "case verified PASS"
         elif status == "FAIL" and verified and isinstance(failed, int):
@@ -359,7 +366,8 @@ def check_verdicts(row: dict[str, Any], result: dict[str, Any]) -> list[dict[str
             verdict, why = "INCONCLUSIVE", f"unverified {status} ({(result.get('verification') or {}).get('level')})"
         else:
             verdict, why = status or "NOT_RUN", "the case result is not a verified PASS or FAIL"
-        verdicts.append({"claim_id": check["claim_id"], "step_refs": refs, "verdict": verdict, "basis": why})
+        verdicts.append({"claim_id": check["claim_id"], "step_refs": check["step_refs"],
+                         **({"runner_steps": refs} if offset else {}), "verdict": verdict, "basis": why})
     return verdicts
 
 
