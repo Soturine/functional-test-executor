@@ -1,5 +1,6 @@
 {
-  "ftd_commit": "720a1336d47bd07e0f6aa8234c3192b0cab916f0",
+  "fixture_producer_commit": "119bb04ec55052ec255a29934febcc117f7e0664",
+  "contribute_commit": "119bb04ec55052ec255a29934febcc117f7e0664",
   "fte_module": "scripts/ftd_context.py",
   "cases": {
     "discrepancy": {
@@ -26,7 +27,27 @@
     "adr_bound_to_canonical_context": {
       "accepted": false,
       "refusal": "the observation was made against another version of this context"
+    },
+    "fail_ending_in_timeout": {
+      "accepted": false,
+      "refusal": "a FAIL cannot end in a 'timedOut' attempt (timeout): a timeout, a skipped or interrupted run or an infrastructure error is not a functional failure; report it as ERROR, BLOCKED, SKIPPED, ABORTED or INCONCLUSIVE"
+    },
+    "verdict_without_attempts": {
+      "accepted": false,
+      "refusal": "a FAIL needs result.attempt_statuses, the attempts that produced it: a verification level alone does not show an execution"
+    },
+    "url_credentials": {
+      "accepted": false,
+      "refusal": "the observation looks like it carries a credential; remove it before recording"
+    },
+    "unverified_verdict": {
+      "accepted": false,
+      "refusal": "a FAIL must be ASSERTION_VERIFIED; a runner exit code or a claim is INCONCLUSIVE"
     }
+  },
+  "refused_by_fte": {
+    "fail_ending_in_timeout": true,
+    "verdict_without_attempts": true
   },
   "context_unchanged": true,
   "matches_expectation": true

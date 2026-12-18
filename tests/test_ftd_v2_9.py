@@ -34,7 +34,7 @@ def rows(plan):
 
 class ProducerFixtureTests(unittest.TestCase):
     def test_fixture_is_pinned_to_the_snapshot(self):
-        self.assertEqual("720a1336d47bd07e0f6aa8234c3192b0cab916f0", FIXTURE["producer_commit"])
+        self.assertEqual("119bb04ec55052ec255a29934febcc117f7e0664", FIXTURE["producer_commit"])
         self.assertIn("unreleased", FIXTURE["producer_release"])
 
     def test_every_recorded_package_validates(self):
@@ -283,6 +283,21 @@ class ObservationTests(unittest.TestCase):
         inconclusive = dict(self.verified, status="INCONCLUSIVE", verification={"level": "RUNNER_ONLY"})
         record = ftd_context.observation(self.context, "TC-001", "RESULT", "Not decided.", "fte-test", result=inconclusive)
         self.assertEqual("INCONCLUSIVE", record["result"]["status"])
+
+    def test_a_verdict_shows_readable_attempts_ending_as_ftd_requires(self):  # FTD S.42
+        def build(status, attempts):
+            row = dict(self.verified, status=status, attempt_statuses=attempts)
+            return ftd_context.observation(self.context, "TC-001", "RESULT", "x", "fte-test", result=row)
+        self.assertEqual(["failed", "passed"], build("PASS", ["failed", "passed"])["result"]["attempt_statuses"])
+        build("FAIL", ["failed"])
+        for status, attempts, message in (("FAIL", ["timedOut"], "cannot end"), ("PASS", ["failed"], "cannot end"),
+                                          ("FAIL", [], "needs the attempts"), ("PASS", ["passed", None], "unreadable"),
+                                          ("FAIL", ["exploded"], "unreadable")):
+            with self.subTest(status=status, attempts=attempts), self.assertRaisesRegex(ValueError, message):
+                build(status, attempts)
+        error = dict(self.verified, status="ERROR", verification={"level": "RUNNER_ONLY"}, attempt_statuses=["timedOut"])
+        self.assertEqual("ERROR", ftd_context.observation(self.context, "TC-001", "RESULT", "x", "fte-test",
+                                                          result=error)["result"]["status"])
 
     def test_unbound_or_secret_observations_are_refused(self):
         cases = [("TC-999", "DISCREPANCY", "x y", "unknown case"),

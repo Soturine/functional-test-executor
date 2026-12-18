@@ -81,7 +81,28 @@ Azure runner steps (FTD PM-32, `--setup-step`, already in `d39ce14`, unchanged a
 DEFINITION_MISMATCH), keeps `oracle_steps` and check `step_refs` canonical and reports the Azure index beside them.
 A failed setup step is never a product FAIL; a failed cleanup step leaves a residual-state note.
 
-The fixture is regenerated at PR #8 head `720a133`; the FTD v2.9.0 tag did not exist on 2026-12-18.
+The fixture is regenerated at PR #8 head `119bb04` (S.41–S.44). Against `720a133`, only run ids, digests and
+producer metadata changed; cases, plan, checks and runner steps are identical. The v2.9.0 tag did not exist on
+2026-12-18.
+
+S.41–S.44 as seen by FTE:
+
+- **Verified observations (S.41/S.42).** `contribute` now requires `result.status` and `result.verification_level`.
+  A PASS or FAIL must be ASSERTION_VERIFIED and list readable `attempt_statuses`. A PASS must end in `passed` and a
+  FAIL in `failed`. A timeout, skip, interruption or infrastructure error is never a FAIL. FTE's `observe` applies
+  the same rule before writing, and FTE result rows already carry `attempt_statuses` in Playwright's words. The round
+  trip (`qualification/results/ftd-v2.9-observation-roundtrip-2026-12-18.json`, contribute code at `119bb04`) has
+  three cases accepted and five refused by FTD: another context version, a FAIL ending in `timedOut`, a verdict
+  without attempts, URL credentials and an unverified verdict. FTE refuses the S.42 cases first.
+- **Resume and migration (S.43).** These are FTD-side (adopt an interrupted run, relocate, archive). A resumed run
+  produces the same handoff contract, so FTE needs no change.
+- **Scale and source-qualified identifiers (S.44).** A repeated identifier is qualified by its source, for example
+  `001-checkout/FR-001`. FTE treats requirement and source identifiers as opaque strings, so they pass through
+  plans, local cases and reports unchanged. FTD's 300-spec benchmark measures only the start of a run. Generating
+  cases needs a model, so no real 300-spec handoff exists yet to measure FTE's consumption. This stays NOT_RUN.
+- **Generation profiles** (Atomic, Balanced, Manual Compact, Hybrid, Risk Focused). They are still not in the
+  handoff. FTE consumes their effects: consolidated checks, and fixture details that are required when people run
+  the suite.
 
 Generation profiles are not in the handoff; FTE consumes their effects (checks, fixture details), not the profile.
 
@@ -92,9 +113,9 @@ Generation profiles are not in the handoff; FTE consumes their effects (checks, 
    `lineage.declared` uses the same vocabulary. The retired case's `change_kind` is `CONSOLIDATE` in the handoff,
    which is outside the V1 list (`UPDATE`, `CREATE`, `CORRECT`, `RETRACE`, `ABSORB`). FTE treats `change_kind` as
    informational, so this has no effect here.
-3. FTD `d39ce14`, `project_context.contribute`: an observation whose statement holds URL credentials
+3. Resolved in FTD `2c54ed8` (S.41), confirmed at `119bb04` by the round trip. Was: FTD `d39ce14`, `project_context.contribute`: an observation whose statement holds URL credentials
    (`https://user:secret@host/...`) is accepted; the credential pattern covers `key: value` forms only.
    Reproduce: contribute an EVIDENCE observation with that statement. FTE refuses it on its side.
-4. FTD `d39ce14`, `project_context.contribute`: a RESULT observation needs no verification level, so an executor
+4. Resolved in FTD `2c54ed8`/`119bb04` (S.41/S.42), confirmed by the round trip. Was: FTD `d39ce14`, `project_context.contribute`: a RESULT observation needs no verification level, so an executor
    could report a runner exit code as a result. FTE only writes RESULT with a verified row and records
    `result.verification_level`; FTD may want to require it.

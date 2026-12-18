@@ -2,13 +2,13 @@
  "consolidated": {
   "canonical": {
    "output_locale": "pt-BR",
-   "package_digest": "c549d977e6c706f79e70b190f9e094d4af8a3a52d781c7e5d427f7d8492c50c0",
+   "package_digest": "26895a80b30d633c1ca70bf2c5ed35ce9870d46667a0be1080d48e36a40f7635",
    "producer": {
     "generator": "functional-test-designer/2.9.0",
     "internal_schema_version": "2",
     "public_schema_version": "2.2",
     "release": "2.9.0",
-    "skill_commit": "720a1336d47bd07e0f6aa8234c3192b0cab916f0"
+    "skill_commit": "119bb04ec55052ec255a29934febcc117f7e0664"
    },
    "rules": [
     "identity is export_key + definition_digest, never the title",
@@ -20,8 +20,8 @@
    "schema": "ftd-execution-handoff/1",
    "source": {
     "adr_run_id": null,
-    "canonical_digest": "5a8123fdbcd2d8c85cfb747bee0b4a8ce0f0473fa0efd1ed3b8c46ce937df78e",
-    "effective_digest": "5fa967ce2f5e9d8f42d4c2d864bb688e5f9ce1c1aa2fbdbcbc8a1728d502b37b",
+    "canonical_digest": "eea36fe0a79bb67b44dd7560b5cf35a080396cd2dbd6b63d0f1863fe6db53b69",
+    "effective_digest": "8439a33c4aff067cef674a18cb8a7a20e1c201ca55d25b1aad522265b049e407",
     "run_id": "logistics-storage"
    },
    "test_cases": [
@@ -970,7 +970,7 @@
  "plan_matrix": {
   "adr_context": {
    "adr_run_id": "adr-001",
-   "canonical_digest": "0bc8df216f0661972b3b6d626a02470e30ab8ef00baae24a75ebda5fbeea9413",
+   "canonical_digest": "2b658e54039ef6eb70e6d286d0e074494c81fce0bf08caa7a832ae3b9c41a7dd",
    "cases": {
     "TC-001": {
      "definition_digest": "f3432d36824a5859cd56a0422aaedb6a49c02598ee3ff774d975b6e6b967b986",
@@ -1025,7 +1025,7 @@
      "export_key": "adr:TC-013"
     }
    },
-   "context_digest": "abb7476269b89cf534396c0bfce539665b4a837f93fa857dd46ffa82b01b1392",
+   "context_digest": "ef5a770201b0614066367e9aa1a82d4d2cfe20cd83b70bfefd2351922a683ee3",
    "counts": {
     "claim": 8,
     "coverage_point": 9,
@@ -1038,7 +1038,7 @@
     "question": 3,
     "requirement": 5
    },
-   "effective_digest": "aa40e94760517589e9240ce7e7afd6a090fa836056138b232e18cd5dbe5139c3",
+   "effective_digest": "18c04b5a75b8c24be6cc17625f84ced7cf3d5f1d00ccee2366d30711e9aa054a",
    "entries": [
     {
      "authority": "CONFIRMED",
@@ -2765,13 +2765,13 @@
     "unplanned": []
    },
    "output_locale": "en",
-   "package_digest": "2d4357f11091708406c73c1c2364c684ea3e469f52a86bc10ff80a59c259d2c2",
+   "package_digest": "78de838798ce826be11d3dcfbfb2890683fea7c63bb2392201b3d82d84698431",
    "producer": {
     "generator": "functional-test-designer/2.9.0",
     "internal_schema_version": "2",
     "public_schema_version": "2.2",
     "release": "2.9.0",
-    "skill_commit": "720a1336d47bd07e0f6aa8234c3192b0cab916f0"
+    "skill_commit": "119bb04ec55052ec255a29934febcc117f7e0664"
    },
    "rules": [
     "identity is export_key + definition_digest, never the title",
@@ -2785,8 +2785,8 @@
    "schema": "ftd-execution-handoff/1",
    "source": {
     "adr_run_id": null,
-    "canonical_digest": "0bc8df216f0661972b3b6d626a02470e30ab8ef00baae24a75ebda5fbeea9413",
-    "effective_digest": "08892312d2c33ad8e90d1f40d2804e7536354907250a8a8262f25884b13d2cbd",
+    "canonical_digest": "2b658e54039ef6eb70e6d286d0e074494c81fce0bf08caa7a832ae3b9c41a7dd",
+    "effective_digest": "c7f125efe8f2b1ac73ca0ad09dbf67025547f01057002c4b644ce98a6ee0f31b",
     "run_id": "saas-accounts"
    },
    "test_cases": [
@@ -3998,7 +3998,7 @@
   },
   "context": {
    "adr_run_id": null,
-   "canonical_digest": "0bc8df216f0661972b3b6d626a02470e30ab8ef00baae24a75ebda5fbeea9413",
+   "canonical_digest": "2b658e54039ef6eb70e6d286d0e074494c81fce0bf08caa7a832ae3b9c41a7dd",
    "cases": {
     "TC-001": {
      "definition_digest": "f3432d36824a5859cd56a0422aaedb6a49c02598ee3ff774d975b6e6b967b986",
@@ -4049,7 +4049,7 @@
      "export_key": "canonical:TC-012"
     }
    },
-   "context_digest": "42fa4b634e91ae42797f6d12146977e67bf0236f97e66d06d1cefea4868c8966",
+   "context_digest": "3c225ef74908687fa3dc0c3caa50a82c0cee4550daab51a818eb5c8b406d6bd9",
    "counts": {
     "claim": 8,
     "coverage_point": 8,
@@ -4061,7 +4061,7 @@
     "question": 2,
     "requirement": 5
    },
-   "effective_digest": "08892312d2c33ad8e90d1f40d2804e7536354907250a8a8262f25884b13d2cbd",
+   "effective_digest": "c7f125efe8f2b1ac73ca0ad09dbf67025547f01057002c4b644ce98a6ee0f31b",
    "entries": [
     {
      "authority": "CONFIRMED",
@@ -5600,13 +5600,13 @@
     ]
    },
    "output_locale": "en",
-   "package_digest": "6583d4ef2264ba5774da3825e37fade7ec1f0d04f2694812ac9674caccbc0d78",
+   "package_digest": "e68fff407811aff368715b0e658cf5124554904e7356bccde6dd4c27f0831f1e",
    "producer": {
     "generator": "functional-test-designer/2.9.0",
     "internal_schema_version": "2",
     "public_schema_version": "2.2",
     "release": "2.9.0",
-    "skill_commit": "720a1336d47bd07e0f6aa8234c3192b0cab916f0"
+    "skill_commit": "119bb04ec55052ec255a29934febcc117f7e0664"
    },
    "rules": [
     "identity is export_key + definition_digest, never the title",
@@ -5620,8 +5620,8 @@
    "schema": "ftd-execution-handoff/1",
    "source": {
     "adr_run_id": "adr-001",
-    "canonical_digest": "0bc8df216f0661972b3b6d626a02470e30ab8ef00baae24a75ebda5fbeea9413",
-    "effective_digest": "aa40e94760517589e9240ce7e7afd6a090fa836056138b232e18cd5dbe5139c3",
+    "canonical_digest": "2b658e54039ef6eb70e6d286d0e074494c81fce0bf08caa7a832ae3b9c41a7dd",
+    "effective_digest": "18c04b5a75b8c24be6cc17625f84ced7cf3d5f1d00ccee2366d30711e9aa054a",
     "run_id": "saas-accounts"
    },
    "test_cases": [
@@ -6959,7 +6959,7 @@
    ]
   },
   "fte_slice": {
-   "context_digest": "42fa4b634e91ae42797f6d12146977e67bf0236f97e66d06d1cefea4868c8966",
+   "context_digest": "3c225ef74908687fa3dc0c3caa50a82c0cee4550daab51a818eb5c8b406d6bd9",
    "entries": [
     {
      "at": "docs/requirements.md FR-01 (line 3); docs/requirements.md FR-01",
@@ -7300,7 +7300,7 @@
        "reason": "PRIORITY_HIGH"
       }
      ],
-     "full_package_digest": "2d4357f11091708406c73c1c2364c684ea3e469f52a86bc10ff80a59c259d2c2",
+     "full_package_digest": "78de838798ce826be11d3dcfbfb2890683fea7c63bb2392201b3d82d84698431",
      "included": [
       {
        "case_id": "TC-002",
@@ -7315,13 +7315,13 @@
      "mode": "critical"
     },
     "output_locale": "en",
-    "package_digest": "a610b7c20d7a82ea68a5c5c2c0351be5ddb206cf06797cc0326d8f2355b0a363",
+    "package_digest": "040e8b2e33e5b466fcaaf51dd661b5faac126ba2b9ed7e8968b0d57905c2a135",
     "producer": {
      "generator": "functional-test-designer/2.9.0",
      "internal_schema_version": "2",
      "public_schema_version": "2.2",
      "release": "2.9.0",
-     "skill_commit": "720a1336d47bd07e0f6aa8234c3192b0cab916f0"
+     "skill_commit": "119bb04ec55052ec255a29934febcc117f7e0664"
     },
     "rules": [
      "identity is export_key + definition_digest, never the title",
@@ -7335,8 +7335,8 @@
     "schema": "ftd-execution-handoff/1",
     "source": {
      "adr_run_id": null,
-     "canonical_digest": "0bc8df216f0661972b3b6d626a02470e30ab8ef00baae24a75ebda5fbeea9413",
-     "effective_digest": "08892312d2c33ad8e90d1f40d2804e7536354907250a8a8262f25884b13d2cbd",
+     "canonical_digest": "2b658e54039ef6eb70e6d286d0e074494c81fce0bf08caa7a832ae3b9c41a7dd",
+     "effective_digest": "c7f125efe8f2b1ac73ca0ad09dbf67025547f01057002c4b644ce98a6ee0f31b",
      "run_id": "saas-accounts"
     },
     "test_cases": [
@@ -7610,7 +7610,7 @@
       "total": 12
      },
      "excluded": [],
-     "full_package_digest": "2d4357f11091708406c73c1c2364c684ea3e469f52a86bc10ff80a59c259d2c2",
+     "full_package_digest": "78de838798ce826be11d3dcfbfb2890683fea7c63bb2392201b3d82d84698431",
      "included": [
       {
        "case_id": "TC-001",
@@ -7664,13 +7664,13 @@
      "mode": "full"
     },
     "output_locale": "en",
-    "package_digest": "547f4915b97d09ab67e2bbbdd82c2d3997355810789533d5429751d1bcb75db7",
+    "package_digest": "9e3f8318645be37b9c349d01d3eb447d2f20520d7602e6b3f910917b53cd0420",
     "producer": {
      "generator": "functional-test-designer/2.9.0",
      "internal_schema_version": "2",
      "public_schema_version": "2.2",
      "release": "2.9.0",
-     "skill_commit": "720a1336d47bd07e0f6aa8234c3192b0cab916f0"
+     "skill_commit": "119bb04ec55052ec255a29934febcc117f7e0664"
     },
     "rules": [
      "identity is export_key + definition_digest, never the title",
@@ -7684,8 +7684,8 @@
     "schema": "ftd-execution-handoff/1",
     "source": {
      "adr_run_id": null,
-     "canonical_digest": "0bc8df216f0661972b3b6d626a02470e30ab8ef00baae24a75ebda5fbeea9413",
-     "effective_digest": "08892312d2c33ad8e90d1f40d2804e7536354907250a8a8262f25884b13d2cbd",
+     "canonical_digest": "2b658e54039ef6eb70e6d286d0e074494c81fce0bf08caa7a832ae3b9c41a7dd",
+     "effective_digest": "c7f125efe8f2b1ac73ca0ad09dbf67025547f01057002c4b644ce98a6ee0f31b",
      "run_id": "saas-accounts"
     },
     "test_cases": [
@@ -8984,7 +8984,7 @@
        "reason": "NOT_CHANGED_BY_ADR"
       }
      ],
-     "full_package_digest": "6583d4ef2264ba5774da3825e37fade7ec1f0d04f2694812ac9674caccbc0d78",
+     "full_package_digest": "e68fff407811aff368715b0e658cf5124554904e7356bccde6dd4c27f0831f1e",
      "included": [
       {
        "case_id": "TC-002",
@@ -9006,13 +9006,13 @@
      "mode": "impacted"
     },
     "output_locale": "en",
-    "package_digest": "abf4a9bacd1c8258da7eb1d8399cdf541c25eb8e527b8734a5c87e1232523729",
+    "package_digest": "754872fe762672d6e291bf8f51c00672c3c8b816a1fb88283deb6d9433b0d53d",
     "producer": {
      "generator": "functional-test-designer/2.9.0",
      "internal_schema_version": "2",
      "public_schema_version": "2.2",
      "release": "2.9.0",
-     "skill_commit": "720a1336d47bd07e0f6aa8234c3192b0cab916f0"
+     "skill_commit": "119bb04ec55052ec255a29934febcc117f7e0664"
     },
     "rules": [
      "identity is export_key + definition_digest, never the title",
@@ -9026,8 +9026,8 @@
     "schema": "ftd-execution-handoff/1",
     "source": {
      "adr_run_id": "adr-001",
-     "canonical_digest": "0bc8df216f0661972b3b6d626a02470e30ab8ef00baae24a75ebda5fbeea9413",
-     "effective_digest": "aa40e94760517589e9240ce7e7afd6a090fa836056138b232e18cd5dbe5139c3",
+     "canonical_digest": "2b658e54039ef6eb70e6d286d0e074494c81fce0bf08caa7a832ae3b9c41a7dd",
+     "effective_digest": "18c04b5a75b8c24be6cc17625f84ced7cf3d5f1d00ccee2366d30711e9aa054a",
      "run_id": "saas-accounts"
     },
     "test_cases": [
@@ -9603,7 +9603,7 @@
        "reason": "NOT_DECLARED"
       }
      ],
-     "full_package_digest": "2d4357f11091708406c73c1c2364c684ea3e469f52a86bc10ff80a59c259d2c2",
+     "full_package_digest": "78de838798ce826be11d3dcfbfb2890683fea7c63bb2392201b3d82d84698431",
      "included": [
       {
        "case_id": "TC-001",
@@ -9614,13 +9614,13 @@
      "mode": "smoke"
     },
     "output_locale": "en",
-    "package_digest": "246d6c368be62991b23eab307f32f53ffe545a7f18871a47654930f747b31a09",
+    "package_digest": "c1b5c58107a9a17fd915a6f899d2ec47bcadc6dcab338ad35238a0d7eba9163e",
     "producer": {
      "generator": "functional-test-designer/2.9.0",
      "internal_schema_version": "2",
      "public_schema_version": "2.2",
      "release": "2.9.0",
-     "skill_commit": "720a1336d47bd07e0f6aa8234c3192b0cab916f0"
+     "skill_commit": "119bb04ec55052ec255a29934febcc117f7e0664"
     },
     "rules": [
      "identity is export_key + definition_digest, never the title",
@@ -9634,8 +9634,8 @@
     "schema": "ftd-execution-handoff/1",
     "source": {
      "adr_run_id": null,
-     "canonical_digest": "0bc8df216f0661972b3b6d626a02470e30ab8ef00baae24a75ebda5fbeea9413",
-     "effective_digest": "08892312d2c33ad8e90d1f40d2804e7536354907250a8a8262f25884b13d2cbd",
+     "canonical_digest": "2b658e54039ef6eb70e6d286d0e074494c81fce0bf08caa7a832ae3b9c41a7dd",
+     "effective_digest": "c7f125efe8f2b1ac73ca0ad09dbf67025547f01057002c4b644ce98a6ee0f31b",
      "run_id": "saas-accounts"
     },
     "test_cases": [
@@ -9797,7 +9797,7 @@
    }
   }
  },
- "producer_commit": "720a1336d47bd07e0f6aa8234c3192b0cab916f0",
+ "producer_commit": "119bb04ec55052ec255a29934febcc117f7e0664",
  "producer_release": "2.9.0 (unreleased candidate)",
  "producer_tag": null
 }

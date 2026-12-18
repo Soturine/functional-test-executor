@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import subprocess
 import sys
 import tempfile
 from pathlib import Path
@@ -41,12 +42,32 @@ def main() -> int:
     }
     adr_context = fixture["plan_matrix"]["adr_context"]
     stale = ftd_context.observation(adr_context, "TC-001", "EVIDENCE", "Observed against the ADR round.", "fte-roundtrip")
-    record = {"ftd_commit": fixture["producer_commit"], "fte_module": "scripts/ftd_context.py", "cases": {}}
+    contribute_commit = subprocess.run(["git", "-C", str(checkout), "rev-parse", "HEAD"], capture_output=True,
+                                       text=True).stdout.strip() or "unknown"
+    record = {"fixture_producer_commit": fixture["producer_commit"], "contribute_commit": contribute_commit,
+              "fte_module": "scripts/ftd_context.py", "cases": {}}
+    # S.42 negatives, sent to FTD's contribute directly (FTE's own observe refuses them first; see refused_by_fte)
+    raw = dict(built["verified_result"])
+    negatives = {"fail_ending_in_timeout": {**raw, "result": {**raw["result"], "attempt_statuses": ["timedOut"]}},
+                 "verdict_without_attempts": {**raw, "result": {**raw["result"], "attempt_statuses": []}},
+                 # producer gaps reported from FTE at d39ce14 (fixed in FTD S.41)
+                 "url_credentials": {**raw, "statement": "seen at https://qa:fake-secret-1@app.example/x"},
+                 "unverified_verdict": {**raw, "result": {**raw["result"], "verification_level": "RUNNER_ONLY"}}}
+    record["refused_by_fte"] = {}
+    for name, value in negatives.items():
+        if name in ("url_credentials", "unverified_verdict"):
+            continue  # FTE refuses these in observation(); covered by tests/test_ftd_v2_9.py
+        try:
+            ftd_context.observation(context, "TC-002", "RESULT", "x", "fte-roundtrip",
+                                    result={**verified, "attempt_statuses": value["result"]["attempt_statuses"]})
+            record["refused_by_fte"][name] = False
+        except ValueError:
+            record["refused_by_fte"][name] = True
     with tempfile.TemporaryDirectory() as folder:
         path = Path(folder) / "context.json"
         path.write_text(json.dumps(context, ensure_ascii=False), encoding="utf-8")
         before = hashlib.sha256(path.read_bytes()).hexdigest()
-        for name, observation in [*built.items(), ("adr_bound_to_canonical_context", stale)]:
+        for name, observation in [*built.items(), ("adr_bound_to_canonical_context", stale), *negatives.items()]:
             try:
                 written = pc.contribute(path, observation)
                 stored = json.loads(written.read_text(encoding="utf-8"))
@@ -58,9 +79,11 @@ def main() -> int:
             except pc.ContextError as exc:
                 record["cases"][name] = {"accepted": False, "refusal": str(exc)}
         record["context_unchanged"] = hashlib.sha256(path.read_bytes()).hexdigest() == before
-    expected = {"discrepancy": True, "impediment": True, "verified_result": True, "adr_bound_to_canonical_context": False}
+    expected = {"discrepancy": True, "impediment": True, "verified_result": True, "adr_bound_to_canonical_context": False,
+                "fail_ending_in_timeout": False, "verdict_without_attempts": False,
+                "url_credentials": False, "unverified_verdict": False}
     record["matches_expectation"] = all(record["cases"][k]["accepted"] is v for k, v in expected.items()) \
-        and record["context_unchanged"] and all(c.get("idempotent", True) and c.get("fields_preserved", True)
+        and record["context_unchanged"] and all(record["refused_by_fte"].values()) and all(c.get("idempotent", True) and c.get("fields_preserved", True)
                                                 for c in record["cases"].values())
     out.write_text(json.dumps(record, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     print(json.dumps({"matches_expectation": record["matches_expectation"], "out": str(out)}))

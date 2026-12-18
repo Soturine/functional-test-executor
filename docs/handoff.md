@@ -11,7 +11,7 @@ commits; nothing depends on chat memory, temporary files or local credentials.
 - Item status: [implementation ledger](implementation-ledger.md). The v0.2.0 history is in
   [reconciliation](reconciliation.md).
 - `VERSION` is still 0.2.0. Version bump, merge, tag and release wait for the owner.
-- FTD reference: PR #8 head `720a133` (fixture regenerated there; PM-32 runner steps included). FTD v2.9.0 is not
+- FTD reference: PR #8 head `119bb04` (S.41–S.44; fixture regenerated there). FTD v2.9.0 is not
   tagged yet: re-generate the fixture at the tag.
 
 ## Reproduce

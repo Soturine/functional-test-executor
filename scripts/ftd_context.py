@@ -127,6 +127,30 @@ def view(context: dict[str, Any], handoff: dict[str, Any] | None = None) -> dict
                        "STALE entries are not used; re-establish them from their sources."]}
 
 
+# Runner attempt words FTD reads (S.42, `ftd-execution-observation/1`); anything else is unreadable.
+ATTEMPT_OUTCOMES = {"passed": "PASSED", "pass": "PASSED", "failed": "FUNCTIONAL_FAILURE", "fail": "FUNCTIONAL_FAILURE",
+                    "timedout": "TIMEOUT", "timeout": "TIMEOUT", "skipped": "SKIPPED", "skip": "SKIPPED",
+                    "interrupted": "INTERRUPTED", "aborted": "INTERRUPTED", "error": "INFRASTRUCTURE_ERROR",
+                    "blocked": "INFRASTRUCTURE_ERROR"}
+VERDICT_ATTEMPT = {"PASS": "PASSED", "FAIL": "FUNCTIONAL_FAILURE"}
+
+
+def _attempt_problem(status: Any, attempts: Any) -> str | None:
+    """The S.42 rule, checked before FTD's contribute: a verdict shows readable attempts, a PASS ends in a passed
+    attempt and a FAIL in a functional failure (a timeout or an interruption is never a FAIL)."""
+    if attempts in (None, []) and status not in VERDICT_ATTEMPT:
+        return None
+    if not isinstance(attempts, list) or not attempts:
+        return f"a {status} needs the attempts that produced it (attempt_statuses)"
+    outcomes = [ATTEMPT_OUTCOMES.get(a.strip().lower(), "UNKNOWN") if isinstance(a, str) else "UNKNOWN" for a in attempts]
+    if "UNKNOWN" in outcomes:
+        return f"unreadable attempt status in {attempts!r}"
+    if status in VERDICT_ATTEMPT and outcomes[-1] != VERDICT_ATTEMPT[status]:
+        return (f"a {status} cannot end in a {attempts[-1]!r} attempt; report a timeout, skip, interruption or "
+                "infrastructure error as ERROR, BLOCKED, SKIPPED, ABORTED or INCONCLUSIVE")
+    return None
+
+
 def observation(context: dict[str, Any], case_id: str, kind: str, statement: str, observed_by: str, *,
                 result: dict[str, Any] | None = None, environment: str | None = None,
                 evidence_refs: list[str] | None = None) -> dict[str, Any]:
@@ -154,6 +178,9 @@ def observation(context: dict[str, Any], case_id: str, kind: str, statement: str
                             "attempt_statuses": result.get("attempt_statuses") or []}
         if result.get("status") in ("PASS", "FAIL") and level != "ASSERTION_VERIFIED":
             raise ValueError("An unverified PASS/FAIL cannot be reported as a result observation")
+        problem = _attempt_problem(result.get("status"), record["result"]["attempt_statuses"])
+        if problem:
+            raise ValueError("Not a reportable result: " + problem)
     elif result:
         record["result"] = {"status": result.get("status"),
                             "verification_level": (result.get("verification") or {}).get("level") or "UNVERIFIED"}

@@ -41,6 +41,9 @@ Not released. Ledger: `docs/implementation-ledger.md`.
   Authoring rule: assert a required journey element before acting on it.
 - Recovery qualification: a real lost-response run; a naive retry turns the orphan effect into a false failure
   (stock 4 vs 7), the journal refuses the retry until a typed reconciliation, then the retry passes natively.
+- FTD PR #8 `119bb04` (S.41–S.44): the fixture is regenerated. `observe` applies FTD's attempt rule: a verdict lists
+  readable attempts, a PASS ends `passed` and a FAIL ends `failed`. The round trip now runs at `119bb04` and records
+  both commits; both producer gaps reported from FTE are confirmed fixed.
 - Docs: PR #4, PR #5 and the adaptive assurance note are carried in under `docs/history/`.
 
 ## 0.2.0 (2026-12-07)
