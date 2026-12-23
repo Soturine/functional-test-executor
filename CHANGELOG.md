@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- Playwright evidence reporter: values typed by a test (fill, type, insert, press sequentially) are no longer recorded
+  in step titles or call logs. Evidence files written before this fix may contain typed passwords: review them before
+  sharing, and change any real password they hold.
+
 ## 0.2.0 (2026-12-07)
 
 Qualified for local execution. Normative PASS/FAIL publication to Azure stays blocked. See
