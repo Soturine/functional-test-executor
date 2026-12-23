@@ -43,3 +43,7 @@ You are the semantic executor. The runtime is a small verification and transport
 See [contract](references/execution-contract.md), [roadmap](docs/roadmap.md), [boundary audit](docs/agent-runtime-boundaries.md) and [qualification](benchmarks/protocol.md). The candidate is qualified locally on two synthetic web apps (see [qualification ledger](docs/qualification-ledger.md)); it has not been qualified against live Azure, mobile/physical devices or a production-like suite.
 
 For reuse, risk-proportional evidence and oracle review, follow [QE-derived execution lenses](procedures/execution.md#reuse-oracle-fidelity-and-evidence-proportionality-qe-lessons).
+
+## Defects of this skill
+
+If FTE itself misbehaves during real use, follow [references/upstream-maintenance.md](references/upstream-maintenance.md). It never authorizes a change upstream by itself: without the user's own authorization, report the finding and offer an issue or pull request.
