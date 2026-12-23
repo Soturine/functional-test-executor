@@ -29,6 +29,12 @@ function redact(text) {
     .replace(/\u001b\[[0-9;]*m/g, '')
     .replace(/(Bearer|Basic)\s+[A-Za-z0-9._~+\/=-]+/g, '$1 <redacted>')
     .replace(/([?&][^=\s&#"']+=)[^&\s#"']+/g, '$1<redacted>')
+    // What the test typed: Playwright puts it in the step title (`Fill "value"`) and in the call log (`fill("value")`).
+    // The reporter cannot tell a password from a search term, so every typed value is dropped.
+    .replace(/^(Fill|Type|Insert|Press sequentially) ".*"/s, '$1 "<redacted>"')
+    // A value may span lines, so the first form runs to the `")` that closes a log line; the second covers one mid-line.
+    .replace(/\b(fill|type|insertText|pressSequentially)\("[\s\S]*?"\)[^\S\n]*$/gm, '$1("<redacted>")')
+    .replace(/\b(fill|type|insertText|pressSequentially)\(".*"\)/g, '$1("<redacted>")')
     .slice(0, MAX_MESSAGE);
 }
 
