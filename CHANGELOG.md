@@ -10,6 +10,10 @@ Not released. Ledger: `docs/implementation-ledger.md`.
   names what changed. Before, it said `AUTHOR_AND_EXECUTE`, as if nothing existed.
 - **A test case that is out of date is its own answer.** A reviewed `TEST_CASE_DEFECT` gives INCONCLUSIVE with that
   reason (it was `FAILURE_NOT_DIAGNOSED`), a next step in the report, and a list in `finish`.
+- **PBD → FTD → FTE → feedback, end to end** on a small synthetic project (`qualification/interop/ferramentoteca`),
+  with its limits stated.
+- FTD v2.9.0 fixture and observation round trip regenerated at the release tag: no contract change.
+- Index and plan read each run's files once: with 1000 cases, 13.2 s to 2.2 s and 5.7 s to 1.5 s.
 - The knowledge index no longer keeps a SQLite copy for text search: the query already had every entry in memory.
 - Fix: the dependency closure finds packages that Node resolves through `NODE_PATH`. It was reported as incomplete.
 - Contract: label variants of a control, setup outside the written steps, `MSYS_NO_PATHCONV`; corrected the claim

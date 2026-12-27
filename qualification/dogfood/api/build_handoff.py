@@ -2,7 +2,7 @@
 
 NOT FTD producer output: a contract-conformant package written for FTE qualification, so that a real service can
 run consolidated checks and declared variant rows end to end. FTD producer conformance is covered separately by
-the fixtures generated from FTD's own code (tests/fixtures/ftd_v2_9_0_candidate.json). Deterministic output.
+the fixtures generated from FTD's own code (tests/fixtures/ftd_v2_9_0.json). Deterministic output.
 
     python qualification/dogfood/api/build_handoff.py   -> qualification/dogfood/api/handoff.json
 """

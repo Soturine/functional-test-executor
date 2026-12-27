@@ -3,23 +3,22 @@
 State for whoever continues (any host). Everything here can be reproduced from the repository and public FTD
 commits; nothing depends on chat memory, temporary files or local credentials.
 
-## Where things are (2026-12-18)
+## Where things are (2026-12-27)
 
-- `main` = `develop` = `da54f21`: v0.2.0 release plus onboarding docs. Tag `v0.2.0`.
+- `main`: v0.2.0 (tag) plus the site, the plain-language README and small fixes. `develop` is still at `da54f21`.
 - Integration branch `feat/v0.3.0-execution-integration`, with its PR to `develop`. It carries PR #4, PR #5 and the
   adaptive assurance note as merge commits. PRs #4 and #5 stay open for the owner to close as superseded.
 - Item status: [implementation ledger](implementation-ledger.md). The v0.2.0 history is in
   [reconciliation](reconciliation.md).
 - `VERSION` is still 0.2.0. Version bump, merge, tag and release wait for the owner.
-- FTD reference: PR #8 head `119bb04` (S.41–S.44; fixture regenerated there). FTD v2.9.0 is not
-  tagged yet: re-generate the fixture at the tag.
+- FTD reference: tag `v2.9.0` (`48fd1f9`). The fixture and the observation round trip were regenerated there.
 
 ## Reproduce
 
 | What | Command |
 |---|---|
 | Unit and contract suite | `python -m unittest discover -s tests` (Python 3.11 and 3.12) |
-| FTD v2.9 fixture | `python -I qualification/ftd-compat/generate_v2_9_fixture.py FTD_CHECKOUT tests/fixtures/ftd_v2_9_0_candidate.json <commit>` (clean clone of FTD; FTD needs `jsonschema`, `PyYAML`) |
+| FTD v2.9 fixture | `python -I qualification/ftd-compat/generate_v2_9_fixture.py FTD_CHECKOUT tests/fixtures/ftd_v2_9_0.json <commit> v2.9.0` (clean clone of FTD; FTD needs `jsonschema`, `PyYAML`) |
 | Observation round trip | `python -I qualification/ftd-compat/observation_roundtrip.py FTD_CHECKOUT OUT.json` |
 | Tool inventory | `python scripts/fte.py doctor --cwd qualification/dogfood` |
 | API Q1 | `cd qualification/dogfood && npm ci`, then `python qualification/dogfood/api/run_api.py run`, an independent review into `qualification/dogfood/api/reviews/`, then `run_api.py score` |
@@ -30,6 +29,8 @@ commits; nothing depends on chat memory, temporary files or local credentials.
 | Handoff-only local cases | `python scripts/fte.py handoff-cases --handoff H --out .fte/cases.json` |
 | Automatic plan / finish | `python scripts/fte.py plan --handoff qualification/dogfood/api/handoff.json --workspace .fte/e2e --no-tools`; after a reviewed run under `.fte/e2e/runs/<name>`: `fte.py finish --run ... --cases .fte/e2e/cases.json --handoff ...` |
 | Agentic A/B, recovery | prompts and gold in `qualification/agentic/`; record in `qualification/results/agentic-ab-2026-12-18.json` |
+| PBD → FTD → FTE → feedback | `python -X utf8 qualification/interop/ferramentoteca/run_interop.py` ([corpus and limits](../qualification/interop/ferramentoteca/README.md)) |
+| Cost by suite size | after the line above: `python -X utf8 qualification/scale.py` |
 | Shelfwise/Appointly | `qualification/dogfood/README.md`. If the Playwright 1.64 browser build is not cached, `FTE_BROWSER_CHANNEL=msedge` (or `chrome`) uses an installed browser. |
 
 Committed API reviews are bound to evidence digests from the 2026-12-18 run. A fresh run needs a fresh review;
@@ -37,8 +38,8 @@ the raw evidence under `.fte/` is not committed.
 
 ## Last checks
 
-Full suite at the integration branch head, on Windows 11, Python 3.12.10 and 3.11.18: 324 tests, 1 skip
-(symlink, no privilege). Linux containers were not re-run; CI (Linux, 3.11) runs on push.
+Full suite at the integration branch head, 2026-12-27, Windows 10, Python 3.12: 343 tests, 1 skip (symlink, no
+privilege). CI (Linux, 3.11) runs on push.
 
 ## Private-project dogfood: state and findings (generic)
 
@@ -54,39 +55,27 @@ checkpoint on the project's machine, never in this repository. What is generic:
   closures were complete: spec, support helper, runner config, package.
 - Second run: the harness was fixed; not yet finished or reviewed.
 
-Gaps and improvements found, to work on next:
+What that run asked for, and where it stands:
 
-1. **Case/build divergence needs a first-class outcome.** Older suites can name controls that the served build no
-   longer has (in the observed case, an orphan template that no view renders). Today it surfaces as an assertion
-   failure plus a review diagnosis (`TEST_CASE_DEFECT` vs `PRODUCT_DEFECT`). Consider recording such divergences in
-   the brief and report, and as FTD observations, so FTD maintenance gets them without a reviewer re-deriving
-   them.
-2. **Label variants.** The agent accepted label variants of the same control, and recorded each one. Make this an
-   explicit contract rule: what counts as the same control, and what must be recorded. Document it in the authoring
-   guidance.
-3. **Layouts and configurations from export packages.** The export package has no configurations. The agent added
-   execution slots per layout outside FTE. Consider letting `plan` propose configurations from the cases' text or
-   the project, which the agent confirms.
-4. **Bindings by hand.** A private script built `fte.binding.v2` from the evidence. FTE could generate a mapping
-   draft from evidence plus cases (titles, `N:` steps, `[A<step>.<n>]` ids) for the agent to confirm. That would
-   remove a recurring authoring cost.
-5. **Windows Git Bash** rewrites container paths in `docker exec` arguments, which silently gave an empty
-   credential. Document `MSYS_NO_PATHCONV=1`, and fail early when a required secret is empty.
-6. **Runner-step setup.** Precondition helpers (sign-in, navigation to the start screen) run outside the written
-   steps, and the actor is annotated there. That worked; document it as the pattern.
-7. Still open from before:
-   - the regression measurement (conventional agent vs FTE replay with attestation, on equal cases);
-   - a reviewer of another model family;
-   - environment-level egress isolation;
-   - `finish` imports Playwright evidence only;
-   - the full knowledge rebuild on each `finish`.
+| Need | State |
+|---|---|
+| A case that names a control the build no longer has | **Done.** A reviewed `TEST_CASE_DEFECT` is its own result, with a next step in the report and a list in `finish`. Writing the FTD observation stays a separate step (`observe`), because it is a statement to another tool. |
+| Label variants of the same control | **Done.** Rule in the [contract](../references/execution-contract.md#same-control-another-label) (`fte:label-variant`). |
+| Layouts when an export package has no configurations | **Rule only.** The agent takes them from the case text or the project and records the source. `plan` does not propose them: one project is not enough to know which guess would be right. |
+| Mapping written by hand | **Done.** `fte.py draft-binding`. |
+| Git Bash rewriting container paths | **Done.** Documented. |
+| Setup outside the written steps | **Done.** Documented in the contract (preconditions and setup). |
+| `finish` rebuilding the whole index | **Measured.** 2.2 s with 1000 cases, so it stays. |
+
+Still open: a conventional agent against an FTE replay on equal cases; a reviewer of another model family;
+environment-level egress isolation; `finish` imports Playwright evidence only.
 
 ## Open work, in priority order
 
-1. Owner decisions: close PRs #4 and #5, review the integration PR, and decide the version (0.3.0 is proposed once
-   the FTD v2.9.0 tag is re-checked).
+1. Owner decisions: close PRs #4 and #5, review the integration PR, and decide the version (0.3.0 is proposed; the
+   FTD v2.9.0 tag is re-checked).
 2. Resume the private-project dogfood from its private checkpoint: finish and review the second run, replay it,
-   measure first-run vs regression cost, run arm A. Then address the gaps listed above.
+   measure first-run vs regression cost, run arm A.
 3. Measure the regression arm on equal cases: a conventional agent re-executing, against an FTE replay with
    attested automation (tokens, calls and time; first run and recurring cost kept separate). Then resume the
    private-project dogfood. Its exact steps are in the private checkpoint kept with that project, outside this

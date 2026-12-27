@@ -59,6 +59,7 @@ def build(cases_path: Path, runs: list[Path], journals: list[Path] | None = None
     cases = {c["id"]: c for c in cases_doc.get("test_cases") or []}
     bindings = {cid: _case_binding(c, case_digest) for cid, c in cases.items()}
     entries: list[dict[str, Any]] = []
+    cases_sha = _sha(cases_path)
     for cid, case in cases.items():
         steps = " | ".join(f"{s.get('index')}: {s.get('action')} -> {s.get('expected')}" for s in case.get("steps") or [])
         entries.append({"kind": "CASE", "authority": "SOURCE_OF_RECORD", "binding": bindings[cid],
@@ -66,7 +67,7 @@ def build(cases_path: Path, runs: list[Path], journals: list[Path] | None = None
                         "data": {"title": case.get("title"), "fixtures": [d.get("name") for d in case.get("test_data") or []
                                                                          if isinstance(d, dict)],
                                  "variant_rows": case.get("variant_rows") or []},
-                        "source": {"path": cases_path.as_posix(), "sha256": _sha(cases_path)}})
+                        "source": {"path": cases_path.as_posix(), "sha256": cases_sha}})
     for run in runs:
         mapping_path, results_path = run / "mapping.json", run / "results.json"
         if not (mapping_path.is_file() and results_path.is_file()):
@@ -75,6 +76,9 @@ def build(cases_path: Path, runs: list[Path], journals: list[Path] | None = None
         review_path = run / "review.json"
         reviewer = (_read(review_path).get("reviewer") or {}) if review_path.is_file() else {}
         environment = mapping.get("environment") or {}
+        # read once per run: a run holds many rows
+        closures = _evidence_doc(run).get("dependencies") or {}
+        mapping_sha, results_sha = _sha(mapping_path), _sha(results_path)
         by_key = {(b["test_case_id"], b["test_point_id"], json.dumps(b.get("variant_row"), sort_keys=True)): b
                   for b in mapping.get("bindings") or []}
         for row in results.get("results") or []:
@@ -88,7 +92,7 @@ def build(cases_path: Path, runs: list[Path], journals: list[Path] | None = None
             run_binding = dict(bindings[cid], case_digest=binding.get("case_digest") or bindings[cid]["case_digest"])
             verified = (row.get("verification") or {}).get("level") == "ASSERTION_VERIFIED"
             independent = bool(reviewer.get("independent_of_author"))
-            source = {"path": results_path.as_posix(), "sha256": _sha(results_path)}
+            source = {"path": results_path.as_posix(), "sha256": results_sha}
             context = iteration.get("execution_context") or {}
             entries.append({
                 "kind": "RESULT", "authority": "EXECUTION_OBSERVATION" if verified else "AUTHOR_CLAIM",
@@ -120,11 +124,11 @@ def build(cases_path: Path, runs: list[Path], journals: list[Path] | None = None
                              "qualification": "QUALIFIED" if verified and independent else "CANDIDATE",
                              # the files whose bytes the automation's behaviour depends on (reporter closure)
                              **({"dependency_files": closure.get("files"), "dependencies_complete": bool(closure.get("complete"))}
-                                if (closure := ((_evidence_doc(run).get("dependencies") or {}).get(binding.get("file")) or {}))
+                                if (closure := closures.get(binding.get("file")) or {})
                                 else {}),
                              **({"automation_root": (automation_roots or {})[run.as_posix()]}
                                 if (automation_roots or {}).get(run.as_posix()) else {})},
-                    "source": {"path": mapping_path.as_posix(), "sha256": _sha(mapping_path)}})
+                    "source": {"path": mapping_path.as_posix(), "sha256": mapping_sha}})
             failure = iteration.get("earliest_failure")
             if row["status"] == "FAIL" and verified and failure:
                 entries.append({"kind": "KNOWN_FAILURE", "authority": "EXECUTION_OBSERVATION",
@@ -195,8 +199,12 @@ def _words(text: str) -> str:
 
 
 def load(out: Path, current_cases: dict[str, Any], *, case_digest) -> dict[str, Any]:
-    return {"index": _read(out / "knowledge.json"),
-            "current": {c["id"]: _case_binding(c, case_digest) for c in current_cases.get("test_cases") or []}}
+    index = _read(out / "knowledge.json")
+    by_case: dict[Any, list[dict[str, Any]]] = {}
+    for entry in index["entries"]:
+        by_case.setdefault(entry["binding"].get("case_id"), []).append(entry)
+    return {"index": index, "by_case": by_case, "hashes": {}, "current": {
+        c["id"]: _case_binding(c, case_digest) for c in current_cases.get("test_cases") or []}}
 
 
 def query(out: Path, current_cases: dict[str, Any], *, case_id: int | None = None, export_key: str | None = None,
@@ -204,15 +212,21 @@ def query(out: Path, current_cases: dict[str, Any], *, case_id: int | None = Non
           automation_root: Path | None = None, case_digest, loaded: dict[str, Any] | None = None) -> dict[str, Any]:
     """Entries for a case (by id or FTD export key) and/or matching text, with staleness re-derived now.
 
-    `loaded` (from `load`) lets a caller with many cases read the index and digest the current cases once."""
+    `loaded` (from `load`) lets a caller with many cases read the index, digest the current cases and hash each
+    automation file once."""
     loaded = loaded or load(out, current_cases, case_digest=case_digest)
-    index, current = loaded["index"], loaded["current"]
+    current, hashes = loaded["current"], loaded["hashes"]
+    entries = loaded["index"]["entries"] if case_id is None else loaded["by_case"].get(case_id, [])
+
+    def now_sha(path: Path) -> str | None:
+        if path not in hashes:
+            hashes[path] = _sha(path) if path.is_file() else None
+        return hashes[path]
+
     terms = [w for w in map(_words, (text or "").split()) if w.strip()]
     found, stale = [], 0
-    for entry in index["entries"]:
+    for entry in entries:
         binding = entry["binding"]
-        if case_id is not None and binding.get("case_id") != case_id:
-            continue
         if export_key is not None and binding.get("export_key") != export_key:
             continue
         if kinds and entry["kind"] not in kinds:
@@ -233,7 +247,7 @@ def query(out: Path, current_cases: dict[str, Any], *, case_id: int | None = Non
             files = {**(entry["data"].get("dependency_files") or {}),
                      entry["data"]["file"]: binding.get("automation_sha256")}
             changed = [name for name, digest in sorted(files.items())
-                       if not (Path(root) / name).is_file() or _sha(Path(root) / name) != digest]
+                       if now_sha(Path(root) / name) != digest or digest is None]
             fresh = not changed
         if not fresh:
             stale += 1

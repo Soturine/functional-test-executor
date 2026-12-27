@@ -106,7 +106,7 @@ def main() -> int:
 
     release = canonical["producer"].get("release")
     fixture = {
-        "fixture": "ftd_v2_9_0_candidate",
+        "fixture": "ftd_v2_9_0",
         "producer_commit": commit,
         "producer_tag": tag,
         "producer_release": release if tag else f"{release} (unreleased candidate)",

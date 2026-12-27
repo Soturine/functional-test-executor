@@ -1,0 +1,1827 @@
+{
+  "schema": "ftd-execution-handoff/1",
+  "producer": {
+    "release": "2.9.0",
+    "generator": "functional-test-designer/2.9.0",
+    "public_schema_version": "2.2",
+    "internal_schema_version": "2",
+    "skill_commit": "e2dd422ed91a3118cf74e056df8cb379193f5166"
+  },
+  "source": {
+    "run_id": "ferramentoteca-3",
+    "canonical_digest": "4aa5d1c79b831e9f40031377ec20d90a40549dfd8ff1ab03ef42582d7d602769",
+    "adr_run_id": "adr-001",
+    "effective_digest": "3b1dadfb007c877053cccc9c56ca596a4b699efa78c52a7fde80f18a2cbd94d1"
+  },
+  "output_locale": "pt-BR",
+  "rules": [
+    "identity is export_key + definition_digest, never the title",
+    "planning inclusion is not execution eligibility; READY never means executed",
+    "an executor never changes an expected result; report a discrepancy instead",
+    "a BLOCKED or retired case is not executed as a normative check",
+    "configuration_applicability null means FTD stated none; do not fan out"
+  ],
+  "test_cases": [
+    {
+      "export_key": "canonical:TC-001",
+      "case_id": "TC-001",
+      "definition_digest": "10d4479dd9fca9efce0b8e731c04b03511c407d8b32c8f04ad64401d98d81a53",
+      "title": "Reservar uma ferramenta disponível",
+      "objective": "Confirmar que o membro consegue reservar uma ferramenta disponível.",
+      "priority": "HIGH",
+      "test_basis": "ACCEPTANCE",
+      "primary_type": "FUNCTIONAL",
+      "status": "READY",
+      "execution": {
+        "eligibility": "ELIGIBLE",
+        "blocking_questions": [],
+        "readiness": "READY",
+        "readiness_blockers": [],
+        "automation_suitability": "HIGH",
+        "automation_layer": "UI"
+      },
+      "preconditions": [
+        "MEMBRO_A não tem reservas.",
+        "FERRAMENTA_A está disponível."
+      ],
+      "test_data": [
+        {
+          "name": "MEMBRO_A",
+          "description": "membro da categoria comum, com sessão aberta"
+        },
+        {
+          "name": "FERRAMENTA_A",
+          "description": "ferramenta do acervo, disponível no início do caso"
+        }
+      ],
+      "steps": [
+        {
+          "step": 1,
+          "action": "Como MEMBRO_A, reservar FERRAMENTA_A na lista de ferramentas.",
+          "expected_result": "FERRAMENTA_A passa a aparecer como reservada."
+        },
+        {
+          "step": 2,
+          "action": "Como MEMBRO_A, abrir Minhas reservas.",
+          "expected_result": "A ferramenta FERRAMENTA_A aparece na lista de reservas do membro."
+        }
+      ],
+      "oracle_steps": [
+        2
+      ],
+      "postconditions": [],
+      "cleanup": [
+        "Cancelar as reservas que MEMBRO_A ainda tiver."
+      ],
+      "state_contract": "SELF_CLEANING",
+      "restoration": "SELF_CLEANING",
+      "request_contract": null,
+      "execution_variants": [],
+      "configuration_applicability": null,
+      "questions": [],
+      "trace": {
+        "requirement_refs": [
+          "REQ-001"
+        ],
+        "source_identifiers": [
+          "R1"
+        ],
+        "source_refs": [
+          {
+            "source": "docs/prd.md",
+            "reference": "R1"
+          },
+          {
+            "source": "docs/api.yaml",
+            "reference": "createReservation"
+          }
+        ]
+      },
+      "lineage": {
+        "origin": "CANONICAL",
+        "state": "ACTIVE",
+        "aliases": [],
+        "superseded_by": null,
+        "consolidated_into": null,
+        "declared": {},
+        "maintenance": []
+      }
+    },
+    {
+      "export_key": "canonical:TC-002",
+      "case_id": "TC-002",
+      "definition_digest": "d565cae92019c410bde8fd4c64bfbcea4cbc14713b1690dbbe7d5b183334ec84",
+      "title": "Ferramenta reservada aparece como reservada para outro membro",
+      "objective": "Confirmar que a situação da ferramenta muda para todos depois da reserva.",
+      "priority": "HIGH",
+      "test_basis": "ACCEPTANCE",
+      "primary_type": "FUNCTIONAL",
+      "status": "READY",
+      "execution": {
+        "eligibility": "ELIGIBLE",
+        "blocking_questions": [],
+        "readiness": "READY",
+        "readiness_blockers": [],
+        "automation_suitability": "HIGH",
+        "automation_layer": "UI"
+      },
+      "preconditions": [
+        "MEMBRO_A tem uma reserva ativa de FERRAMENTA_A.",
+        "MEMBRO_B tem a própria sessão aberta."
+      ],
+      "test_data": [
+        {
+          "name": "MEMBRO_A",
+          "description": "membro da categoria comum, com sessão aberta"
+        },
+        {
+          "name": "MEMBRO_B",
+          "description": "outro membro da categoria comum, com sessão própria"
+        },
+        {
+          "name": "FERRAMENTA_A",
+          "description": "ferramenta do acervo, disponível no início do caso"
+        }
+      ],
+      "steps": [
+        {
+          "step": 1,
+          "action": "Como MEMBRO_B, abrir a lista de ferramentas e localizar FERRAMENTA_A.",
+          "expected_result": "A ferramenta FERRAMENTA_A aparece como reservada para o outro membro, MEMBRO_B."
+        }
+      ],
+      "oracle_steps": [
+        1
+      ],
+      "postconditions": [],
+      "cleanup": [
+        "Cancelar as reservas que MEMBRO_A ainda tiver."
+      ],
+      "state_contract": "SELF_CLEANING",
+      "restoration": "SELF_CLEANING",
+      "request_contract": null,
+      "execution_variants": [],
+      "configuration_applicability": null,
+      "questions": [],
+      "trace": {
+        "requirement_refs": [
+          "REQ-001"
+        ],
+        "source_identifiers": [
+          "R1"
+        ],
+        "source_refs": [
+          {
+            "source": "docs/prd.md",
+            "reference": "R1"
+          },
+          {
+            "source": "docs/api.yaml",
+            "reference": "listTools"
+          }
+        ]
+      },
+      "lineage": {
+        "origin": "CANONICAL",
+        "state": "ACTIVE",
+        "aliases": [],
+        "superseded_by": null,
+        "consolidated_into": null,
+        "declared": {},
+        "maintenance": []
+      }
+    },
+    {
+      "export_key": "canonical:TC-003",
+      "case_id": "TC-003",
+      "definition_digest": "68a551d09af873cbd2d586aea39a38c37def700aede7d8f74e6f7373c0168f71",
+      "title": "Ferramenta já reservada não aceita reserva de outro membro",
+      "objective": "Confirmar que uma ferramenta não fica com dois membros.",
+      "priority": "CRITICAL",
+      "test_basis": "ACCEPTANCE",
+      "primary_type": "NEGATIVE",
+      "status": "READY",
+      "execution": {
+        "eligibility": "ELIGIBLE",
+        "blocking_questions": [],
+        "readiness": "READY",
+        "readiness_blockers": [],
+        "automation_suitability": "HIGH",
+        "automation_layer": "API"
+      },
+      "preconditions": [
+        "MEMBRO_A tem uma reserva ativa de FERRAMENTA_A.",
+        "MEMBRO_B não tem reservas."
+      ],
+      "test_data": [
+        {
+          "name": "MEMBRO_A",
+          "description": "membro da categoria comum, com sessão aberta"
+        },
+        {
+          "name": "MEMBRO_B",
+          "description": "outro membro da categoria comum, com sessão própria"
+        },
+        {
+          "name": "FERRAMENTA_A",
+          "description": "ferramenta do acervo, disponível no início do caso"
+        }
+      ],
+      "steps": [
+        {
+          "step": 1,
+          "action": "Como MEMBRO_B, enviar o pedido de reserva de FERRAMENTA_A.",
+          "expected_result": "O pedido é recusado porque a ferramenta está indisponível."
+        },
+        {
+          "step": 2,
+          "action": "Consultar as reservas de MEMBRO_B e depois as de MEMBRO_A.",
+          "expected_result": "Nenhuma reserva foi criada para o outro membro, MEMBRO_B, e a reserva do vizinho MEMBRO_A continua ativa."
+        }
+      ],
+      "oracle_steps": [
+        2
+      ],
+      "postconditions": [],
+      "cleanup": [
+        "Cancelar as reservas que MEMBRO_A e MEMBRO_B ainda tiver."
+      ],
+      "state_contract": "SELF_CLEANING",
+      "restoration": "SELF_CLEANING",
+      "request_contract": null,
+      "execution_variants": [],
+      "configuration_applicability": null,
+      "questions": [],
+      "trace": {
+        "requirement_refs": [
+          "REQ-002"
+        ],
+        "source_identifiers": [
+          "R2"
+        ],
+        "source_refs": [
+          {
+            "source": "docs/prd.md",
+            "reference": "R2"
+          },
+          {
+            "source": "docs/api.yaml",
+            "reference": "createReservation"
+          }
+        ]
+      },
+      "lineage": {
+        "origin": "CANONICAL",
+        "state": "ACTIVE",
+        "aliases": [],
+        "superseded_by": null,
+        "consolidated_into": null,
+        "declared": {},
+        "maintenance": []
+      }
+    },
+    {
+      "export_key": "canonical:TC-004",
+      "case_id": "TC-004",
+      "definition_digest": "49515cd8fc6319e71a674c76ef03a80d4d91429c4401624d32b4f57c53763063",
+      "title": "Membro comum não passa de 2 reservas",
+      "objective": "Confirmar o limite do membro comum.",
+      "priority": "HIGH",
+      "test_basis": "ACCEPTANCE",
+      "primary_type": "BOUNDARY",
+      "status": "READY",
+      "execution": {
+        "eligibility": "ELIGIBLE",
+        "blocking_questions": [],
+        "readiness": "READY",
+        "readiness_blockers": [],
+        "automation_suitability": "HIGH",
+        "automation_layer": "API"
+      },
+      "preconditions": [
+        "MEMBRO_A tem 2 reservas ativas: FERRAMENTA_A e FERRAMENTA_B.",
+        "FERRAMENTA_C está disponível."
+      ],
+      "test_data": [
+        {
+          "name": "MEMBRO_A",
+          "description": "membro da categoria comum, com sessão aberta"
+        },
+        {
+          "name": "FERRAMENTA_A",
+          "description": "ferramenta do acervo, disponível no início do caso"
+        },
+        {
+          "name": "FERRAMENTA_B",
+          "description": "segunda ferramenta do acervo, disponível no início"
+        },
+        {
+          "name": "FERRAMENTA_C",
+          "description": "terceira ferramenta do acervo, disponível no início"
+        }
+      ],
+      "steps": [
+        {
+          "step": 1,
+          "action": "Como MEMBRO_A, enviar o pedido de reserva de FERRAMENTA_C.",
+          "expected_result": "O pedido é recusado porque o limite foi atingido."
+        },
+        {
+          "step": 2,
+          "action": "Consultar as reservas de MEMBRO_A.",
+          "expected_result": "A terceira reserva não foi criada e o membro continua com 2 reservas: FERRAMENTA_A e FERRAMENTA_B."
+        }
+      ],
+      "oracle_steps": [
+        2
+      ],
+      "postconditions": [],
+      "cleanup": [
+        "Cancelar as reservas que MEMBRO_A ainda tiver."
+      ],
+      "state_contract": "SELF_CLEANING",
+      "restoration": "SELF_CLEANING",
+      "request_contract": null,
+      "execution_variants": [],
+      "configuration_applicability": null,
+      "questions": [],
+      "trace": {
+        "requirement_refs": [
+          "REQ-003"
+        ],
+        "source_identifiers": [
+          "R3"
+        ],
+        "source_refs": [
+          {
+            "source": "docs/prd.md",
+            "reference": "R3"
+          },
+          {
+            "source": "docs/limites.csv",
+            "reference": "linhas comum e voluntario"
+          },
+          {
+            "source": "docs/limites.csv",
+            "reference": "linha comum"
+          },
+          {
+            "source": "docs/api.yaml",
+            "reference": "createReservation"
+          }
+        ]
+      },
+      "lineage": {
+        "origin": "CANONICAL",
+        "state": "ACTIVE",
+        "aliases": [],
+        "superseded_by": null,
+        "consolidated_into": null,
+        "declared": {},
+        "maintenance": []
+      }
+    },
+    {
+      "export_key": "canonical:TC-005",
+      "case_id": "TC-005",
+      "definition_digest": "544527f7a771d8a5c9f344abf02b84c99a2712f16cb2fb3448c08af8cd5d77fe",
+      "title": "Voluntário não passa de 3 reservas",
+      "objective": "Confirmar o limite do voluntário.",
+      "priority": "HIGH",
+      "test_basis": "ACCEPTANCE",
+      "primary_type": "BOUNDARY",
+      "status": "READY",
+      "execution": {
+        "eligibility": "ELIGIBLE",
+        "blocking_questions": [],
+        "readiness": "READY",
+        "readiness_blockers": [],
+        "automation_suitability": "HIGH",
+        "automation_layer": "API"
+      },
+      "preconditions": [
+        "VOLUNTARIO_A tem 3 reservas ativas: FERRAMENTA_A, FERRAMENTA_B e FERRAMENTA_C.",
+        "FERRAMENTA_D está disponível."
+      ],
+      "test_data": [
+        {
+          "name": "VOLUNTARIO_A",
+          "description": "membro da categoria voluntário, com sessão aberta"
+        },
+        {
+          "name": "FERRAMENTA_A",
+          "description": "ferramenta do acervo, disponível no início do caso"
+        },
+        {
+          "name": "FERRAMENTA_B",
+          "description": "segunda ferramenta do acervo, disponível no início"
+        },
+        {
+          "name": "FERRAMENTA_C",
+          "description": "terceira ferramenta do acervo, disponível no início"
+        },
+        {
+          "name": "FERRAMENTA_D",
+          "description": "quarta ferramenta do acervo, disponível no início"
+        }
+      ],
+      "steps": [
+        {
+          "step": 1,
+          "action": "Como VOLUNTARIO_A, enviar o pedido de reserva de FERRAMENTA_D.",
+          "expected_result": "O pedido é recusado porque o limite foi atingido."
+        },
+        {
+          "step": 2,
+          "action": "Consultar as reservas de VOLUNTARIO_A.",
+          "expected_result": "A quarta reserva não foi criada e o voluntário continua com 3 reservas."
+        }
+      ],
+      "oracle_steps": [
+        2
+      ],
+      "postconditions": [],
+      "cleanup": [
+        "Cancelar as reservas que VOLUNTARIO_A ainda tiver."
+      ],
+      "state_contract": "SELF_CLEANING",
+      "restoration": "SELF_CLEANING",
+      "request_contract": null,
+      "execution_variants": [],
+      "configuration_applicability": null,
+      "questions": [
+        {
+          "id": "Q-003",
+          "question": "O que acontece com o voluntário que já tinha 4 reservas quando o limite passou a 3?",
+          "blocking": false,
+          "impact": "EXPECTED_RESULT"
+        }
+      ],
+      "trace": {
+        "requirement_refs": [
+          "REQ-003"
+        ],
+        "source_identifiers": [
+          "R3"
+        ],
+        "source_refs": [
+          {
+            "source": "adr-001.md",
+            "reference": "corpo"
+          },
+          {
+            "source": "docs/prd.md",
+            "reference": "R3"
+          },
+          {
+            "source": "docs/limites.csv",
+            "reference": "linhas comum e voluntario"
+          },
+          {
+            "source": "docs/limites.csv",
+            "reference": "linha voluntario"
+          },
+          {
+            "source": "docs/api.yaml",
+            "reference": "createReservation"
+          }
+        ]
+      },
+      "lineage": {
+        "origin": "CANONICAL",
+        "state": "ACTIVE",
+        "aliases": [],
+        "superseded_by": null,
+        "consolidated_into": null,
+        "declared": {
+          "change_kind": "UPDATE"
+        },
+        "maintenance": [
+          {
+            "adr_run_id": "adr-001",
+            "action": "UPDATE",
+            "intent": null,
+            "previous_definition_digest": "88d70fa00f87f37328fcbdbf73b7e0e344bc35e85bf7debb4502a804c7d36aa2",
+            "effective_definition_digest": "544527f7a771d8a5c9f344abf02b84c99a2712f16cb2fb3448c08af8cd5d77fe"
+          }
+        ]
+      }
+    },
+    {
+      "export_key": "canonical:TC-006",
+      "case_id": "TC-006",
+      "definition_digest": "2a739bd649a14a2ad8012b283828ae14674e8c658da5eecb6446dd9ea6570a84",
+      "title": "Pedido repetido não cria segunda reserva",
+      "objective": "Confirmar que repetir o pedido não duplica a reserva.",
+      "priority": "HIGH",
+      "test_basis": "ACCEPTANCE",
+      "primary_type": "IDEMPOTENCY",
+      "status": "READY",
+      "execution": {
+        "eligibility": "ELIGIBLE",
+        "blocking_questions": [],
+        "readiness": "READY",
+        "readiness_blockers": [],
+        "automation_suitability": "HIGH",
+        "automation_layer": "API"
+      },
+      "preconditions": [
+        "MEMBRO_A não tem reservas.",
+        "FERRAMENTA_A está disponível."
+      ],
+      "test_data": [
+        {
+          "name": "MEMBRO_A",
+          "description": "membro da categoria comum, com sessão aberta"
+        },
+        {
+          "name": "FERRAMENTA_A",
+          "description": "ferramenta do acervo, disponível no início do caso"
+        }
+      ],
+      "steps": [
+        {
+          "step": 1,
+          "action": "Como MEMBRO_A, enviar o pedido de reserva de FERRAMENTA_A.",
+          "expected_result": "A reserva de FERRAMENTA_A é criada para MEMBRO_A."
+        },
+        {
+          "step": 2,
+          "action": "Como MEMBRO_A, enviar o mesmo pedido de reserva de FERRAMENTA_A outra vez.",
+          "expected_result": "A resposta devolve a reserva que já existe."
+        },
+        {
+          "step": 3,
+          "action": "Consultar as reservas de MEMBRO_A.",
+          "expected_result": "O membro continua com uma única reserva dessa ferramenta, FERRAMENTA_A."
+        }
+      ],
+      "oracle_steps": [
+        3
+      ],
+      "postconditions": [],
+      "cleanup": [
+        "Cancelar as reservas que MEMBRO_A ainda tiver."
+      ],
+      "state_contract": "SELF_CLEANING",
+      "restoration": "SELF_CLEANING",
+      "request_contract": null,
+      "execution_variants": [],
+      "configuration_applicability": null,
+      "questions": [],
+      "trace": {
+        "requirement_refs": [
+          "REQ-004"
+        ],
+        "source_identifiers": [
+          "R4"
+        ],
+        "source_refs": [
+          {
+            "source": "docs/prd.md",
+            "reference": "R4"
+          },
+          {
+            "source": "docs/api.yaml",
+            "reference": "createReservation"
+          }
+        ]
+      },
+      "lineage": {
+        "origin": "CANONICAL",
+        "state": "ACTIVE",
+        "aliases": [],
+        "superseded_by": null,
+        "consolidated_into": null,
+        "declared": {},
+        "maintenance": []
+      }
+    },
+    {
+      "export_key": "canonical:TC-007",
+      "case_id": "TC-007",
+      "definition_digest": "a46ad3ac76a5ca5e77ea0c78dcb4f60c7851756549281e64341918de4807cafe",
+      "title": "Cancelar a própria reserva",
+      "objective": "Confirmar que o membro encerra a própria reserva.",
+      "priority": "HIGH",
+      "test_basis": "ACCEPTANCE",
+      "primary_type": "FUNCTIONAL",
+      "status": "READY",
+      "execution": {
+        "eligibility": "ELIGIBLE",
+        "blocking_questions": [],
+        "readiness": "READY",
+        "readiness_blockers": [],
+        "automation_suitability": "HIGH",
+        "automation_layer": "UI"
+      },
+      "preconditions": [
+        "MEMBRO_A tem uma reserva ativa de FERRAMENTA_A.",
+        "A tela Minhas reservas de MEMBRO_A está aberta."
+      ],
+      "test_data": [
+        {
+          "name": "MEMBRO_A",
+          "description": "membro da categoria comum, com sessão aberta"
+        },
+        {
+          "name": "FERRAMENTA_A",
+          "description": "ferramenta do acervo, disponível no início do caso"
+        }
+      ],
+      "steps": [
+        {
+          "step": 1,
+          "action": "Como MEMBRO_A, cancelar a reserva de FERRAMENTA_A.",
+          "expected_result": "A reserva de FERRAMENTA_A deixa de aparecer na lista de reservas do membro."
+        }
+      ],
+      "oracle_steps": [
+        1
+      ],
+      "postconditions": [],
+      "cleanup": [
+        "Conferir que FERRAMENTA_A está disponível."
+      ],
+      "state_contract": "SELF_CLEANING",
+      "restoration": "SELF_CLEANING",
+      "request_contract": null,
+      "execution_variants": [],
+      "configuration_applicability": null,
+      "questions": [],
+      "trace": {
+        "requirement_refs": [
+          "REQ-005"
+        ],
+        "source_identifiers": [
+          "R5"
+        ],
+        "source_refs": [
+          {
+            "source": "docs/prd.md",
+            "reference": "R5"
+          },
+          {
+            "source": "docs/api.yaml",
+            "reference": "cancelReservation"
+          }
+        ]
+      },
+      "lineage": {
+        "origin": "CANONICAL",
+        "state": "ACTIVE",
+        "aliases": [],
+        "superseded_by": null,
+        "consolidated_into": null,
+        "declared": {},
+        "maintenance": []
+      }
+    },
+    {
+      "export_key": "canonical:TC-008",
+      "case_id": "TC-008",
+      "definition_digest": "9161f204215377c900c504034581b08a2146e764a49473cc9fe074bc94895a11",
+      "title": "Membro que não é zelador não cancela a reserva de outra pessoa",
+      "objective": "Confirmar que só o zelador cancela a reserva alheia.",
+      "priority": "CRITICAL",
+      "test_basis": "ACCEPTANCE",
+      "primary_type": "AUTHORIZATION",
+      "status": "READY",
+      "execution": {
+        "eligibility": "ELIGIBLE",
+        "blocking_questions": [],
+        "readiness": "READY",
+        "readiness_blockers": [],
+        "automation_suitability": "HIGH",
+        "automation_layer": "API"
+      },
+      "preconditions": [
+        "MEMBRO_A tem uma reserva ativa de FERRAMENTA_A.",
+        "MEMBRO_B não tem o papel de zelador."
+      ],
+      "test_data": [
+        {
+          "name": "MEMBRO_A",
+          "description": "membro da categoria comum, com sessão aberta"
+        },
+        {
+          "name": "MEMBRO_B",
+          "description": "outro membro da categoria comum, com sessão própria"
+        },
+        {
+          "name": "FERRAMENTA_A",
+          "description": "ferramenta do acervo, disponível no início do caso"
+        }
+      ],
+      "steps": [
+        {
+          "step": 1,
+          "action": "Como MEMBRO_B, enviar o pedido de cancelamento da reserva de MEMBRO_A.",
+          "expected_result": "O cancelamento é recusado porque MEMBRO_B não pode cancelar essa reserva."
+        },
+        {
+          "step": 2,
+          "action": "Consultar as reservas de MEMBRO_A.",
+          "expected_result": "O cancelamento foi recusado e a reserva do vizinho MEMBRO_A continua ativa."
+        }
+      ],
+      "oracle_steps": [
+        2
+      ],
+      "postconditions": [],
+      "cleanup": [
+        "Cancelar as reservas que MEMBRO_A ainda tiver."
+      ],
+      "state_contract": "SELF_CLEANING",
+      "restoration": "SELF_CLEANING",
+      "request_contract": null,
+      "execution_variants": [],
+      "configuration_applicability": null,
+      "questions": [],
+      "trace": {
+        "requirement_refs": [
+          "REQ-006"
+        ],
+        "source_identifiers": [
+          "R6"
+        ],
+        "source_refs": [
+          {
+            "source": "docs/prd.md",
+            "reference": "R6"
+          },
+          {
+            "source": "docs/api.yaml",
+            "reference": "cancelReservation"
+          }
+        ]
+      },
+      "lineage": {
+        "origin": "CANONICAL",
+        "state": "ACTIVE",
+        "aliases": [],
+        "superseded_by": null,
+        "consolidated_into": null,
+        "declared": {},
+        "maintenance": []
+      }
+    },
+    {
+      "export_key": "canonical:TC-009",
+      "case_id": "TC-009",
+      "definition_digest": "3a019ceba9d37282695fc85ec5c83d0854ccaeacdc2ebeefe247e59af48d1f88",
+      "title": "Zelador cancela a reserva de outra pessoa",
+      "objective": "Confirmar que o zelador encerra a reserva de um membro.",
+      "priority": "MEDIUM",
+      "test_basis": "ACCEPTANCE",
+      "primary_type": "AUTHORIZATION",
+      "status": "READY",
+      "execution": {
+        "eligibility": "ELIGIBLE",
+        "blocking_questions": [],
+        "readiness": "READY",
+        "readiness_blockers": [],
+        "automation_suitability": "HIGH",
+        "automation_layer": "API"
+      },
+      "preconditions": [
+        "MEMBRO_A tem uma reserva ativa de FERRAMENTA_A.",
+        "ZELADOR_A tem a própria sessão aberta."
+      ],
+      "test_data": [
+        {
+          "name": "MEMBRO_A",
+          "description": "membro da categoria comum, com sessão aberta"
+        },
+        {
+          "name": "ZELADOR_A",
+          "description": "pessoa com o papel de zelador, com sessão aberta"
+        },
+        {
+          "name": "FERRAMENTA_A",
+          "description": "ferramenta do acervo, disponível no início do caso"
+        }
+      ],
+      "steps": [
+        {
+          "step": 1,
+          "action": "Como ZELADOR_A, enviar o pedido de cancelamento da reserva de MEMBRO_A.",
+          "expected_result": "O cancelamento é aceito."
+        },
+        {
+          "step": 2,
+          "action": "Consultar as reservas de MEMBRO_A.",
+          "expected_result": "A reserva de FERRAMENTA_A deixou de aparecer na lista de reservas do membro."
+        }
+      ],
+      "oracle_steps": [
+        2
+      ],
+      "postconditions": [],
+      "cleanup": [
+        "Conferir que FERRAMENTA_A está disponível."
+      ],
+      "state_contract": "SELF_CLEANING",
+      "restoration": "SELF_CLEANING",
+      "request_contract": null,
+      "execution_variants": [],
+      "configuration_applicability": null,
+      "questions": [],
+      "trace": {
+        "requirement_refs": [
+          "REQ-006"
+        ],
+        "source_identifiers": [
+          "R6"
+        ],
+        "source_refs": [
+          {
+            "source": "docs/prd.md",
+            "reference": "R6"
+          },
+          {
+            "source": "docs/api.yaml",
+            "reference": "cancelReservation"
+          }
+        ]
+      },
+      "lineage": {
+        "origin": "CANONICAL",
+        "state": "ACTIVE",
+        "aliases": [],
+        "superseded_by": null,
+        "consolidated_into": null,
+        "declared": {},
+        "maintenance": []
+      }
+    },
+    {
+      "export_key": "canonical:TC-010",
+      "case_id": "TC-010",
+      "definition_digest": "9b83e11133c08d40555e8fbc82e0cef7e26a3d492fe34b2161bcd9a00a6ef9bd",
+      "title": "Ferramenta volta a ficar disponível depois do cancelamento",
+      "objective": "Confirmar que o cancelamento libera a ferramenta.",
+      "priority": "CRITICAL",
+      "test_basis": "ACCEPTANCE",
+      "primary_type": "STATE_TRANSITION",
+      "status": "READY",
+      "execution": {
+        "eligibility": "ELIGIBLE",
+        "blocking_questions": [],
+        "readiness": "READY",
+        "readiness_blockers": [],
+        "automation_suitability": "HIGH",
+        "automation_layer": "UI"
+      },
+      "preconditions": [
+        "MEMBRO_A tem uma reserva ativa de FERRAMENTA_A."
+      ],
+      "test_data": [
+        {
+          "name": "MEMBRO_A",
+          "description": "membro da categoria comum, com sessão aberta"
+        },
+        {
+          "name": "FERRAMENTA_A",
+          "description": "ferramenta do acervo, disponível no início do caso"
+        }
+      ],
+      "steps": [
+        {
+          "step": 1,
+          "action": "Como MEMBRO_A, cancelar a reserva de FERRAMENTA_A em Minhas reservas.",
+          "expected_result": "A reserva sai da lista de MEMBRO_A."
+        },
+        {
+          "step": 2,
+          "action": "Como MEMBRO_A, abrir a lista de ferramentas e localizar FERRAMENTA_A.",
+          "expected_result": "A ferramenta FERRAMENTA_A aparece como disponível na lista de ferramentas."
+        }
+      ],
+      "oracle_steps": [
+        2
+      ],
+      "postconditions": [],
+      "cleanup": [
+        "Conferir que FERRAMENTA_A está disponível."
+      ],
+      "state_contract": "SELF_CLEANING",
+      "restoration": "SELF_CLEANING",
+      "request_contract": null,
+      "execution_variants": [],
+      "configuration_applicability": null,
+      "questions": [],
+      "trace": {
+        "requirement_refs": [
+          "REQ-007"
+        ],
+        "source_identifiers": [
+          "R7"
+        ],
+        "source_refs": [
+          {
+            "source": "docs/prd.md",
+            "reference": "R7"
+          },
+          {
+            "source": "docs/api.yaml",
+            "reference": "listTools"
+          }
+        ]
+      },
+      "lineage": {
+        "origin": "CANONICAL",
+        "state": "ACTIVE",
+        "aliases": [],
+        "superseded_by": null,
+        "consolidated_into": null,
+        "declared": {},
+        "maintenance": []
+      }
+    },
+    {
+      "export_key": "canonical:TC-011",
+      "case_id": "TC-011",
+      "definition_digest": "fe2319efcf7e1e7dfc469981c5590d9c43fd153f37fb45b26d65f73f52c4db7f",
+      "title": "Abrir Minhas reservas pelo menu na tela normal",
+      "objective": "Confirmar o caminho do menu na tela normal.",
+      "priority": "MEDIUM",
+      "test_basis": "ACCEPTANCE",
+      "primary_type": "FUNCTIONAL",
+      "status": "READY",
+      "execution": {
+        "eligibility": "ELIGIBLE",
+        "blocking_questions": [],
+        "readiness": "READY",
+        "readiness_blockers": [],
+        "automation_suitability": "HIGH",
+        "automation_layer": "UI"
+      },
+      "preconditions": [
+        "MEMBRO_A tem uma reserva ativa de FERRAMENTA_A.",
+        "A lista de ferramentas está aberta na tela normal para MEMBRO_A."
+      ],
+      "test_data": [
+        {
+          "name": "MEMBRO_A",
+          "description": "membro da categoria comum, com sessão aberta"
+        },
+        {
+          "name": "FERRAMENTA_A",
+          "description": "ferramenta do acervo, disponível no início do caso"
+        }
+      ],
+      "steps": [
+        {
+          "step": 1,
+          "action": "Como MEMBRO_A, escolher o item Minhas reservas no menu.",
+          "expected_result": "A lista das reservas do membro é aberta com a reserva ativa de FERRAMENTA_A."
+        }
+      ],
+      "oracle_steps": [
+        1
+      ],
+      "postconditions": [],
+      "cleanup": [
+        "Cancelar as reservas que MEMBRO_A ainda tiver."
+      ],
+      "state_contract": "SELF_CLEANING",
+      "restoration": "SELF_CLEANING",
+      "request_contract": null,
+      "execution_variants": [],
+      "configuration_applicability": null,
+      "questions": [],
+      "trace": {
+        "requirement_refs": [
+          "REQ-008"
+        ],
+        "source_identifiers": [],
+        "source_refs": [
+          {
+            "source": "docs/prd.md",
+            "reference": "Ver as próprias reservas"
+          }
+        ]
+      },
+      "lineage": {
+        "origin": "CANONICAL",
+        "state": "ACTIVE",
+        "aliases": [],
+        "superseded_by": null,
+        "consolidated_into": null,
+        "declared": {},
+        "maintenance": []
+      }
+    },
+    {
+      "export_key": "canonical:TC-012",
+      "case_id": "TC-012",
+      "definition_digest": "b56aba4e60959bf5414948f3f6b35a158a991cb95e51930b60f3f2b28d3ff7dd",
+      "title": "Abrir Minhas reservas pelo menu na tela compacta",
+      "objective": "Confirmar o caminho do menu na tela compacta.",
+      "priority": "HIGH",
+      "test_basis": "ACCEPTANCE",
+      "primary_type": "FUNCTIONAL",
+      "status": "READY",
+      "execution": {
+        "eligibility": "ELIGIBLE",
+        "blocking_questions": [],
+        "readiness": "READY",
+        "readiness_blockers": [],
+        "automation_suitability": "HIGH",
+        "automation_layer": "UI"
+      },
+      "preconditions": [
+        "MEMBRO_A tem uma reserva ativa de FERRAMENTA_A.",
+        "A lista de ferramentas está aberta na tela compacta para MEMBRO_A."
+      ],
+      "test_data": [
+        {
+          "name": "MEMBRO_A",
+          "description": "membro da categoria comum, com sessão aberta"
+        },
+        {
+          "name": "FERRAMENTA_A",
+          "description": "ferramenta do acervo, disponível no início do caso"
+        }
+      ],
+      "steps": [
+        {
+          "step": 1,
+          "action": "Como MEMBRO_A, escolher o item Minhas reservas no menu da tela compacta.",
+          "expected_result": "A lista das reservas do membro é aberta com a reserva ativa de FERRAMENTA_A."
+        }
+      ],
+      "oracle_steps": [
+        1
+      ],
+      "postconditions": [],
+      "cleanup": [
+        "Cancelar as reservas que MEMBRO_A ainda tiver."
+      ],
+      "state_contract": "SELF_CLEANING",
+      "restoration": "SELF_CLEANING",
+      "request_contract": null,
+      "execution_variants": [],
+      "configuration_applicability": null,
+      "questions": [],
+      "trace": {
+        "requirement_refs": [
+          "REQ-008"
+        ],
+        "source_identifiers": [],
+        "source_refs": [
+          {
+            "source": "docs/prd.md",
+            "reference": "Ver as próprias reservas"
+          }
+        ]
+      },
+      "lineage": {
+        "origin": "CANONICAL",
+        "state": "ACTIVE",
+        "aliases": [],
+        "superseded_by": null,
+        "consolidated_into": null,
+        "declared": {},
+        "maintenance": []
+      }
+    },
+    {
+      "export_key": "canonical:TC-013",
+      "case_id": "TC-013",
+      "definition_digest": "d6125537adc9a7dd4700197d815988a479affce3d1a413e07879553b45299eb5",
+      "title": "Segunda reserva do membro comum é aceita",
+      "objective": "Confirmar que o limite do membro comum não corta cedo demais.",
+      "priority": "HIGH",
+      "test_basis": "DERIVED",
+      "primary_type": "BOUNDARY",
+      "status": "READY",
+      "execution": {
+        "eligibility": "ELIGIBLE",
+        "blocking_questions": [],
+        "readiness": "READY",
+        "readiness_blockers": [],
+        "automation_suitability": "HIGH",
+        "automation_layer": "API"
+      },
+      "preconditions": [
+        "MEMBRO_A tem 1 reserva ativa, de FERRAMENTA_A.",
+        "FERRAMENTA_B está disponível."
+      ],
+      "test_data": [
+        {
+          "name": "MEMBRO_A",
+          "description": "membro da categoria comum, com sessão aberta"
+        },
+        {
+          "name": "FERRAMENTA_A",
+          "description": "ferramenta do acervo, disponível no início do caso"
+        },
+        {
+          "name": "FERRAMENTA_B",
+          "description": "segunda ferramenta do acervo, disponível no início"
+        }
+      ],
+      "steps": [
+        {
+          "step": 1,
+          "action": "Como MEMBRO_A, enviar o pedido de reserva de FERRAMENTA_B.",
+          "expected_result": "A reserva de FERRAMENTA_B é criada."
+        },
+        {
+          "step": 2,
+          "action": "Consultar as reservas de MEMBRO_A.",
+          "expected_result": "O membro passou a ter 2 reservas ativas: FERRAMENTA_A e FERRAMENTA_B."
+        }
+      ],
+      "oracle_steps": [
+        2
+      ],
+      "postconditions": [],
+      "cleanup": [
+        "Cancelar as reservas que MEMBRO_A ainda tiver."
+      ],
+      "state_contract": "SELF_CLEANING",
+      "restoration": "SELF_CLEANING",
+      "request_contract": null,
+      "execution_variants": [],
+      "configuration_applicability": null,
+      "questions": [],
+      "trace": {
+        "requirement_refs": [
+          "REQ-003"
+        ],
+        "source_identifiers": [
+          "R3"
+        ],
+        "source_refs": [
+          {
+            "source": "docs/prd.md",
+            "reference": "R3"
+          },
+          {
+            "source": "docs/limites.csv",
+            "reference": "linhas comum e voluntario"
+          },
+          {
+            "source": "docs/limites.csv",
+            "reference": "linha comum"
+          },
+          {
+            "source": "docs/api.yaml",
+            "reference": "createReservation"
+          }
+        ]
+      },
+      "lineage": {
+        "origin": "CANONICAL",
+        "state": "ACTIVE",
+        "aliases": [],
+        "superseded_by": null,
+        "consolidated_into": null,
+        "declared": {},
+        "maintenance": []
+      }
+    },
+    {
+      "export_key": "canonical:TC-014",
+      "case_id": "TC-014",
+      "definition_digest": "1bcaee02f88bc968b4ba6bd0683b33264382317e74cf90f3471ce59c3568e17d",
+      "title": "Terceira reserva do voluntário é aceita",
+      "objective": "Confirmar que o limite do voluntário não corta cedo demais.",
+      "priority": "HIGH",
+      "test_basis": "DERIVED",
+      "primary_type": "BOUNDARY",
+      "status": "READY",
+      "execution": {
+        "eligibility": "ELIGIBLE",
+        "blocking_questions": [],
+        "readiness": "READY",
+        "readiness_blockers": [],
+        "automation_suitability": "HIGH",
+        "automation_layer": "API"
+      },
+      "preconditions": [
+        "VOLUNTARIO_A tem 2 reservas ativas: FERRAMENTA_A e FERRAMENTA_B.",
+        "FERRAMENTA_C está disponível."
+      ],
+      "test_data": [
+        {
+          "name": "VOLUNTARIO_A",
+          "description": "membro da categoria voluntário, com sessão aberta"
+        },
+        {
+          "name": "FERRAMENTA_A",
+          "description": "ferramenta do acervo, disponível no início do caso"
+        },
+        {
+          "name": "FERRAMENTA_B",
+          "description": "segunda ferramenta do acervo, disponível no início"
+        },
+        {
+          "name": "FERRAMENTA_C",
+          "description": "terceira ferramenta do acervo, disponível no início"
+        }
+      ],
+      "steps": [
+        {
+          "step": 1,
+          "action": "Como VOLUNTARIO_A, enviar o pedido de reserva de FERRAMENTA_C.",
+          "expected_result": "A reserva de FERRAMENTA_C é criada."
+        },
+        {
+          "step": 2,
+          "action": "Consultar as reservas de VOLUNTARIO_A.",
+          "expected_result": "O voluntário passou a ter 3 reservas ativas."
+        }
+      ],
+      "oracle_steps": [
+        2
+      ],
+      "postconditions": [],
+      "cleanup": [
+        "Cancelar as reservas que VOLUNTARIO_A ainda tiver."
+      ],
+      "state_contract": "SELF_CLEANING",
+      "restoration": "SELF_CLEANING",
+      "request_contract": null,
+      "execution_variants": [],
+      "configuration_applicability": null,
+      "questions": [],
+      "trace": {
+        "requirement_refs": [
+          "REQ-003"
+        ],
+        "source_identifiers": [
+          "R3"
+        ],
+        "source_refs": [
+          {
+            "source": "adr-001.md",
+            "reference": "corpo"
+          },
+          {
+            "source": "docs/prd.md",
+            "reference": "R3"
+          },
+          {
+            "source": "docs/limites.csv",
+            "reference": "linhas comum e voluntario"
+          },
+          {
+            "source": "docs/limites.csv",
+            "reference": "linha voluntario"
+          },
+          {
+            "source": "docs/api.yaml",
+            "reference": "createReservation"
+          }
+        ]
+      },
+      "lineage": {
+        "origin": "CANONICAL",
+        "state": "ACTIVE",
+        "aliases": [],
+        "superseded_by": null,
+        "consolidated_into": null,
+        "declared": {
+          "change_kind": "UPDATE"
+        },
+        "maintenance": [
+          {
+            "adr_run_id": "adr-001",
+            "action": "UPDATE",
+            "intent": null,
+            "previous_definition_digest": "f25eb33a9e2ea536b1e17afb6c8e32b629505fbddb35404f7fea83e5c63d23aa",
+            "effective_definition_digest": "1bcaee02f88bc968b4ba6bd0683b33264382317e74cf90f3471ce59c3568e17d"
+          }
+        ]
+      }
+    },
+    {
+      "export_key": "canonical:TC-015",
+      "case_id": "TC-015",
+      "definition_digest": "9d5fac670198b25f159f0b0d475dc280267336d4eda122a4580dd105cd7824cd",
+      "title": "Pedido idêntico enviado em paralelo cria uma só reserva",
+      "objective": "Confirmar que o envio duplicado simultâneo não cria duas reservas.",
+      "priority": "MEDIUM",
+      "test_basis": "DERIVED",
+      "primary_type": "CONCURRENCY",
+      "status": "READY",
+      "execution": {
+        "eligibility": "ELIGIBLE",
+        "blocking_questions": [],
+        "readiness": "READY",
+        "readiness_blockers": [],
+        "automation_suitability": "HIGH",
+        "automation_layer": "API"
+      },
+      "preconditions": [
+        "MEMBRO_A não tem reservas.",
+        "FERRAMENTA_A está disponível."
+      ],
+      "test_data": [
+        {
+          "name": "MEMBRO_A",
+          "description": "membro da categoria comum, com sessão aberta"
+        },
+        {
+          "name": "FERRAMENTA_A",
+          "description": "ferramenta do acervo, disponível no início do caso"
+        }
+      ],
+      "steps": [
+        {
+          "step": 1,
+          "action": "Como MEMBRO_A, enviar dois pedidos idênticos POST /api/reservations de FERRAMENTA_A ao mesmo tempo.",
+          "expected_result": "Os dois pedidos recebem resposta e apontam para a mesma reserva."
+        },
+        {
+          "step": 2,
+          "action": "Consultar as reservas de MEMBRO_A.",
+          "expected_result": "O membro ficou com uma única reserva dessa ferramenta, FERRAMENTA_A."
+        }
+      ],
+      "oracle_steps": [
+        2
+      ],
+      "postconditions": [],
+      "cleanup": [
+        "Cancelar as reservas que MEMBRO_A ainda tiver."
+      ],
+      "state_contract": "SELF_CLEANING",
+      "restoration": "SELF_CLEANING",
+      "request_contract": {
+        "method": "POST",
+        "endpoint": "/api/reservations",
+        "parameters": [
+          "X-User"
+        ],
+        "body": "{\"tool\": FERRAMENTA_A}",
+        "fixture_pool": "MEMBRO_A e FERRAMENTA_A",
+        "varies": [
+          "nada: os dois pedidos são idênticos"
+        ],
+        "measurements": [
+          "quantidade de reservas de MEMBRO_A para FERRAMENTA_A"
+        ]
+      },
+      "execution_variants": [],
+      "configuration_applicability": null,
+      "questions": [],
+      "trace": {
+        "requirement_refs": [
+          "REQ-004"
+        ],
+        "source_identifiers": [
+          "R4"
+        ],
+        "source_refs": [
+          {
+            "source": "docs/prd.md",
+            "reference": "R4"
+          },
+          {
+            "source": "docs/api.yaml",
+            "reference": "createReservation"
+          }
+        ]
+      },
+      "lineage": {
+        "origin": "CANONICAL",
+        "state": "ACTIVE",
+        "aliases": [],
+        "superseded_by": null,
+        "consolidated_into": null,
+        "declared": {},
+        "maintenance": []
+      }
+    },
+    {
+      "export_key": "canonical:TC-016",
+      "case_id": "TC-016",
+      "definition_digest": "a9de927236a3f35b1f550ceabd7b115415d83b4bc6057f3cc4ca2a3acfa59e9d",
+      "title": "Dois membros disputam a mesma ferramenta e só um consegue",
+      "objective": "Confirmar que a disputa simultânea não gera reserva dupla.",
+      "priority": "HIGH",
+      "test_basis": "DERIVED",
+      "primary_type": "RACE_CONDITION",
+      "status": "READY",
+      "execution": {
+        "eligibility": "ELIGIBLE",
+        "blocking_questions": [],
+        "readiness": "READY",
+        "readiness_blockers": [],
+        "automation_suitability": "HIGH",
+        "automation_layer": "API"
+      },
+      "preconditions": [
+        "MEMBRO_A e MEMBRO_B não têm reservas.",
+        "FERRAMENTA_A está disponível."
+      ],
+      "test_data": [
+        {
+          "name": "MEMBRO_A",
+          "description": "membro da categoria comum, com sessão aberta"
+        },
+        {
+          "name": "MEMBRO_B",
+          "description": "outro membro da categoria comum, com sessão própria"
+        },
+        {
+          "name": "FERRAMENTA_A",
+          "description": "ferramenta do acervo, disponível no início do caso"
+        }
+      ],
+      "steps": [
+        {
+          "step": 1,
+          "action": "Enviar ao mesmo tempo um pedido POST /api/reservations de FERRAMENTA_A como MEMBRO_A e outro como MEMBRO_B.",
+          "expected_result": "Um pedido cria a reserva e o outro é recusado porque a ferramenta está indisponível."
+        },
+        {
+          "step": 2,
+          "action": "Consultar as reservas de MEMBRO_A e de MEMBRO_B.",
+          "expected_result": "Só um dos dois membros ficou com a reserva da ferramenta FERRAMENTA_A."
+        }
+      ],
+      "oracle_steps": [
+        2
+      ],
+      "postconditions": [],
+      "cleanup": [
+        "Cancelar as reservas que MEMBRO_A e MEMBRO_B ainda tiver."
+      ],
+      "state_contract": "SELF_CLEANING",
+      "restoration": "SELF_CLEANING",
+      "request_contract": {
+        "method": "POST",
+        "endpoint": "/api/reservations",
+        "parameters": [
+          "X-User"
+        ],
+        "body": "{\"tool\": FERRAMENTA_A}",
+        "fixture_pool": "MEMBRO_A, MEMBRO_B e FERRAMENTA_A",
+        "varies": [
+          "o membro que pede"
+        ],
+        "measurements": [
+          "quantidade de reservas de FERRAMENTA_A somando os dois membros"
+        ]
+      },
+      "execution_variants": [],
+      "configuration_applicability": null,
+      "questions": [],
+      "trace": {
+        "requirement_refs": [
+          "REQ-002"
+        ],
+        "source_identifiers": [
+          "R2"
+        ],
+        "source_refs": [
+          {
+            "source": "docs/prd.md",
+            "reference": "R2"
+          },
+          {
+            "source": "docs/api.yaml",
+            "reference": "createReservation"
+          }
+        ]
+      },
+      "lineage": {
+        "origin": "CANONICAL",
+        "state": "ACTIVE",
+        "aliases": [],
+        "superseded_by": null,
+        "consolidated_into": null,
+        "declared": {},
+        "maintenance": []
+      }
+    },
+    {
+      "export_key": "canonical:TC-017",
+      "case_id": "TC-017",
+      "definition_digest": "f8a0d3c3e0cf33f8daab3a14e8851945e3141a95782926e169cb137ef7bef1b0",
+      "title": "Cancelar libera vaga no limite do membro",
+      "objective": "Confirmar que uma reserva cancelada não conta mais no limite.",
+      "priority": "HIGH",
+      "test_basis": "DERIVED",
+      "primary_type": "STATE_TRANSITION",
+      "status": "READY",
+      "execution": {
+        "eligibility": "ELIGIBLE",
+        "blocking_questions": [],
+        "readiness": "READY",
+        "readiness_blockers": [],
+        "automation_suitability": "HIGH",
+        "automation_layer": "API"
+      },
+      "preconditions": [
+        "MEMBRO_A tem 2 reservas ativas: FERRAMENTA_A e FERRAMENTA_B.",
+        "FERRAMENTA_C está disponível."
+      ],
+      "test_data": [
+        {
+          "name": "MEMBRO_A",
+          "description": "membro da categoria comum, com sessão aberta"
+        },
+        {
+          "name": "FERRAMENTA_A",
+          "description": "ferramenta do acervo, disponível no início do caso"
+        },
+        {
+          "name": "FERRAMENTA_B",
+          "description": "segunda ferramenta do acervo, disponível no início"
+        },
+        {
+          "name": "FERRAMENTA_C",
+          "description": "terceira ferramenta do acervo, disponível no início"
+        }
+      ],
+      "steps": [
+        {
+          "step": 1,
+          "action": "Como MEMBRO_A, cancelar a reserva de FERRAMENTA_A.",
+          "expected_result": "MEMBRO_A fica com 1 reserva ativa, de FERRAMENTA_B."
+        },
+        {
+          "step": 2,
+          "action": "Como MEMBRO_A, enviar o pedido de reserva de FERRAMENTA_C.",
+          "expected_result": "A reserva de FERRAMENTA_C é criada."
+        },
+        {
+          "step": 3,
+          "action": "Consultar as reservas de MEMBRO_A.",
+          "expected_result": "A nova reserva foi criada e o membro continua com 2 reservas ativas: FERRAMENTA_B e FERRAMENTA_C."
+        }
+      ],
+      "oracle_steps": [
+        3
+      ],
+      "postconditions": [],
+      "cleanup": [
+        "Cancelar as reservas que MEMBRO_A ainda tiver."
+      ],
+      "state_contract": "SELF_CLEANING",
+      "restoration": "SELF_CLEANING",
+      "request_contract": null,
+      "execution_variants": [],
+      "configuration_applicability": null,
+      "questions": [],
+      "trace": {
+        "requirement_refs": [
+          "REQ-003",
+          "REQ-007"
+        ],
+        "source_identifiers": [
+          "R3",
+          "R7"
+        ],
+        "source_refs": [
+          {
+            "source": "docs/prd.md",
+            "reference": "R3"
+          },
+          {
+            "source": "docs/limites.csv",
+            "reference": "linhas comum e voluntario"
+          },
+          {
+            "source": "docs/prd.md",
+            "reference": "R7"
+          },
+          {
+            "source": "docs/prd.md",
+            "reference": "R3 e R7"
+          },
+          {
+            "source": "docs/api.yaml",
+            "reference": "cancelReservation"
+          }
+        ]
+      },
+      "lineage": {
+        "origin": "CANONICAL",
+        "state": "ACTIVE",
+        "aliases": [],
+        "superseded_by": null,
+        "consolidated_into": null,
+        "declared": {},
+        "maintenance": []
+      }
+    },
+    {
+      "export_key": "canonical:TC-018",
+      "case_id": "TC-018",
+      "definition_digest": "560506325e54fec26d8d12c9d49f1b63d72bb0456d03c081b5a0ef190ebc1030",
+      "title": "Cancelamento pelo zelador libera a ferramenta",
+      "objective": "Confirmar que a ferramenta volta ao acervo quando o zelador cancela.",
+      "priority": "MEDIUM",
+      "test_basis": "DERIVED",
+      "primary_type": "STATE_TRANSITION",
+      "status": "READY",
+      "execution": {
+        "eligibility": "ELIGIBLE",
+        "blocking_questions": [],
+        "readiness": "READY",
+        "readiness_blockers": [],
+        "automation_suitability": "HIGH",
+        "automation_layer": "API"
+      },
+      "preconditions": [
+        "MEMBRO_A tem uma reserva ativa de FERRAMENTA_A.",
+        "ZELADOR_A tem a própria sessão aberta."
+      ],
+      "test_data": [
+        {
+          "name": "MEMBRO_A",
+          "description": "membro da categoria comum, com sessão aberta"
+        },
+        {
+          "name": "ZELADOR_A",
+          "description": "pessoa com o papel de zelador, com sessão aberta"
+        },
+        {
+          "name": "FERRAMENTA_A",
+          "description": "ferramenta do acervo, disponível no início do caso"
+        }
+      ],
+      "steps": [
+        {
+          "step": 1,
+          "action": "Como ZELADOR_A, enviar o pedido de cancelamento da reserva de MEMBRO_A.",
+          "expected_result": "O cancelamento é aceito."
+        },
+        {
+          "step": 2,
+          "action": "Consultar a lista de ferramentas e localizar FERRAMENTA_A.",
+          "expected_result": "A ferramenta FERRAMENTA_A aparece como disponível na lista de ferramentas."
+        }
+      ],
+      "oracle_steps": [
+        2
+      ],
+      "postconditions": [],
+      "cleanup": [
+        "Conferir que FERRAMENTA_A está disponível."
+      ],
+      "state_contract": "SELF_CLEANING",
+      "restoration": "SELF_CLEANING",
+      "request_contract": null,
+      "execution_variants": [],
+      "configuration_applicability": null,
+      "questions": [],
+      "trace": {
+        "requirement_refs": [
+          "REQ-006",
+          "REQ-007"
+        ],
+        "source_identifiers": [
+          "R6",
+          "R7"
+        ],
+        "source_refs": [
+          {
+            "source": "docs/prd.md",
+            "reference": "R6"
+          },
+          {
+            "source": "docs/prd.md",
+            "reference": "R7"
+          },
+          {
+            "source": "docs/prd.md",
+            "reference": "R6 e R7"
+          },
+          {
+            "source": "docs/api.yaml",
+            "reference": "listTools"
+          }
+        ]
+      },
+      "lineage": {
+        "origin": "CANONICAL",
+        "state": "ACTIVE",
+        "aliases": [],
+        "superseded_by": null,
+        "consolidated_into": null,
+        "declared": {},
+        "maintenance": []
+      }
+    },
+    {
+      "export_key": "canonical:TC-019",
+      "case_id": "TC-019",
+      "definition_digest": "26f649493dda059dd8e90fd5a83f5637dfd98d28ab006254a1d18595507ce3ee",
+      "title": "Da reserva ao cancelamento",
+      "objective": "Confirmar a jornada completa do membro.",
+      "priority": "HIGH",
+      "test_basis": "E2E",
+      "primary_type": "E2E",
+      "status": "READY",
+      "execution": {
+        "eligibility": "ELIGIBLE",
+        "blocking_questions": [],
+        "readiness": "READY",
+        "readiness_blockers": [],
+        "automation_suitability": "HIGH",
+        "automation_layer": "UI"
+      },
+      "preconditions": [
+        "MEMBRO_A não tem reservas.",
+        "FERRAMENTA_A está disponível."
+      ],
+      "test_data": [
+        {
+          "name": "MEMBRO_A",
+          "description": "membro da categoria comum, com sessão aberta"
+        },
+        {
+          "name": "FERRAMENTA_A",
+          "description": "ferramenta do acervo, disponível no início do caso"
+        }
+      ],
+      "steps": [
+        {
+          "step": 1,
+          "action": "Como MEMBRO_A, reservar FERRAMENTA_A na lista de ferramentas.",
+          "expected_result": "FERRAMENTA_A aparece como reservada."
+        },
+        {
+          "step": 2,
+          "action": "Como MEMBRO_A, escolher Minhas reservas no menu.",
+          "expected_result": "A lista das reservas do membro mostra a reserva ativa de FERRAMENTA_A."
+        },
+        {
+          "step": 3,
+          "action": "Como MEMBRO_A, cancelar a reserva de FERRAMENTA_A.",
+          "expected_result": "A reserva sai da lista de MEMBRO_A."
+        },
+        {
+          "step": 4,
+          "action": "Como MEMBRO_A, abrir a lista de ferramentas.",
+          "expected_result": "Depois do cancelamento, a ferramenta FERRAMENTA_A aparece como disponível na lista de ferramentas."
+        }
+      ],
+      "oracle_steps": [
+        4
+      ],
+      "postconditions": [],
+      "cleanup": [
+        "Conferir que FERRAMENTA_A está disponível."
+      ],
+      "state_contract": "SELF_CLEANING",
+      "restoration": "SELF_CLEANING",
+      "request_contract": null,
+      "execution_variants": [],
+      "configuration_applicability": null,
+      "questions": [],
+      "trace": {
+        "requirement_refs": [
+          "REQ-001",
+          "REQ-008",
+          "REQ-007"
+        ],
+        "source_identifiers": [
+          "R1",
+          "R7"
+        ],
+        "source_refs": [
+          {
+            "source": "docs/prd.md",
+            "reference": "R1"
+          },
+          {
+            "source": "docs/prd.md",
+            "reference": "Ver as próprias reservas"
+          },
+          {
+            "source": "docs/prd.md",
+            "reference": "R7"
+          },
+          {
+            "source": "docs/prd.md",
+            "reference": "R1, R5 e R7"
+          },
+          {
+            "source": "docs/api.yaml",
+            "reference": "createReservation"
+          }
+        ]
+      },
+      "lineage": {
+        "origin": "CANONICAL",
+        "state": "ACTIVE",
+        "aliases": [],
+        "superseded_by": null,
+        "consolidated_into": null,
+        "declared": {},
+        "maintenance": []
+      }
+    }
+  ],
+  "package_digest": "6dd4cf0873ccfdc8b2b6f1e91840ab9423ffd708af30e01a9258b662f6600b66"
+}

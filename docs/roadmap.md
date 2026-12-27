@@ -40,7 +40,7 @@ The documentation and license changes for public distribution are preparation on
 | M3 | Native runner evidence, generated automation, per-step receipts, failure diagnosis | Assertion-level Playwright evidence with an independent review; qualified locally on two synthetic apps |
 | M4 | Reuse, isolation, regression, variant aggregation, partial resume | Journal, retries, maintenance planning; interrupted live run not dogfooded |
 | M5 | API/mobile/IoT/load/manual/hybrid native tools | Web and API through Playwright, hybrid manual; mobile/IoT/devices procedures only |
-| M6 | PBD/FTD/Assertiva/QE/Derivanta contracts, offline report, CI exports | Verified/claimed report, CTRF, FTD v2.6.0 and v2.7.0 release-tag handoff, Assertiva 0.10.1/1.2.0; PBD/QE/Derivanta pending |
+| M6 | PBD/FTD/Assertiva/QE/Derivanta contracts, offline report, CI exports | Verified/claimed report, CTRF, FTD v2.6.0 and v2.7.0 release-tag handoff, Assertiva 0.10.1/1.2.0; PBD → FTD → FTE → feedback on one synthetic project ([record](../qualification/interop/ferramentoteca/README.md)); QE/Derivanta pending |
 | M7 | Independent agent qualification, holdout, security and release | Held-out app, arms C/D/E, Windows and Linux, mutation testing; arms A/B/F, fresh-session activation and live Azure NOT_RUN |
 
 Prioritize incorrect PASS prevention over feature count. Fix native failure evidence, assertion mapping, shared step resolution, parameter/variant accounting, per-step Azure publication, run recovery/idempotence, attachment redaction, assertion and variant completeness accounting before claiming enterprise readiness. Keep optional integrations thin. No broad adapter hierarchy unless a real use case demonstrates value.

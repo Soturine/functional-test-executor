@@ -21,7 +21,7 @@ import ftd_handoff  # noqa: E402
 from test_assertion_evidence import AssertionEvidenceTests, steps  # noqa: E402
 from test_ftd_compat import entry, plan  # noqa: E402
 
-FIXTURE = json.loads((ROOT / "tests" / "fixtures" / "ftd_v2_9_0_candidate.json").read_text(encoding="utf-8"))
+FIXTURE = json.loads((ROOT / "tests" / "fixtures" / "ftd_v2_9_0.json").read_text(encoding="utf-8"))
 WIRE = FIXTURE["plan_matrix"]["runner_wire"]
 HANDOFF = FIXTURE["plan_matrix"]["canonical"]
 
