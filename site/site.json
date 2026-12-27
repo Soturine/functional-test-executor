@@ -1,0 +1,20 @@
+{
+  "values": {
+    "key": "fte",
+    "license": "Apache 2.0",
+    "name": "Functional Test Executor",
+    "url": "https://soturine.github.io/functional-test-executor/",
+    "repo": "https://github.com/Soturine/functional-test-executor",
+    "title_en": "Functional Test Executor: a green check is not proof",
+    "title_pt": "Functional Test Executor: um teste verde não é prova",
+    "about_en": "An open source skill for AI coding agents. It runs approved functional tests and only confirms a result when the saved evidence proves it and a separate review agrees.",
+    "about_pt": "Uma skill de código aberto para agentes de IA. Executa testes funcionais aprovados e só confirma um resultado quando a evidência guardada prova e uma revisão separada concorda."
+  },
+  "facts": {
+    "version": {"files": ["VERSION"], "find": "^(\\d+\\.\\d+\\.\\d+)"},
+    "tests": {"files": ["tests/**/*.py"], "find": "^\\s*def test_", "count": true},
+    "matched": {"files": ["README.md"], "find": "(\\d+/\\d+) instances matched frozen gold"},
+    "caught": {"files": ["README.md"], "find": "(\\d+)/\\d+ kept off PASS"}
+  },
+  "copy": {"site/example/report.html": "example/report.html"}
+}

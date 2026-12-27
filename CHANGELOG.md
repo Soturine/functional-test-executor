@@ -89,6 +89,9 @@ Not released. Ledger: `docs/implementation-ledger.md`.
   booleans and element states stay. `FTE_EVIDENCE_VALUES=visible` keeps texts, for synthetic data only. The evidence
   has a `privacy` block: attachments not scanned and typed values that appear in titles. Evidence files written before
   this version may contain typed passwords: review them before sharing and change any real password they hold.
+- Site: <https://soturine.github.io/functional-test-executor/>, in English and Portuguese, light and dark, with a real
+  example report. It is published from `main` on every change; `AGENTS.md` says when to update it, the READMEs and
+  the images.
 
 ## 0.2.0 (2026-12-07)
 

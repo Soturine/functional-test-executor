@@ -1,13 +1,27 @@
 # Functional Test Executor (FTE)
 
-**Execute casos de teste funcionais com agentes de IA. Confie nas evidências, não apenas no teste verde.**
+**Um teste verde não é prova.** A FTE executa seus testes aprovados com o agente de IA que você já usa e só confirma um resultado quando a evidência guardada prova e uma revisão separada concorda.
 
-[![Release v0.2.0](https://img.shields.io/badge/release-v0.2.0-blue)](https://github.com/Soturine/functional-test-executor/releases/tag/v0.2.0)
-[![Licença Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue)](LICENSE)
-![Python 3.11+](https://img.shields.io/badge/Python-3.11%2B-3776AB)
-![Playwright](https://img.shields.io/badge/Playwright-execu%C3%A7%C3%A3o%20local-2EAD33)
+### [Visite o site](https://soturine.github.io/functional-test-executor/pt/) · [Abra um relatório real](https://soturine.github.io/functional-test-executor/example/report.html) · [English](README.md)
 
-[English](README.md) · [Como começar](#como-começar) · [Roadmap](docs/roadmap.md) · [Documentação](docs/README.md) · [Notas da release](docs/release-notes-0.2.0.pt-BR.md)
+[![Um teste só confere se clicou em Salvar: a ferramenta de automação diz que passou, a FTE diz que não está confirmado. Depois ele confere o livro e o problema aparece. O relatório real abre em um problema confirmado](docs/images/demo.pt.gif)](https://soturine.github.io/functional-test-executor/pt/)
+
+![versão 0.2.0](https://img.shields.io/badge/versão-0.2.0-7a2e6e) ![python 3.11+](https://img.shields.io/badge/python-3.11%2B-7a2e6e) ![licença Apache-2.0](https://img.shields.io/badge/licença-Apache--2.0-7a2e6e) [![CI](https://github.com/Soturine/functional-test-executor/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Soturine/functional-test-executor/actions/workflows/ci.yml)
+
+[Como começar](#como-começar) · [Roadmap](docs/roadmap.md) · [Documentação](docs/README.md) · [Notas da release](docs/release-notes-0.2.0.pt-BR.md)
+
+## Em palavras simples
+
+Um teste automático segue um roteiro. Se o roteiro nunca olha para o que importa, ele fica verde do mesmo jeito. A FTE pede mais antes de dizer "passou":
+
+- **Cada resultado esperado precisa da sua verificação.** Um passo que ninguém olhou aparece no relatório.
+- **Quem executa não é quem aprova.** Um segundo revisor lê a evidência.
+- **Diz quando não sabe.** Não confirmado, bloqueado e esperando uma pessoa são respostas de verdade.
+- **O relatório diz o que fazer em seguida,** em linguagem simples, em um arquivo que abre sem internet.
+
+| O relatório, primeira tela (visual da próxima versão) | O site, no tema escuro |
+|---|---|
+| ![Relatório: 11 de 13 testes executados, 1 problema confirmado no produto](docs/images/report-summary.png) | ![Site no tema escuro e em português](docs/images/site-dark.png) |
 
 ## O que é o FTE?
 
