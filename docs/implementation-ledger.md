@@ -24,7 +24,7 @@ Owner is the role that must act next. "Maintainer" is the FTE maintainer; "owner
 | PR #1, PR #2 | Closed; content already in develop (v0.2.0 reconciliation) | No action |
 | `docs/maintenance-integrity-followup`, `feat/v0.2.0-qualification` | Fully contained in develop | Obsolete; the owner may delete them |
 
-PRs #4 and #5 are left open for the owner to close as superseded by the integration PR. Nothing was merged to `main` or `develop`.
+Closed on 2026-12-27: PR #6 merged the integration branch into `develop`, which also marked PR #4 as merged; PR #5 was closed as superseded. Nothing was merged to `main`.
 
 ## P0/P1 journey and recovery (PR #4)
 

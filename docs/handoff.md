@@ -5,12 +5,11 @@ commits; nothing depends on chat memory, temporary files or local credentials.
 
 ## Where things are (2026-12-27)
 
-- `main`: v0.2.0 (tag) plus the site, the plain-language README and small fixes. `develop` is still at `da54f21`.
-- Integration branch `feat/v0.3.0-execution-integration`, with its PR to `develop`. It carries PR #4, PR #5 and the
-  adaptive assurance note as merge commits. PRs #4 and #5 stay open for the owner to close as superseded.
+- `main`: v0.2.0 (tag) plus the site, the plain-language README and small fixes. The work for v0.3.0 is in
+  `develop` since PR #6, which carries PR #4 (merged), PR #5 (closed as superseded) and the adaptive assurance note.
 - Item status: [implementation ledger](implementation-ledger.md). The v0.2.0 history is in
   [reconciliation](reconciliation.md).
-- `VERSION` is still 0.2.0. Version bump, merge, tag and release wait for the owner.
+- `VERSION` is still 0.2.0. Version bump, merge into `main`, tag and release wait for the owner.
 - FTD reference: tag `v2.9.0` (`48fd1f9`). The fixture and the observation round trip were regenerated there.
 
 ## Reproduce
@@ -38,7 +37,7 @@ the raw evidence under `.fte/` is not committed.
 
 ## Last checks
 
-Full suite at the integration branch head, 2026-12-27, Windows 10, Python 3.12: 343 tests, 1 skip (symlink, no
+Full suite at the head of PR #6, 2026-12-27, Windows 10, Python 3.12: 343 tests, 1 skip (symlink, no
 privilege). CI (Linux, 3.11) runs on push.
 
 ## Private-project dogfood: state and findings (generic)
@@ -72,7 +71,7 @@ environment-level egress isolation; `finish` imports Playwright evidence only.
 
 ## Open work, in priority order
 
-1. Owner decisions: close PRs #4 and #5, review the integration PR, and decide the version (0.3.0 is proposed; the
+1. Owner decisions: merge `develop` into `main` and decide the version (0.3.0 is proposed; the
    FTD v2.9.0 tag is re-checked).
 2. Resume the private-project dogfood from its private checkpoint: finish and review the second run, replay it,
    measure first-run vs regression cost, run arm A.
