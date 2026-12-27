@@ -8,8 +8,9 @@
 //   npx playwright test --reporter=list,json,<skill>/scripts/playwright/fte-evidence-reporter.cjs
 //   FTE_EVIDENCE_FILE=.fte/native/evidence.json   (or reporter option {outputFile})
 //
-// Privacy: paths are stored relative to the config rootDir; URL query values, bearer tokens and
-// ANSI codes are removed from messages. This is pattern redaction, not complete secret detection.
+// Privacy: see redaction.cjs. Values are removed before the file is written and before messages are cut.
+// FTE_EVIDENCE_VALUES=visible (or reporter option {values: 'visible'}) keeps expected and received texts; use it
+// only with synthetic data. Attachments are listed, never opened: the `privacy` block of the output says so.
 'use strict';
 const fs = require('fs');
 const path = require('path');
@@ -17,32 +18,8 @@ const crypto = require('crypto');
 
 const SCHEMA = 'fte.native-evidence.v1';
 const REPORTER_VERSION = '0.3.0';
-const MAX_MESSAGE = 2000;
-
 const os = require('os');
-const LOCAL_PREFIXES = [];
-
-function redact(text) {
-  let value = String(text || '');
-  for (const [prefix, label] of LOCAL_PREFIXES) value = value.split(prefix).join(label);
-  return value
-    .replace(/\u001b\[[0-9;]*m/g, '')
-    .replace(/(Bearer|Basic)\s+[A-Za-z0-9._~+\/=-]+/g, '$1 <redacted>')
-    // header lines of request call logs ("  - name: value") whose name looks like a credential; step titles are kept
-    .replace(/^(\s*-\s+[A-Za-z0-9-]*(?:auth|token|secret|api-?key|cookie|session|password|passwd|signature)[A-Za-z0-9-]*\s*:\s*).+$/gim,
-             '$1<redacted>')
-    // JSON-looking fields with credential names
-    .replace(/("[A-Za-z0-9_-]*(?:token|secret|password|passwd|api_?key|apikey|cookie|session)[A-Za-z0-9_-]*"\s*:\s*)"[^"]*"/gi,
-             '$1"<redacted>"')
-    .replace(/([?&][^=\s&#"']+=)[^&\s#"']+/g, '$1<redacted>')
-    // What the test typed: Playwright puts it in the step title (`Fill "value"`) and in the call log (`fill("value")`).
-    // The reporter cannot tell a password from a search term, so every typed value is dropped.
-    .replace(/^(Fill|Type|Insert|Press sequentially) ".*"/s, '$1 "<redacted>"')
-    // A value may span lines, so the first form runs to the `")` that closes a log line; the second covers one mid-line.
-    .replace(/\b(fill|type|insertText|pressSequentially)\("[\s\S]*?"\)[^\S\n]*$/gm, '$1("<redacted>")')
-    .replace(/\b(fill|type|insertText|pressSequentially)\(".*"\)/g, '$1("<redacted>")')
-    .slice(0, MAX_MESSAGE);
-}
+const { Redactor } = require('./redaction.cjs');
 
 // Static signals in executed spec files that need explicit semantic review. Route interception
 // is not a reporter step in Playwright 1.64, so it can only be observed in source. Helper modules
@@ -159,6 +136,7 @@ function dependencyClosure(entries, rel, extra = {}) {
 class FteEvidenceReporter {
   constructor(options = {}) {
     this.outputFile = options.outputFile || process.env.FTE_EVIDENCE_FILE || 'fte-evidence.json';
+    this.redactor = new Redactor(options.values ? { values: options.values } : {});
     this.seq = 0;
     this.stepIds = new WeakMap();
     this.attempts = new Map();
@@ -171,7 +149,8 @@ class FteEvidenceReporter {
   rel(file) {
     if (!file) return null;
     const relative = path.relative(this.rootDir, file);
-    return relative.split(path.sep).join('/');
+    // On another drive there is no relative path: the absolute one would name local folders.
+    return path.isAbsolute(relative) ? '<external>/' + path.basename(file) : relative.split(path.sep).join('/');
   }
 
   sourceLine(file, line) {
@@ -179,19 +158,14 @@ class FteEvidenceReporter {
     if (!this.sourceLines[file]) {
       try { this.sourceLines[file] = fs.readFileSync(file, 'utf8').split(/\r?\n/); } catch { this.sourceLines[file] = []; }
     }
-    return (this.sourceLines[file][line - 1] || '').trim().slice(0, 400);
+    return (this.sourceLines[file][line - 1] || '').trim();
   }
 
   onBegin(config, suite) {
     this.rootDir = config.rootDir;
     // Local paths are replaced by labels in every recorded message.
     for (const [prefix, label] of [[config.rootDir, '<rootDir>'], [path.dirname(config.configFile || config.rootDir), '<configDir>'], [os.homedir(), '<home>']]) {
-      if (!prefix) continue;
-      // Raw, forward-slash and JSON-escaped spellings; longest first so the most specific label wins.
-      for (const variant of new Set([prefix, prefix.split(path.sep).join('/'), prefix.split('\\').join('\\\\')])) {
-        LOCAL_PREFIXES.push([variant, label]);
-      }
-      LOCAL_PREFIXES.sort((a, b) => b[0].length - a[0].length);
+      if (prefix) this.redactor.addPath(prefix, label);
     }
     this.startedAt = new Date().toISOString();
     this.nonce = crypto.randomBytes(16).toString('hex');
@@ -199,7 +173,7 @@ class FteEvidenceReporter {
     this.projects = config.projects.map(p => {
       let origin = null;
       try { origin = p.use && p.use.baseURL ? new URL(p.use.baseURL).origin : null; } catch { origin = null; }
-      return { name: p.name, browser_name: (p.use && p.use.browserName) || null, channel: (p.use && p.use.channel) || null, base_url_origin: origin,
+      return { name: this.redactor.name(p.name), browser_name: (p.use && p.use.browserName) || null, channel: (p.use && p.use.channel) || null, base_url_origin: origin,
                retries: p.retries, repeat_each: p.repeatEach };
     });
     this.total = suite.allTests().length;
@@ -223,6 +197,7 @@ class FteEvidenceReporter {
   onStepBegin(test, result, step) {
     this.seq += 1;
     this.stepIds.set(step, this.seq);
+    this.redactor.observe(step.title);
   }
 
   onStepEnd(test, result, step) {
@@ -231,34 +206,50 @@ class FteEvidenceReporter {
     const record = {
       seq: this.stepIds.get(step) || 0,
       parent_seq: step.parent ? (this.stepIds.get(step.parent) || null) : null,
-      title: redact(step.title),
+      title: step.title,
       category: step.category,
       file: loc ? this.rel(loc.file) : null,
       line: loc ? loc.line : null,
       duration_ms: step.duration,
       annotations: (step.annotations || []).map(a => a.type),
-      error: step.error ? { message: redact(step.error.message || step.error.value || 'error') } : null,
+      error: step.error ? { message: step.error.message || step.error.value || 'error' } : null,
     };
     if (step.category === 'expect' && loc) record.source = this.sourceLine(loc.file, loc.line);
     attempt.steps.push(record);
   }
 
-  onError(error) { this.globalErrors.push(redact(error.message || error.value || 'error')); }
+  onError(error) { this.globalErrors.push(error.message || error.value || 'error'); }
+
+  // Raw text stays in memory until the end: a value typed in one step is removed from all of them.
+  cleanStep(step) {
+    if (step.category === 'test.step' || step.category === 'expect') this.typedInNames(step.title, step.file, step.line);
+    const clean = { ...step, title: this.redactor.name(step.title), error: step.error ? { message: this.redactor.message(step.error.message) } : null };
+    if ('source' in step) clean.source = this.redactor.source(step.source);
+    return clean;
+  }
+
+  typedInNames(title, file, line) {
+    if (this.redactor.hasTyped(title)) this.typedNames.push({ file, line });
+  }
 
   onEnd(result) {
+    this.typedNames = [];
+    const name = text => this.redactor.name(text), message = text => this.redactor.message(text);
+    let attachmentCount = 0;
     const tests = new Map();
     for (const { test, result: r, steps } of this.attempts.values()) {
       if (!tests.has(test.id)) {
         const titlePath = test.titlePath().filter(Boolean);
+        this.typedInNames(test.title, this.rel(test.location && test.location.file), test.location ? test.location.line : null);
         tests.set(test.id, {
           test_id: test.id,
           file: this.rel(test.location && test.location.file),
-          title: test.title,
-          title_path: titlePath,
-          project: test.parent && test.parent.project() ? test.parent.project().name : null,
+          title: name(test.title),
+          title_path: titlePath.map(name),
+          project: test.parent && test.parent.project() ? name(test.parent.project().name) : null,
           expected_status: test.expectedStatus,
           outcome: test.outcome(),
-          annotations: (test.annotations || []).map(a => ({ type: a.type, description: redact(a.description || '') })),
+          annotations: (test.annotations || []).map(a => ({ type: a.type, description: name(a.description || '') })),
           attempts: [],
         });
       }
@@ -268,12 +259,13 @@ class FteEvidenceReporter {
         status: r.status,
         duration_ms: r.duration,
         start_time: r.startTime ? new Date(r.startTime).toISOString() : null,
-        errors: (r.errors || []).map(e => redact(e.message || e.value || 'error')),
-        annotations: (r.annotations || []).map(a => ({ type: a.type, description: redact(a.description || '') })),
-        attachments: (r.attachments || []).map(a => ({ name: a.name, content_type: a.contentType,
-                                                        path: a.path ? this.rel(a.path) : null })),
-        steps,
+        errors: (r.errors || []).map(e => message(e.message || e.value || 'error')),
+        annotations: (r.annotations || []).map(a => ({ type: a.type, description: name(a.description || '') })),
+        attachments: (r.attachments || []).map(a => ({ name: name(a.name), content_type: a.contentType,
+                                                        path: a.path ? name(this.rel(a.path)) : null })),
+        steps: steps.map(step => this.cleanStep(step)),
       });
+      attachmentCount += (r.attachments || []).length;
     }
     for (const t of tests.values()) t.attempts.sort((a, b) => a.retry - b.retry);
     const document = {
@@ -291,7 +283,12 @@ class FteEvidenceReporter {
         [path.resolve(this.rootDir, spec), this.config && this.config.configFile], f => this.rel(f),
         { playwright: this.config ? this.config.version : null })])),
       source_signals: this.signals,
-      global_errors: this.globalErrors,
+      global_errors: this.globalErrors.map(message),
+      privacy: {
+        assertion_values: this.redactor.showValues ? 'VISIBLE' : 'SHAPE_ONLY',
+        attachments_not_scanned: attachmentCount,
+        typed_values_in_titles: this.typedNames,
+      },
       selected_tests: this.total,
       tests: [...tests.values()],
     };
@@ -306,6 +303,6 @@ class FteEvidenceReporter {
 }
 
 module.exports = FteEvidenceReporter;
-module.exports.redact = redact;
+module.exports.redact = text => new Redactor({ environment: {} }).message(text);
 module.exports.destinations = destinations;
 module.exports.dependencyClosure = dependencyClosure;

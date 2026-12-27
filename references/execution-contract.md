@@ -106,9 +106,26 @@ records every literal absolute URL of the executed spec as `ABSOLUTE_DESTINATION
 path and query dropped). An origin outside the declared set gives the blocking flag `UNDECLARED_DESTINATION`; user
 info in a URL gives `URL_CREDENTIALS_IN_SOURCE`. Helper modules and URLs built at run time are not seen, so this is a
 review aid, not egress control: isolating the network stays the environment's job (e.g. a container with only the
-declared target reachable). Recorded messages redact `Bearer`/`Basic` values, query values, call-log header lines
-whose name looks like a credential (`authorization`, `cookie`, `x-api-key`, `*token*`, …) and JSON fields with
-credential names. This is pattern redaction, not complete secret detection.
+declared target reachable).
+
+### What the evidence records
+
+The reporter removes before it saves (`scripts/playwright/redaction.cjs`). Typed values and credentials from the
+process environment go wherever they reappear. Credentials in URLs, headers, JSON and form fields go by pattern;
+request headers keep their name, and their value only when it is plain (`content-type`, `accept`, ...). Expected and
+received texts, object diffs, page HTML in call logs and assertion source lines are recorded as shapes
+(`"<text: 18 chars>"`, `<input value>`). Numbers, booleans, element states, locators, steps and lines stay.
+
+- To diagnose a text mismatch, open the runner's own local output, or run with `FTE_EVIDENCE_VALUES=visible` when the
+  data is synthetic. Typed values and credentials are removed in that mode too.
+- Titles, actors, projects and files identify the test, so only credentials are removed from them. Do not put personal
+  data or secrets in titles; `privacy.typed_values_in_titles` lists the titles that contain a typed value.
+- `privacy.attachments_not_scanned` counts attachments. Playwright attaches `error-context.md` with a snapshot of the
+  page on failure: review it, screenshots, traces, videos, HAR, storage state and raw runner reports before sharing.
+- A free-text error thrown by the test (`throw new Error(...)`) keeps its words unless a typed value, an environment
+  credential or a pattern matches. This is not complete secret detection.
+- Evidence written before v0.3.0 may hold typed values. Search it locally for the values your tests use, delete or
+  restrict what you do not need, and change any real password found.
 
 ### Legacy v1 bindings
 
