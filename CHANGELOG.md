@@ -4,6 +4,10 @@
 
 Not released. Ledger: `docs/implementation-ledger.md`.
 
+- **Report for people, not only for testers.** `report.html` was a wide table of codes. It is now one offline page
+  that opens with a plain verdict, one block per test, what to do next and the steps of each test, in English,
+  Portuguese and Spanish, light and dark. The verdict never says more than the verified results. Script and style are
+  pinned by hash in the page's policy (`script-src` and `style-src` without `unsafe-inline`).
 - FTD v2.9.0 candidate (`d39ce14`): the handoff plan reports selection scope (a selection is never a full-suite
   result), the execution schedule (mandatory predecessors as waits, unplanned and retired predecessors),
   consolidated checks, declared variant-row instances, restoration and fixture guidance. Malformed output fails
