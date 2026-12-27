@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Site: <https://soturine.github.io/functional-test-executor/>, in English and Portuguese, light and dark, with a real
+  example report. It is published from `main` on every change; `AGENTS.md` says when to update it, the READMEs and
+  the images.
 - Playwright evidence reporter: values typed by a test (fill, type, insert, press sequentially) are no longer recorded
   in step titles or call logs. Evidence files written before this fix may contain typed passwords: review them before
   sharing, and change any real password they hold.

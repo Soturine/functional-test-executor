@@ -1,0 +1,136 @@
+[
+  {
+    "to": "site/assets/social.png",
+    "size": [
+      1200,
+      630
+    ],
+    "steps": [
+      {
+        "open": "",
+        "wait": 7600
+      },
+      {
+        "script": "document.querySelector('.top').hidden = true",
+        "wait": 200
+      }
+    ]
+  },
+  {
+    "to": "docs/images/site-light.png",
+    "size": [
+      1440,
+      900
+    ],
+    "steps": [
+      {
+        "open": "",
+        "wait": 8000
+      }
+    ]
+  },
+  {
+    "to": "docs/images/site-dark.png",
+    "size": [
+      1440,
+      900
+    ],
+    "theme": "dark",
+    "lang": "pt-BR",
+    "steps": [
+      {
+        "open": "pt/",
+        "wait": 8000
+      }
+    ]
+  },
+  {
+    "to": "docs/images/report-summary.png",
+    "size": [
+      1280,
+      900
+    ],
+    "steps": [
+      {
+        "open": "example/report.html",
+        "wait": 1800
+      }
+    ]
+  },
+  {
+    "to": "docs/images/demo.gif",
+    "size": [
+      1100,
+      640
+    ],
+    "lang": "en-US",
+    "steps": [
+      {
+        "open": "",
+        "wait": 0
+      },
+      {
+        "script": "document.querySelector('.top').hidden = true; document.querySelector('.head').hidden = true",
+        "wait": 7600
+      },
+      {
+        "click": "input[value=real]",
+        "wait": 7400
+      },
+      {
+        "open": "example/report.html",
+        "wait": 0
+      },
+      {
+        "script": "const s = document.querySelector('select'); s.value = '0'; s.dispatchEvent(new Event('change', {bubbles: true}))",
+        "wait": 2800
+      },
+      {
+        "click": "a.FAIL",
+        "wait": 3200
+      },
+      {
+        "script": "document.documentElement.dataset.theme = 'dark'",
+        "wait": 2000
+      }
+    ]
+  },
+  {
+    "to": "docs/images/demo.pt.gif",
+    "size": [
+      1100,
+      640
+    ],
+    "lang": "pt-BR",
+    "steps": [
+      {
+        "open": "pt/",
+        "wait": 0
+      },
+      {
+        "script": "document.querySelector('.top').hidden = true; document.querySelector('.head').hidden = true",
+        "wait": 7600
+      },
+      {
+        "click": "input[value=real]",
+        "wait": 7400
+      },
+      {
+        "open": "example/report.html",
+        "wait": 0
+      },
+      {
+        "script": "const s = document.querySelector('select'); s.value = '1'; s.dispatchEvent(new Event('change', {bubbles: true}))",
+        "wait": 2800
+      },
+      {
+        "click": "a.FAIL",
+        "wait": 3200
+      },
+      {
+        "script": "document.documentElement.dataset.theme = 'dark'",
+        "wait": 2000
+      }
+    ]
+  }
+]
