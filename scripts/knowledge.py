@@ -195,7 +195,7 @@ def write(index: dict[str, Any], out: Path) -> Path:
 def _words(text: str) -> str:
     """Words without case or accents, padded, so a word or a sequence of words is found whole."""
     plain = "".join(c for c in unicodedata.normalize("NFKD", text.casefold()) if not unicodedata.combining(c))
-    return f" {' '.join(re.findall(r'[^\W_]+', plain))} "
+    return " " + " ".join(re.findall(r"[^\W_]+", plain)) + " "
 
 
 def load(out: Path, current_cases: dict[str, Any], *, case_digest) -> dict[str, Any]:
