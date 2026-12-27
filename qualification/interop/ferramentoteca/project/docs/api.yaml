@@ -1,0 +1,27 @@
+openapi: 3.0.3
+info: {title: Ferramentoteca, version: "1.0"}
+paths:
+  /api/tools:
+    get:
+      operationId: listTools
+      summary: Lista as ferramentas e a situacao de cada uma
+      responses: {"200": {description: "Lista com id, name e status (available ou reserved)"}}
+  /api/reservations:
+    get:
+      operationId: listMyReservations
+      summary: Lista as reservas ativas de quem esta no cabecalho X-User
+      responses: {"200": {description: Lista}}
+    post:
+      operationId: createReservation
+      summary: Cria uma reserva para quem esta no cabecalho X-User
+      requestBody: {content: {application/json: {schema: {type: object, properties: {tool: {type: string}}}}}}
+      responses:
+        "201": {description: Reserva criada}
+        "200": {description: O pedido repetido devolve a reserva que ja existe}
+        "409": {description: Ferramenta indisponivel ou limite atingido}
+  /api/reservations/{id}:
+    delete:
+      operationId: cancelReservation
+      responses:
+        "204": {description: Reserva cancelada}
+        "403": {description: Quem pediu nao pode cancelar}

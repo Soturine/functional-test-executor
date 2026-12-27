@@ -1,0 +1,109 @@
+{
+ "schema": "fte.review.v1",
+ "reviewer": {
+  "kind": "agent",
+  "identity": "independent-reviewer-subagent",
+  "independent_of_author": true,
+  "limitations": "same model family as the automation author; reviewed from packets only"
+ },
+ "items": [
+  {
+   "test_case_id": 4001,
+   "test_point_id": 8001,
+   "iteration": null,
+   "case_digest": "f68f09d33de4d2b80fc37b0e8689737344ffa439b5b8f5c1c0aa0bf2d4ccdd6a",
+   "automation_sha256": "c29f0bdfd11d2b18a9fb6c885e7b24dc61b86c6186c0bf4d4c70f1c5a7646cb9",
+   "evidence_sha256": "9d8b4868741fe84a946ed25c2b51b29347d36af05b8393e9061950e4b5792e23",
+   "verdict": "FAIL",
+   "steps": {
+    "1": {
+     "verdict": "FAITHFUL",
+     "rationale": "signIn navigates to /login, fills LIB_ADA's username and password and clicks Sign in. A1.1 passed, so the catalog was shown for Ada.",
+     "observed_actions": [
+      "Navigate",
+      "Fill \"lib.ada\"",
+      "Fill \"synthetic-lib-pass\"",
+      "Click"
+     ]
+    },
+    "2": {
+     "verdict": "FAITHFUL",
+     "rationale": "As the case requires, the automation looks for the 'Add a book' menu link on the catalog, with no direct navigation fallback. The link was not found (A2.0 failed), so nothing was clicked.",
+     "observed_actions": []
+    },
+    "3": {
+     "verdict": "FAITHFUL",
+     "rationale": "The code as written fills the title and ISBN and clicks Save, as defined. The step was not reached in this run because step 2 failed, so no actions were observed.",
+     "observed_actions": []
+    }
+   },
+   "assertions": {
+    "A1.1": {
+     "verdict": "FAITHFUL",
+     "rationale": "Checks that the signed-in identity 'Ada (librarian)' is visible after sign-in. It passed."
+    },
+    "A2.0": {
+     "verdict": "FAITHFUL",
+     "rationale": "Checks that the catalog offers the 'Add a book' menu link, which the case's objective makes the required journey. It failed: getByRole('link', { name: 'Add a book' }) was not found within 2000ms, after the catalog had been shown for Ada (A1.1 passed)."
+    },
+    "A2.1": {
+     "verdict": "FAITHFUL",
+     "rationale": "Checks that the add-book heading is visible after the link click. It was not executed because A2.0 failed."
+    },
+    "A3.1": {
+     "verdict": "FAITHFUL",
+     "rationale": "Checks the exact confirmation text. It was not executed because A2.0 failed."
+    },
+    "A3.2": {
+     "verdict": "FAITHFUL",
+     "rationale": "Checks that the catalog lists the new book by ISBN. It was not executed because A2.0 failed."
+    }
+   },
+   "interception": "NONE",
+   "diagnosis": {
+    "classification": "PRODUCT_DEFECT",
+    "rationale": "Sign-in succeeded and the catalog was shown for Ada (A1.1 passed), but the catalog offered no 'Add a book' link (element not found). The case's objective makes this menu journey the requirement. No setup or environment error appears in the evidence, and in the same run TC-4002 reached the form by its address, so the server was up. The only failure is the missing menu entry."
+   }
+  },
+  {
+   "test_case_id": 4002,
+   "test_point_id": 8002,
+   "iteration": null,
+   "case_digest": "b7cd3188997f309981ca808dae5d97c901ebe5d08ab3bcf7ed79191ce145b95d",
+   "automation_sha256": "c29f0bdfd11d2b18a9fb6c885e7b24dc61b86c6186c0bf4d4c70f1c5a7646cb9",
+   "evidence_sha256": "9d8b4868741fe84a946ed25c2b51b29347d36af05b8393e9061950e4b5792e23",
+   "verdict": "PASS",
+   "steps": {
+    "1": {
+     "verdict": "FAITHFUL",
+     "rationale": "signIn navigates to /login, fills LIB_ADA's username and password and clicks Sign in, as the step requires.",
+     "observed_actions": [
+      "Navigate",
+      "Fill \"lib.ada\"",
+      "Fill \"synthetic-lib-pass\"",
+      "Click"
+     ]
+    },
+    "2": {
+     "verdict": "FAITHFUL",
+     "rationale": "The case requires opening /books/new directly. The automation calls page.goto('/books/new') (observed action: Navigate).",
+     "observed_actions": [
+      "Navigate"
+     ]
+    }
+   },
+   "assertions": {
+    "A1.1": {
+     "verdict": "FAITHFUL",
+     "rationale": "Checks that the signed-in identity 'Ada (librarian)' is visible after sign-in. It passed."
+    },
+    "A2.1": {
+     "verdict": "FAITHFUL",
+     "rationale": "Checks that the 'Add a book' heading is visible after direct navigation. It passed."
+    }
+   },
+   "interception": "NONE",
+   "diagnosis": null
+  }
+ ]
+}

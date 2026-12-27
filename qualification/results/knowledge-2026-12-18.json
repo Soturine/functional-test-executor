@@ -1,0 +1,52 @@
+{
+ "date": "2026-12-18",
+ "build_seconds": 0.5,
+ "raw_artifacts": {
+  "files": 10,
+  "bytes": 168365
+ },
+ "queries": {
+  "case 2 (TC-102): everything current": {
+   "matches": 8,
+   "bytes": 8682,
+   "stale_left_out": 0,
+   "seconds": 0.4,
+   "kinds": [
+    "AUTOMATION",
+    "CASE",
+    "KNOWN_FAILURE",
+    "RESULT"
+   ]
+  },
+  "case 2 automation + known failures": {
+   "matches": 3,
+   "bytes": 3785,
+   "stale_left_out": 0,
+   "seconds": 0.48,
+   "kinds": [
+    "AUTOMATION",
+    "KNOWN_FAILURE"
+   ]
+  },
+  "text 'stock' known failures": {
+   "matches": 3,
+   "bytes": 3023,
+   "stale_left_out": 0,
+   "seconds": 0.56,
+   "kinds": [
+    "KNOWN_FAILURE"
+   ]
+  },
+  "export key canonical:TC-101 recovery and effects": {
+   "matches": 2,
+   "bytes": 1664,
+   "stale_left_out": 0,
+   "seconds": 0.44,
+   "kinds": [
+    "EXTERNAL_EFFECT",
+    "RECOVERY"
+   ]
+  }
+ },
+ "note": "bytes are what an agent would load; tokens were not measured. Raw = files a resuming agent would otherwise read for the same questions."
+}

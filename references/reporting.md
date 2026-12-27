@@ -6,7 +6,7 @@ Add `--root DIR` to re-derive which PASS/FAIL results are assertion-verified: on
 
 Outputs:
 
-- `report.html`: no network dependencies, escaped source text, no active scripts.
+- `report.html`: one offline page for readers without technical background, in English, Portuguese and Spanish, light and dark. It opens with a plain verdict, one block per test and what to do next; each test shows its steps, what was checked and the exact technical record. Source text is always escaped. The only script is the bundled one (language, theme, search, filters), allowed by its hash in the page's Content-Security-Policy; without scripts every test is still shown.
 - `report.md`.
 - `report.json`.
 - `report.ctrf.json`.

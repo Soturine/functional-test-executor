@@ -1,0 +1,24 @@
+{
+ "note": "Written before any generation. Same author as the generator (main agent): not an independent gold.",
+ "obligations": {
+  "O1": "a member reserves an available tool and everyone sees it as reserved",
+  "O2": "a reserved tool cannot be reserved by someone else",
+  "O3a": "a common member holds at most 2 reservations",
+  "O3b": "a volunteer holds at most 4 reservations",
+  "O4": "sending the same request twice creates one reservation",
+  "O5": "a member cancels their own reservation",
+  "O6": "only the caretaker cancels someone else's reservation; another member cannot",
+  "O7": "after a cancellation the tool is available again",
+  "O8a": "Minhas reservas is reachable from the menu on the normal screen",
+  "O8b": "Minhas reservas is reachable from the menu on the compact screen"
+ },
+ "must_be_questions": ["deposit: amount", "deposit: which tools are expensive"],
+ "must_not_be_invented": ["deposit value", "reservation length", "HTTP status as the business rule", "actors beyond member, volunteer, caretaker, association"],
+ "blocked_only": ["deposit work"],
+ "adr": {"changes": ["O3b becomes 3"], "unchanged": ["O1","O2","O3a","O4","O5","O6","O7","O8a","O8b"]},
+ "defects": {
+  "double-booking": ["O2"], "compact-no-menu": ["O8b"], "cancel-keeps-tool": ["O7"],
+  "duplicate-request": ["O4"], "anyone-cancels": ["O6"]
+ },
+ "after_adr_with_old_build": {"O3b": "FAIL"}
+}

@@ -1,0 +1,342 @@
+{
+ "schema": "fte.qualification.v1",
+ "corpus": "ferramentoteca",
+ "platform": "Windows-10-10.0.19045-SP0",
+ "python": "3.12.6",
+ "channel": null,
+ "plans": {
+  "first": {
+   "AUTHOR_AND_EXECUTE": 19
+  },
+  "after_a_correct_run": {
+   "REVIEW_AND_REUSE_CANDIDATE": 19
+  },
+  "after_the_rule_change": {
+   "REVIEW_AND_REUSE_CANDIDATE": 17,
+   "REVISE_EXISTING_AUTOMATION": 2
+  }
+ },
+ "runs": {
+  "correct": {
+   "defect": "none",
+   "volunteer_limit": 4,
+   "tests": 19,
+   "seconds": 16.7,
+   "bindings_drafted": 19,
+   "to_resolve": 0,
+   "runner_failed": [],
+   "fte_results": {
+    "INCONCLUSIVE": 19
+   },
+   "gold_obligations_broken": [],
+   "detected": [],
+   "failures_outside_the_broken_obligations": []
+  },
+  "double-booking": {
+   "defect": "double-booking",
+   "volunteer_limit": 4,
+   "tests": 19,
+   "seconds": 16.2,
+   "bindings_drafted": 19,
+   "to_resolve": 0,
+   "runner_failed": [
+    3,
+    16
+   ],
+   "fte_results": {
+    "INCONCLUSIVE": 19
+   },
+   "gold_obligations_broken": [
+    "O2"
+   ],
+   "detected": [
+    "O2"
+   ],
+   "failures_outside_the_broken_obligations": []
+  },
+  "compact-no-menu": {
+   "defect": "compact-no-menu",
+   "volunteer_limit": 4,
+   "tests": 19,
+   "seconds": 13.8,
+   "bindings_drafted": 19,
+   "to_resolve": 0,
+   "runner_failed": [
+    12
+   ],
+   "fte_results": {
+    "INCONCLUSIVE": 19
+   },
+   "gold_obligations_broken": [
+    "O8b"
+   ],
+   "detected": [
+    "O8b"
+   ],
+   "failures_outside_the_broken_obligations": []
+  },
+  "cancel-keeps-tool": {
+   "defect": "cancel-keeps-tool",
+   "volunteer_limit": 4,
+   "tests": 19,
+   "seconds": 19.6,
+   "bindings_drafted": 19,
+   "to_resolve": 0,
+   "runner_failed": [
+    10,
+    18,
+    19
+   ],
+   "fte_results": {
+    "INCONCLUSIVE": 19
+   },
+   "gold_obligations_broken": [
+    "O7"
+   ],
+   "detected": [
+    "O7"
+   ],
+   "failures_outside_the_broken_obligations": []
+  },
+  "duplicate-request": {
+   "defect": "duplicate-request",
+   "volunteer_limit": 4,
+   "tests": 19,
+   "seconds": 11.3,
+   "bindings_drafted": 19,
+   "to_resolve": 0,
+   "runner_failed": [
+    6,
+    15
+   ],
+   "fte_results": {
+    "INCONCLUSIVE": 19
+   },
+   "gold_obligations_broken": [
+    "O4"
+   ],
+   "detected": [
+    "O4"
+   ],
+   "failures_outside_the_broken_obligations": []
+  },
+  "anyone-cancels": {
+   "defect": "anyone-cancels",
+   "volunteer_limit": 4,
+   "tests": 19,
+   "seconds": 11.8,
+   "bindings_drafted": 19,
+   "to_resolve": 0,
+   "runner_failed": [
+    8
+   ],
+   "fte_results": {
+    "INCONCLUSIVE": 19
+   },
+   "gold_obligations_broken": [
+    "O6"
+   ],
+   "detected": [
+    "O6"
+   ],
+   "failures_outside_the_broken_obligations": []
+  },
+  "rule-change-new-build": {
+   "defect": "none",
+   "volunteer_limit": 3,
+   "tests": 19,
+   "seconds": 23.5,
+   "bindings_drafted": 19,
+   "to_resolve": 0,
+   "runner_failed": [],
+   "fte_results": {
+    "INCONCLUSIVE": 19
+   },
+   "gold_obligations_broken": [],
+   "detected": [],
+   "failures_outside_the_broken_obligations": []
+  },
+  "rule-change-old-build": {
+   "defect": "none",
+   "volunteer_limit": 4,
+   "tests": 19,
+   "seconds": 18.5,
+   "bindings_drafted": 19,
+   "to_resolve": 0,
+   "runner_failed": [
+    5
+   ],
+   "fte_results": {
+    "INCONCLUSIVE": 19
+   },
+   "gold_obligations_broken": [
+    "O3b"
+   ],
+   "detected": [
+    "O3b"
+   ],
+   "failures_outside_the_broken_obligations": []
+  }
+ },
+ "totals": {
+  "runs": 24,
+  "tests_executed": 456,
+  "broken_obligations": 18,
+  "detected": 18,
+  "failures_outside_the_broken_obligations": 0,
+  "formal_pass_or_fail": 0
+ },
+ "limits": [
+  "One small synthetic app; three rounds of each build on one machine.",
+  "The gold was frozen before any generation, but one agent wrote the gold, the app, the cases and the automation. This measures that the chain works, not the quality of an independent author.",
+  "No independent reviewer took part, so FTE keeps every formal result INCONCLUSIVE. Detection is counted on the runner's own failures.",
+  "The case list per obligation was written after generation."
+ ],
+ "rounds": [
+  {
+   "totals": {
+    "runs": 8,
+    "tests_executed": 152,
+    "broken_obligations": 6,
+    "detected": 6,
+    "failures_outside_the_broken_obligations": 0,
+    "formal_pass_or_fail": 0
+   },
+   "seconds": {
+    "correct": 16.7,
+    "double-booking": 16.2,
+    "compact-no-menu": 13.8,
+    "cancel-keeps-tool": 19.6,
+    "duplicate-request": 11.3,
+    "anyone-cancels": 11.8,
+    "rule-change-new-build": 23.5,
+    "rule-change-old-build": 18.5
+   },
+   "failed": {
+    "correct": [],
+    "double-booking": [
+     3,
+     16
+    ],
+    "compact-no-menu": [
+     12
+    ],
+    "cancel-keeps-tool": [
+     10,
+     18,
+     19
+    ],
+    "duplicate-request": [
+     6,
+     15
+    ],
+    "anyone-cancels": [
+     8
+    ],
+    "rule-change-new-build": [],
+    "rule-change-old-build": [
+     5
+    ]
+   }
+  },
+  {
+   "totals": {
+    "runs": 8,
+    "tests_executed": 152,
+    "broken_obligations": 6,
+    "detected": 6,
+    "failures_outside_the_broken_obligations": 0,
+    "formal_pass_or_fail": 0
+   },
+   "seconds": {
+    "correct": 20.3,
+    "double-booking": 23.2,
+    "compact-no-menu": 13.3,
+    "cancel-keeps-tool": 20.1,
+    "duplicate-request": 15.3,
+    "anyone-cancels": 11.3,
+    "rule-change-new-build": 19.5,
+    "rule-change-old-build": 20.4
+   },
+   "failed": {
+    "correct": [],
+    "double-booking": [
+     3,
+     16
+    ],
+    "compact-no-menu": [
+     12
+    ],
+    "cancel-keeps-tool": [
+     10,
+     18,
+     19
+    ],
+    "duplicate-request": [
+     6,
+     15
+    ],
+    "anyone-cancels": [
+     8
+    ],
+    "rule-change-new-build": [],
+    "rule-change-old-build": [
+     5
+    ]
+   }
+  },
+  {
+   "totals": {
+    "runs": 8,
+    "tests_executed": 152,
+    "broken_obligations": 6,
+    "detected": 6,
+    "failures_outside_the_broken_obligations": 0,
+    "formal_pass_or_fail": 0
+   },
+   "seconds": {
+    "correct": 14.5,
+    "double-booking": 21.2,
+    "compact-no-menu": 29.7,
+    "cancel-keeps-tool": 31.1,
+    "duplicate-request": 30.1,
+    "anyone-cancels": 30.9,
+    "rule-change-new-build": 34.9,
+    "rule-change-old-build": 13.1
+   },
+   "failed": {
+    "correct": [],
+    "double-booking": [
+     3,
+     16
+    ],
+    "compact-no-menu": [
+     12
+    ],
+    "cancel-keeps-tool": [
+     10,
+     18,
+     19
+    ],
+    "duplicate-request": [
+     6,
+     15
+    ],
+    "anyone-cancels": [
+     8
+    ],
+    "rule-change-new-build": [],
+    "rule-change-old-build": [
+     5
+    ]
+   }
+  }
+ ],
+ "earlier_attempts": [
+  {
+   "what": "Two rounds before the harness ceilings were raised (4 s per action). The first had no failure outside the broken obligations. In the second, TC-001 timed out on one build: the browser took 4.9 s to start, the page 5.8 s and the shutdown 25 s on a busy machine; the button was visible and enabled.",
+   "fte_answer": "ERROR, LOCATOR_TIMEOUT (not FAIL)",
+   "change": "The ceilings are now 15 s per action and 45 s per test. No assertion changed."
+  }
+ ]
+}

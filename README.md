@@ -6,9 +6,9 @@
 
 [![A test only checks that Save was clicked: the automation tool says passed, FTE says not confirmed. Then it checks the book itself and the problem appears. The real report opens on a confirmed problem](docs/images/demo.gif)](https://soturine.github.io/functional-test-executor/)
 
-![version 0.2.0](https://img.shields.io/badge/version-0.2.0-7a2e6e) ![python 3.11+](https://img.shields.io/badge/python-3.11%2B-7a2e6e) ![license Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-7a2e6e) [![CI](https://github.com/Soturine/functional-test-executor/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Soturine/functional-test-executor/actions/workflows/ci.yml)
+![version 0.3.0](https://img.shields.io/badge/version-0.3.0-7a2e6e) ![python 3.11+](https://img.shields.io/badge/python-3.11%2B-7a2e6e) ![license Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-7a2e6e) [![CI](https://github.com/Soturine/functional-test-executor/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Soturine/functional-test-executor/actions/workflows/ci.yml)
 
-[Getting started](#getting-started) · [Roadmap](docs/roadmap.md) · [Documentation](docs/README.md) · [Release notes](docs/release-notes-0.2.0.md)
+[Getting started](#getting-started) · [Roadmap](docs/roadmap.md) · [Documentation](docs/README.md) · [Release notes](docs/release-notes-0.3.0.md)
 
 ## In plain words
 
@@ -31,7 +31,7 @@ FTE works with local test cases, [Functional Test Designer (FTD)](https://github
 
 Built for QA engineers, SDETs, software developers and teams that want AI-assisted testing without blindly trusting an AI-generated result.
 
-> **Current release:** v0.2.0 is qualified for local execution on synthetic web applications. Live Azure DevOps fetching and publication are not qualified; functional PASS/FAIL publication is deliberately disabled. Mobile, IoT and other engines are future work.
+> **Current release:** v0.3.0 is qualified for local execution on synthetic applications. Live Azure DevOps fetching and publication are not qualified; functional PASS/FAIL publication is deliberately disabled. Mobile, IoT and other engines are future work.
 
 ## Why FTE?
 
@@ -67,7 +67,7 @@ The agent handles interpretation, tool selection and automation. The Python runt
 
 - Analyze approved test cases and identify missing fixtures, permissions and blockers.
 - Generate and run Playwright automation, with assertion-level evidence and separate review.
-- Consume FTD v2.6.0 metadata and v2.7.0 execution handoffs, including blocking questions and ADR lineage.
+- Read FTD handoffs (v2.7.0 to v2.10.0) and v2.6.0 metadata, including blocking questions, execution order, variants and ADR lineage.
 - Handle Shared Steps, Shared Parameters, iterations and exact Test Point identities.
 - Track retries, plan safe case-level restarts and select cases for re-execution after maintenance.
 - Produce local HTML, Markdown, JSON and CTRF reports with verified versus claimed results.
@@ -111,6 +111,15 @@ Do not run or publish anything yet.
 
 FTE does not invent missing requirements or modify approved expected results. An inspection-only request does not execute tests.
 
+You do not pick modes or profiles. The agent plans with one command, then follows the brief. The brief lists every
+decision, the tools found, any qualified automation to reuse, the lanes, the resume state and what needs you:
+
+```bash
+python .claude/skills/functional-test-executor/scripts/fte.py plan --handoff handoff.json   # or --cases cases.json
+# ... the agent executes, an independent reviewer writes review.json ...
+python .claude/skills/functional-test-executor/scripts/fte.py finish --run .fte/runs/r1 --cases .fte/cases.json
+```
+
 ### 3. Optional: inspect Azure or an FTD handoff
 
 The following commands run from the skill repository directory. Copy [config.example.json](config.example.json) to a private `fte.config.json`, configure your authorized Azure organization/project, and authenticate with Azure CLI or an appropriate environment variable. Never commit credentials.
@@ -119,7 +128,10 @@ The following commands run from the skill repository directory. Copy [config.exa
 python scripts/fte.py fetch --config fte.config.json --plan-id 12
 python scripts/fte.py inspect --config fte.config.json --plan-id 12 --out .fte/inspection
 python scripts/fte.py handoff --handoff handoff.json --out plan.json
+python scripts/fte.py doctor --cwd path/to/project      # read-only tool inventory, never installs
 ```
+
+All other commands are optional building blocks and overrides: see the [CLI reference](references/cli.md).
 
 Fetch and inspect are read-only; live Azure access remains unqualified. An offline handoff check is a readiness plan, not proof of executability. For native runner setup and result import, see the [execution guide](procedures/execution.md) and [execution contract](references/execution-contract.md).
 
@@ -127,11 +139,12 @@ Fetch and inspect are read-only; live Azure access remains unqualified. An offli
 
 | Qualification evidence | Recorded result |
 | --- | --- |
-| Linux, Python 3.11 and 3.12 | 210 tests passed on each |
-| Windows 10, Python 3.12 | 209 passed, 1 environment-related skip |
+| Linux, Python 3.11 (CI) | 343 tests passed |
+| Windows 10, Python 3.11 and 3.12 | 342 passed, 1 environment-related skip |
 | Shelfwise synthetic library app | 36/36 instances matched frozen gold; 0 critical false PASS and 0 false FAIL |
 | Appointly held-out booking app | 6/6 instances matched |
 | Defective automation controls | 9/9 kept off PASS despite green native runner results |
+| Tallyhouse synthetic API (2026-12-18) | 13/13 matched frozen gold; status-only automation stayed off PASS on a build where cancel returned 200 and changed nothing |
 
 The web dogfoods were performed on December 6, 2026; the candidate was developed on Shelfwise, and the held-out app is the less biased check. The reviewer was a separate subagent from the same model family. These results are scoped evidence, not universal guarantees. See the [qualification ledger](docs/qualification-ledger.md), [release readiness](docs/release-readiness.md) and [recorded results](qualification/results/).
 
@@ -139,10 +152,9 @@ The web dogfoods were performed on December 6, 2026; the candidate was developed
 
 | Version | Focus |
 | --- | --- |
-| **v0.2.0 — released** | Evidence-backed local functional execution |
-| v0.2.1 — proposed | Distribution, activation, onboarding and real-use fixes |
-| v0.3.0 — proposed | Authorized live Azure DevOps qualification |
-| v0.4.0 — proposed | Additional native execution modalities |
+| v0.2.0 — released | Evidence-backed local functional execution |
+| **v0.3.0 — released** | One command to plan, one to finish; API; safe recovery; reuse of reviewed automation; a report for everyone |
+| v0.4.0 — proposed | Authorized live Azure DevOps qualification; additional native execution modalities |
 | v0.5.0 — proposed | Safe automation reuse, recovery and healing |
 | v0.6.0 — proposed | Optional ecosystem interoperability |
 | v1.0.0 — proposed | Stable contracts and independent qualification |

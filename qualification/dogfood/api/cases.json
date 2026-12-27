@@ -1,0 +1,28 @@
+{
+  "note": "Approved synthetic API cases for Q1 (explicitly selected local cases). Fixtures: CLERK_A and AUDITOR_B are synthetic roles; ITEM_X has unit price 1250 cents and stock 10 after reset.",
+  "test_cases": [
+    {"id": 3001, "revision": 1, "title": "Clerk creates an order and its total is computed and persisted",
+     "iterations": [], "point_assignments": [{"id": 7001, "configuration_id": 1}],
+     "steps": [
+       {"index": 1, "kind": "step", "action": "As CLERK_A, create an order for 3 units of ITEM_X.",
+        "expected": "The order is created with status OPEN and a new order id."},
+       {"index": 2, "kind": "step", "action": "Read the created order back by its id.",
+        "expected": "The persisted order total is 3 times the ITEM_X unit price, and its quantity is 3."}]},
+    {"id": 3002, "revision": 1, "title": "Auditor cannot create orders",
+     "iterations": [], "point_assignments": [{"id": 7002, "configuration_id": 1}],
+     "steps": [
+       {"index": 1, "kind": "step", "action": "As AUDITOR_B, try to create an order for 1 unit of ITEM_X.",
+        "expected": "The request is refused as forbidden."},
+       {"index": 2, "kind": "step", "action": "As CLERK_A, list the orders and read ITEM_X.",
+        "expected": "No order exists and the ITEM_X stock is unchanged at 10."}]},
+    {"id": 3003, "revision": 1, "title": "Cancelling an order releases its stock",
+     "iterations": [], "point_assignments": [{"id": 7003, "configuration_id": 1}],
+     "steps": [
+       {"index": 1, "kind": "step", "action": "As CLERK_A, create an order for 2 units of ITEM_X.",
+        "expected": "The order is created and the ITEM_X stock drops to 8."},
+       {"index": 2, "kind": "step", "action": "Cancel the order.",
+        "expected": "Reading the order back shows status CANCELLED."},
+       {"index": 3, "kind": "step", "action": "Read ITEM_X.",
+        "expected": "The ITEM_X stock is back to 10."}]}
+  ]
+}

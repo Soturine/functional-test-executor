@@ -1,0 +1,17 @@
+{"schema": "fte.local-cases.v1", "note": "Synthetic journey cases for the JF-01 control (not FTD output).",
+ "test_cases": [
+  {"id": 4001, "revision": 1, "title": "A librarian adds a book through the catalog menu",
+   "objective": "The catalog menu is the way a librarian reaches the add-book form; the journey is the requirement.",
+   "preconditions": ["Shelfwise is reset to its seed (two books)."],
+   "steps": [
+    {"index": 1, "kind": "step", "action": "Sign in as LIB_ADA.", "expected": "The catalog is shown for Ada (librarian)."},
+    {"index": 2, "kind": "step", "action": "From the catalog, select the 'Add a book' menu link. Opening the page by its address does not satisfy this step.", "expected": "The add-book form is shown."},
+    {"index": 3, "kind": "step", "action": "Enter title 'Northern Tides' and ISBN 9780000000048, then save.", "expected": "The catalog confirms the addition and lists 'Northern Tides'."}],
+   "iterations": [], "point_assignments": [{"id": 8001, "configuration_id": 1, "configuration_name": "standard"}]},
+  {"id": 4002, "revision": 1, "title": "The add-book page is reachable by its address",
+   "objective": "A bookmarked address opens the add-book form for a librarian; direct navigation is the case itself.",
+   "preconditions": ["Shelfwise is reset to its seed (two books)."],
+   "steps": [
+    {"index": 1, "kind": "step", "action": "Sign in as LIB_ADA.", "expected": "The catalog is shown for Ada (librarian)."},
+    {"index": 2, "kind": "step", "action": "Open the address /books/new directly.", "expected": "The add-book form is shown."}],
+   "iterations": [], "point_assignments": [{"id": 8002, "configuration_id": 1, "configuration_name": "standard"}]}]}
