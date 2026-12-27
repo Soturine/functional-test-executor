@@ -26,7 +26,6 @@ from pathlib import Path
 from typing import Any
 
 SCHEMA = "fte.knowledge.v1"
-AUTHORITIES = ("SOURCE_OF_RECORD", "EXECUTION_OBSERVATION", "AUTHOR_CLAIM")
 
 
 def _sha(path: Path) -> str:

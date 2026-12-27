@@ -6,7 +6,6 @@ the offset, never turn a failed setup step into FAIL, and record a failed cleanu
 Wire fields come from FTD's own `work_item_fields` (fixture generated at 720a133)."""
 from __future__ import annotations
 
-import copy
 import json
 import sys
 import unittest
