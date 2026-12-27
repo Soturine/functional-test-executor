@@ -16,7 +16,7 @@ import ftd_handoff  # noqa: E402
 import reporting  # noqa: E402
 from test_assertion_evidence import AssertionEvidenceTests, steps  # noqa: E402
 
-FIXTURE = json.loads((ROOT / "tests" / "fixtures" / "ftd_v2_9_0.json").read_text(encoding="utf-8"))
+FIXTURE = json.loads((ROOT / "tests" / "fixtures" / "ftd_v2_10_0.json").read_text(encoding="utf-8"))
 V27 = json.loads((ROOT / "tests" / "fixtures" / "ftd_v2_7_0.json").read_text(encoding="utf-8"))
 ROW_A = {"matrix": "Channels", "values": ["Member page", "New"]}
 ROW_B = {"matrix": "Channels", "values": ["Invitation link", "Expired"]}

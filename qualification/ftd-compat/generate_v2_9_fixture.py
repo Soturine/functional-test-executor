@@ -1,4 +1,4 @@
-"""Record real FTD producer output for the v2.9.0 candidate contracts FTE consumes (synthetic data only).
+"""Record real FTD producer output for the contracts introduced in v2.9 (synthetic data only).
 
 Runs FTD's own code and its own synthetic test packs from an FTD checkout. Nothing is installed and
 nothing contacts a service. The fixture holds:
@@ -106,7 +106,7 @@ def main() -> int:
 
     release = canonical["producer"].get("release")
     fixture = {
-        "fixture": "ftd_v2_9_0",
+        "fixture": Path(out).stem,
         "producer_commit": commit,
         "producer_tag": tag,
         "producer_release": release if tag else f"{release} (unreleased candidate)",

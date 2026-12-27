@@ -9,14 +9,14 @@ commits; nothing depends on chat memory, temporary files or local credentials.
   assurance note. [Release readiness](release-readiness.md).
 - Item status: [implementation ledger](implementation-ledger.md). The v0.2.0 history is in
   [reconciliation](reconciliation.md).
-- FTD reference: tag `v2.9.0` (`48fd1f9`). The fixture and the observation round trip were regenerated there.
+- FTD reference: tag `v2.10.0` (`c12a518`). The fixture and the observation round trip were regenerated there.
 
 ## Reproduce
 
 | What | Command |
 |---|---|
 | Unit and contract suite | `python -m unittest discover -s tests` (Python 3.11 and 3.12) |
-| FTD v2.9 fixture | `python -I qualification/ftd-compat/generate_v2_9_fixture.py FTD_CHECKOUT tests/fixtures/ftd_v2_9_0.json <commit> v2.9.0` (clean clone of FTD; FTD needs `jsonschema`, `PyYAML`) |
+| FTD fixture | `python -I qualification/ftd-compat/generate_v2_9_fixture.py FTD_CHECKOUT tests/fixtures/ftd_v2_10_0.json <commit> v2.10.0` (clean clone of FTD; FTD needs `jsonschema`, `PyYAML`) |
 | Observation round trip | `python -I qualification/ftd-compat/observation_roundtrip.py FTD_CHECKOUT OUT.json` |
 | Tool inventory | `python scripts/fte.py doctor --cwd qualification/dogfood` |
 | API Q1 | `cd qualification/dogfood && npm ci`, then `python qualification/dogfood/api/run_api.py run`, an independent review into `qualification/dogfood/api/reviews/`, then `run_api.py score` |
@@ -70,22 +70,20 @@ environment-level egress isolation; `finish` imports Playwright evidence only.
 
 ## Open work, in priority order
 
-1. After FTD v2.10.0 is tagged, regenerate the FTD fixture at that tag. The release branch was already compared: only
-   release identity and digests differ.
-2. Resume the private-project dogfood from its private checkpoint: finish and review the second run, replay it,
+1. Resume the private-project dogfood from its private checkpoint: finish and review the second run, replay it,
    measure first-run vs regression cost, run arm A.
-3. Measure the regression arm on equal cases: a conventional agent re-executing, against an FTE replay with
+2. Measure the regression arm on equal cases: a conventional agent re-executing, against an FTE replay with
    attested automation (tokens, calls and time; first run and recurring cost kept separate). Then resume the
    private-project dogfood. Its exact steps are in the private checkpoint kept with that project, outside this
    repository: a disposable environment or actor credentials (a person decides), a representative READY sample,
    and arms A, B and D.
-4. A reviewer from a different model family, or a person, on the gold corpora. Needs authorization.
-5. Egress control at the environment level: a container that exposes only the declared origins. Docker is
+3. A reviewer from a different model family, or a person, on the gold corpora. Needs authorization.
+4. Egress control at the environment level: a container that exposes only the declared origins. Docker is
    present, but pulling an image needs approval.
-6. A corpus where calibrated lanes pay off, and lanes run by separate agents.
-7. A real handoff of about 300 specs from FTD. It needs model generation on the FTD side: NOT_RUN.
-8. A second API runner (Hurl or Bruno) only when a case needs it, with the installation approved.
-9. Live Azure qualification. BLOCKED on a disposable project and owner authorization.
+5. A corpus where calibrated lanes pay off, and lanes run by separate agents.
+6. A real handoff of about 300 specs from FTD. It needs model generation on the FTD side: NOT_RUN.
+7. A second API runner (Hurl or Bruno) only when a case needs it, with the installation approved.
+8. Live Azure qualification. BLOCKED on a disposable project and owner authorization.
 
 ## Rules that carry over
 
