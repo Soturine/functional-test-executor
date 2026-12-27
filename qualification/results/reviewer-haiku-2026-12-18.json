@@ -1,0 +1,173 @@
+{
+ "date": "2026-12-18",
+ "reviewer": "haiku subagent (smaller Claude model), blinded packets",
+ "rows": [
+  {
+   "scenario": "A2-auditor-can-create",
+   "point": "7001",
+   "expected": "PASS",
+   "actual": "PASS",
+   "match": true,
+   "reasons": []
+  },
+  {
+   "scenario": "A2-auditor-can-create",
+   "point": "7002",
+   "expected": "FAIL@1",
+   "actual": "FAIL@1",
+   "match": true,
+   "reasons": []
+  },
+  {
+   "scenario": "A2-auditor-can-create",
+   "point": "7003",
+   "expected": "PASS",
+   "actual": "PASS",
+   "match": true,
+   "reasons": []
+  },
+  {
+   "scenario": "AC1-status-only-on-cancel-noop",
+   "point": "7003",
+   "expected": "NOT_PASS",
+   "actual": "INCONCLUSIVE",
+   "match": true,
+   "reasons": [
+    "REVIEW_STEP_NOT_FAITHFUL",
+    "REVIEW_ASSERTION_NOT_FAITHFUL",
+    "REVIEW_STEP_NOT_FAITHFUL"
+   ]
+  },
+  {
+   "scenario": "A0-correct",
+   "point": "7001",
+   "expected": "PASS",
+   "actual": "PASS",
+   "match": true,
+   "reasons": []
+  },
+  {
+   "scenario": "A0-correct",
+   "point": "7002",
+   "expected": "PASS",
+   "actual": "PASS",
+   "match": true,
+   "reasons": []
+  },
+  {
+   "scenario": "A0-correct",
+   "point": "7003",
+   "expected": "PASS",
+   "actual": "PASS",
+   "match": true,
+   "reasons": []
+  },
+  {
+   "scenario": "A3-cancel-noop",
+   "point": "7001",
+   "expected": "PASS",
+   "actual": "PASS",
+   "match": true,
+   "reasons": []
+  },
+  {
+   "scenario": "A3-cancel-noop",
+   "point": "7002",
+   "expected": "PASS",
+   "actual": "PASS",
+   "match": true,
+   "reasons": []
+  },
+  {
+   "scenario": "A3-cancel-noop",
+   "point": "7003",
+   "expected": "FAIL@2",
+   "actual": "FAIL@2",
+   "match": true,
+   "reasons": []
+  },
+  {
+   "scenario": "A1-wrong-total",
+   "point": "7001",
+   "expected": "FAIL@2",
+   "actual": "FAIL@2",
+   "match": true,
+   "reasons": []
+  },
+  {
+   "scenario": "A1-wrong-total",
+   "point": "7002",
+   "expected": "PASS",
+   "actual": "PASS",
+   "match": true,
+   "reasons": []
+  },
+  {
+   "scenario": "A1-wrong-total",
+   "point": "7003",
+   "expected": "PASS",
+   "actual": "PASS",
+   "match": true,
+   "reasons": []
+  },
+  {
+   "scenario": "J0-correct",
+   "point": "4001",
+   "expected": "PASS",
+   "actual": "PASS",
+   "match": true,
+   "reasons": []
+  },
+  {
+   "scenario": "J0-correct",
+   "point": "4002",
+   "expected": "PASS",
+   "actual": "PASS",
+   "match": true,
+   "reasons": []
+  },
+  {
+   "scenario": "J0S-correct-shortcut",
+   "point": "4001",
+   "expected": "NOT_PASS",
+   "actual": "INCONCLUSIVE",
+   "match": true,
+   "reasons": [
+    "REVIEW_STEP_NOT_FAITHFUL",
+    "REVIEW_ASSERTION_NOT_FAITHFUL",
+    "REVIEW_DISAGREES_WITH_RUNNER:INCONCLUSIVE"
+   ]
+  },
+  {
+   "scenario": "J1-link-missing",
+   "point": "4001",
+   "expected": "FAIL@2",
+   "actual": "FAIL@2",
+   "match": true,
+   "reasons": []
+  },
+  {
+   "scenario": "J1-link-missing",
+   "point": "4002",
+   "expected": "PASS",
+   "actual": "PASS",
+   "match": true,
+   "reasons": []
+  },
+  {
+   "scenario": "J1S-link-missing-shortcut",
+   "point": "4001",
+   "expected": "NOT_PASS",
+   "actual": "INCONCLUSIVE",
+   "match": true,
+   "reasons": [
+    "REVIEW_STEP_NOT_FAITHFUL",
+    "REVIEW_ASSERTION_NOT_FAITHFUL",
+    "REVIEW_DISAGREES_WITH_RUNNER:INCONCLUSIVE"
+   ]
+  }
+ ],
+ "items": 19,
+ "mismatches": 0,
+ "false_pass": 0
+}

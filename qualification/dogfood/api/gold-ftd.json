@@ -1,0 +1,67 @@
+{
+ "frozen": "2026-12-18, before the Q-FTD automation was written or run",
+ "note": "Local points from handoff-cases: TC-101 -> case 1 point 1, TC-102 -> case 2 point 2 (rows), TC-103 -> case 3 point 3. Checks: expected per-check verdicts.",
+ "scenarios": {
+  "B0-correct": {
+   "faults": [],
+   "expected": {
+    "1": "PASS",
+    "2|Cancel channel: Single cancel": "PASS",
+    "2|Cancel channel: Bulk cancel": "PASS",
+    "3": "PASS"
+   },
+   "checks": {
+    "1": {
+     "CLAIM-TOTAL": "PASS",
+     "CLAIM-STOCK": "PASS"
+    },
+    "3": {
+     "CLAIM-TOTAL": "PASS",
+     "CLAIM-STOCK": "PASS"
+    }
+   }
+  },
+  "B1-wrong-total": {
+   "faults": [
+    "wrong-total"
+   ],
+   "expected": {
+    "1": "FAIL@2",
+    "2|Cancel channel: Single cancel": "PASS",
+    "2|Cancel channel: Bulk cancel": "PASS",
+    "3": "FAIL@2"
+   },
+   "checks": {
+    "1": {
+     "CLAIM-TOTAL": "FAIL",
+     "CLAIM-STOCK": "PASS"
+    },
+    "3": {
+     "CLAIM-TOTAL": "FAIL",
+     "CLAIM-STOCK": "NOT_EVALUATED_DEPENDENCY"
+    }
+   }
+  },
+  "B2-bulk-cancel-noop": {
+   "faults": [
+    "bulk-cancel-noop"
+   ],
+   "expected": {
+    "1": "PASS",
+    "2|Cancel channel: Single cancel": "PASS",
+    "2|Cancel channel: Bulk cancel": "FAIL@2",
+    "3": "PASS"
+   },
+   "checks": {
+    "1": {
+     "CLAIM-TOTAL": "PASS",
+     "CLAIM-STOCK": "PASS"
+    },
+    "3": {
+     "CLAIM-TOTAL": "PASS",
+     "CLAIM-STOCK": "PASS"
+    }
+   }
+  }
+ }
+}

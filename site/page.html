@@ -1,0 +1,157 @@
+<section class="hero">
+  <div class="wrap">
+    <div class="head">
+      <h1>[[A green check is not proof||Um teste verde não é prova]]</h1>
+      <div>
+        <p class="lead">[[An automated test can pass without looking at what matters. This tool runs your approved tests and only confirms a result when the evidence shows it.||Um teste automático pode passar sem olhar o que importa. Esta ferramenta executa seus testes aprovados e só confirma um resultado quando a evidência mostra.]]</p>
+        <p class="cta"><a class="btn" href="#install">[[Install it||Instalar]]</a><a class="btn quiet" href="#report">[[See a real report||Ver um relatório real]]</a></p>
+      </div>
+    </div>
+    <div class="demo" id="demo">
+      <div>
+      <div class="app" id="app" aria-hidden="true">
+        <div class="chrome"><i></i><span>[[library catalogue||catálogo da biblioteca]]</span></div>
+        <div class="screen"><h2>[[Add a book||Adicionar um livro]]</h2><div class="field"><span id="typed"></span><b id="save">[[Save||Salvar]]</b></div>
+          <ul id="books"></ul></div>
+      </div>
+        <ol class="steps-run" id="steps"><li>[[Type the title and save||Digitar o título e salvar]]</li><li>[[Reload the page||Recarregar a página]]</li><li>[[The book must still be in the list||O livro deve continuar na lista]]</li></ol>
+      </div>
+      <div class="run">
+        <fieldset class="choice"><legend>[[The product||O produto]]</legend><div>
+          <label><input type="radio" name="build" value="loses" checked>[[Loses the book||Perde o livro]]</label>
+          <label><input type="radio" name="build" value="works">[[Works||Funciona]]</label></div></fieldset>
+        <fieldset class="choice"><legend>[[What the test looks at||O que o teste olha]]</legend><div>
+          <label><input type="radio" name="check" value="click" checked>[[Only that Save was clicked||Só se clicou em Salvar]]</label>
+          <label><input type="radio" name="check" value="real">[[If the book is still there||Se o livro continua lá]]</label></div></fieldset>
+        <div class="verdicts" aria-live="polite"><div id="runner"><span>[[Automation tool||Ferramenta de automação]]</span><strong></strong></div><div id="fte"><span>Functional Test Executor</span><strong></strong><p></p></div></div>
+        <button type="button" class="btn" id="play">[[Run the test||Executar o teste]]</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="tinted" id="why">
+  <div class="wrap split">
+    <h2>[[An AI that writes the test and grades it will usually agree with itself||Uma IA que escreve o teste e dá a nota costuma concordar consigo mesma]]</h2>
+    <p class="lead">[[So here the one who runs is not the one who approves. A second reviewer reads the approved test and the evidence, without knowing the result it is expected to give.||Por isso, aqui quem executa não é quem aprova. Um segundo revisor lê o teste aprovado e a evidência, sem saber que resultado se espera dele.]]</p>
+  </div>
+</section>
+
+<section id="how">
+  <div class="wrap">
+    <h2>[[From an approved test to a result you can defend||De um teste aprovado a um resultado que dá para defender]]</h2>
+    <p class="lead">[[The AI agent uses the tools your project already has, such as Playwright. A program that does not use AI guards the identity of the tests and the evidence.||O agente de IA usa as ferramentas que seu projeto já tem, como o Playwright. Um programa que não usa IA protege a identidade dos testes e as evidências.]]</p>
+    <ol class="steps">
+      <li><div class="say"><h3>[[Can it be run at all?||Dá mesmo para executar?]]</h3><p>[[Before anything runs, each test is checked for missing data, access and open questions.||Antes de executar, cada teste é conferido: faltam dados, acesso ou respostas?]]</p></div>
+        <ul class="pairs show"><li>[[Add a book||Adicionar um livro]]<span>[[ready||pronto]]</span></li><li>[[Return a late book||Devolver um livro atrasado]]<span>[[test data does not exist||os dados de teste não existem]]</span></li><li>[[Scan the label||Ler a etiqueta]]<span>[[needs a person and a scanner||precisa de uma pessoa e de um leitor]]</span></li></ul></li>
+      <li><div class="say"><h3>[[Every expected result gets its own check||Cada resultado esperado ganha a sua verificação]]</h3><p>[[If the test expects two things, two things are looked at. A step without a check is reported.||Se o teste espera duas coisas, duas coisas são olhadas. Um passo sem verificação aparece no relatório.]]</p></div>
+        <ul class="pairs show"><li>[[A confirmation names the book||A confirmação cita o livro]]<span>[[text on the screen||texto na tela]]</span></li><li>[[The book becomes “on loan”||O livro passa a “emprestado”]]<span>[[status in the list||situação na lista]]</span></li></ul></li>
+      <li><div class="say"><h3>[[The evidence is sealed||A evidência é lacrada]]</h3><p>[[What the tool saw is stored with a fingerprint. If a file changes later, the result stops counting.||O que a ferramenta viu é guardado com uma impressão digital. Se um arquivo mudar depois, o resultado deixa de valer.]]</p></div>
+        <ul class="trail show"><li>[[step 3, confirmation||passo 3, confirmação]] <b>✓</b></li><li>[[step 4, status “on loan”||passo 4, situação “emprestado”]] <b class="x">✗</b></li><li>[[attempts||tentativas]]: 1</li></ul></li>
+      <li><div class="say"><h3>[[Someone else reads it||Outro alguém lê]]</h3><p>[[A separate review looks for the usual tricks: a check that is always true, the wrong user, a swallowed error.||Uma revisão separada procura os truques de sempre: uma verificação que sempre é verdadeira, o usuário errado, um erro engolido.]]</p></div>
+        <ul class="pairs show"><li>[[Looks at the right thing?||Olha a coisa certa?]]<span>[[yes||sim]]</span></li><li>[[Right user?||Usuário certo?]]<span>[[yes||sim]]</span></li><li>[[Product or test at fault?||A culpa é do produto ou do teste?]]<span>[[product||produto]]</span></li></ul></li>
+      <li><div class="say"><h3>[[The report tells you what to do||O relatório diz o que fazer]]</h3><p>[[Problems to fix, conditions to prepare, tests waiting for a person. Not run is never shown as passed.||Problemas a corrigir, condições a preparar, testes que esperam uma pessoa. Não executado nunca aparece como aprovado.]]</p></div>
+        <ul class="track show" aria-label="[[Eight passed, one problem, one blocked, three without a result||Oito aprovados, um problema, um bloqueado, três sem resultado]]"><li></li><li></li><li class="h"></li><li></li><li></li><li></li><li></li><li></li><li class="x"></li><li></li><li class="d"></li><li class="h"></li><li class="h"></li></ul></li>
+    </ol>
+  </div>
+</section>
+
+<section class="tinted" id="modes">
+  <div class="wrap">
+    <h2>[[What you can ask||O que dá para pedir]]</h2>
+    <p class="lead">[[You talk to your agent. It picks the tools and follows the rules.||Você conversa com o seu agente. Ele escolhe as ferramentas e segue as regras.]]</p>
+    <div class="modes">
+      <div role="tablist" aria-orientation="vertical" aria-label="[[What you can ask||O que dá para pedir]]">
+        <button role="tab" id="m1" aria-controls="p1">[[Run the tests||Executar os testes]]</button>
+        <button role="tab" id="m2" aria-controls="p2">[[See what is ready||Ver o que está pronto]]</button>
+        <button role="tab" id="m3" aria-controls="p3">[[Understand a failure||Entender uma falha]]</button>
+        <button role="tab" id="m4" aria-controls="p4">[[Run again after a fix||Repetir depois de corrigir]]</button>
+        <button role="tab" id="m5" aria-controls="p5">[[Include a manual test||Incluir um teste manual]]</button>
+        <button role="tab" id="m6" aria-controls="p6">[[Use tests from Azure DevOps||Usar testes do Azure DevOps]]</button>
+      </div>
+      <div>
+        <div role="tabpanel" id="p1" aria-labelledby="m1"><blockquote>[[Run the approved checkout tests in my local environment and keep the evidence.||Execute os testes aprovados de checkout no meu ambiente local e guarde as evidências.]]</blockquote>
+          <ul class="gets"><li><strong>[[Real actions||Ações reais]]</strong><span>[[In a browser, with the tools of your project.||Em um navegador, com as ferramentas do seu projeto.]]</span></li><li><strong>[[Confirmed results||Resultados confirmados]]</strong><span>[[Separated from those that only claim to have passed.||Separados dos que só dizem ter passado.]]</span></li><li><strong>[[One report||Um relatório]]</strong><span>[[A single file, plus formats for other tools.||Um único arquivo, mais formatos para outras ferramentas.]]</span></li></ul></div>
+        <div role="tabpanel" id="p2" aria-labelledby="m2"><blockquote>[[Which of these tests can be run today? Do not run anything yet.||Quais destes testes dá para executar hoje? Não execute nada ainda.]]</blockquote>
+          <ul class="gets"><li><strong>[[Ready||Prontos]]</strong><span>[[With the data and access they need.||Com os dados e acessos de que precisam.]]</span></li><li><strong>[[Blocked||Bloqueados]]</strong><span>[[And what exactly is missing.||E o que falta, exatamente.]]</span></li><li><strong>[[Nothing executed||Nada executado]]</strong><span>[[Looking is not running.||Olhar não é executar.]]</span></li></ul></div>
+        <div role="tabpanel" id="p3" aria-labelledby="m3"><blockquote>[[Is this failure a bug in the product or a problem in the test?||Esta falha é defeito do produto ou problema do teste?]]</blockquote>
+          <ul class="gets"><li><strong>[[Product||Produto]]</strong><span>[[The rule was checked and was not respected.||A regra foi verificada e não foi respeitada.]]</span></li><li><strong>[[Test||Teste]]</strong><span>[[A button changed its name and the script got lost.||Um botão mudou de nome e o roteiro se perdeu.]]</span></li><li><strong>[[Environment||Ambiente]]</strong><span>[[The service was down or the data was not there.||O serviço estava fora do ar ou os dados não estavam lá.]]</span></li></ul></div>
+        <div role="tabpanel" id="p4" aria-labelledby="m4"><blockquote>[[The bug was fixed. Run again only what it affects.||O defeito foi corrigido. Execute de novo só o que ele afeta.]]</blockquote>
+          <ul class="gets"><li><strong>[[Selected tests||Testes selecionados]]</strong><span>[[With the reason for each one.||Com o motivo de cada um.]]</span></li><li><strong>[[History kept||Histórico guardado]]</strong><span>[[The earlier failure stays visible.||A falha anterior continua visível.]]</span></li><li><strong>[[Luck does not count||Sorte não conta]]</strong><span>[[Passing on the second try is reported as unstable.||Passar na segunda tentativa aparece como instável.]]</span></li></ul></div>
+        <div role="tabpanel" id="p5" aria-labelledby="m5"><blockquote>[[I scanned the label by hand. Record what happened.||Li a etiqueta manualmente. Registre o que aconteceu.]]</blockquote>
+          <ul class="gets"><li><strong>[[Marked as manual||Marcado como manual]]</strong><span>[[Never mixed with automatic evidence.||Nunca misturado com evidência automática.]]</span></li><li><strong>[[In the same report||No mesmo relatório]]</strong><span>[[So the whole picture is in one place.||Para ver o quadro inteiro em um lugar só.]]</span></li></ul></div>
+        <div role="tabpanel" id="p6" aria-labelledby="m6"><blockquote>[[Read this test plan from Azure DevOps and prepare the run.||Leia este plano de testes do Azure DevOps e prepare a execução.]]</blockquote>
+          <ul class="gets"><li><strong>[[Exact versions||Versões exatas]]</strong><span>[[The revision, data row and configuration of each test.||A revisão, a linha de dados e a configuração de cada teste.]]</span></li><li><strong>[[Read only||Só leitura]]</strong><span>[[Sending results back is disabled in this version.||O envio de resultados está desativado nesta versão.]]</span></li><li><strong>[[Honest status||Situação honesta]]</strong><span>[[The live connection has not been qualified yet; the simulated one has.||A conexão real ainda não foi qualificada; a simulada, sim.]]</span></li></ul></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="report">
+  <div class="wrap">
+    <h2>[[This is the real report. Click around.||Este é o relatório de verdade. Pode clicar.]]</h2>
+    <p class="lead">[[Real runs on a fictional library app, one of them with a defect we planted on the compact screen. The design is the one of the next version. Select the red block.||Execuções reais em um aplicativo fictício de biblioteca, uma delas com um defeito que plantamos na tela compacta. O visual é o da próxima versão. Selecione o bloco vermelho.]] <a href="{{repo}}/blob/main/site/example/README.md">[[Where it comes from||De onde veio]]</a></p>
+    <div class="frame"><div class="bar"><code>report.html</code><a href="{{root}}example/report.html">[[Open full screen||Abrir em tela cheia]]</a></div>
+      <iframe data-src="{{root}}example/report.html" title="[[Example report of a fictional library||Relatório de exemplo de uma biblioteca fictícia]]"></iframe></div>
+  </div>
+</section>
+
+<section class="band" id="inside">
+  <div class="wrap">
+    <h2>[[How it is built||Como foi construído]]</h2>
+    <p class="lead">[[For whoever evaluates the engineering. The numbers come from the repository when this page is published.||Para quem avalia a engenharia. Os números saem do repositório quando esta página é publicada.]]</p>
+    <ul class="facts">
+      <li><strong>[[It was tested against tests that lie||Foi testada contra testes que mentem]]</strong><span>[[We wrote {{caught}} automations that turn green for the wrong reason: a check that is always true, the wrong user, a swallowed error. None of them was accepted as passed.||Escrevemos {{caught}} automações que ficam verdes pelo motivo errado: verificação sempre verdadeira, usuário errado, erro engolido. Nenhuma foi aceita como aprovada.]]</span></li>
+      <li><strong>[[{{matched}} as expected||{{matched}} como esperado]]</strong><span>[[Expected outcomes were frozen before any automation was written.||Os resultados esperados foram congelados antes de escrever qualquer automação.]]</span></li>
+      <li><strong>[[{{tests}} test functions||{{tests}} funções de teste]]</strong><span>[[On the program that guards identity, evidence and approval.||No programa que protege identidade, evidência e aprovação.]]</span></li>
+      <li><strong>[[No dependency to install||Nenhuma dependência para instalar]]</strong><span>[[The runtime uses only the Python standard library. The browser tool is the one your project has.||O runtime usa só a biblioteca padrão do Python. A ferramenta de navegador é a do seu projeto.]]</span></li>
+      <li><strong>[[Results are bound to bytes||Resultados presos aos bytes]]</strong><span>[[Test revision, script, evidence and review are hashed together. Change one and the verdict is recalculated, not trusted.||Revisão do teste, roteiro, evidência e revisão recebem hash em conjunto. Mudou um, o veredito é recalculado, não aceito.]]</span></li>
+    </ul>
+    <p class="cta"><a class="btn quiet" href="{{repo}}/blob/main/docs/agent-runtime-boundaries.md">[[Read the architecture||Ler a arquitetura]]</a><a class="btn quiet" href="{{repo}}/blob/main/docs/qualification-ledger.md">[[Read the evidence||Ler as evidências]]</a></p>
+  </div>
+</section>
+
+<section id="limits">
+  <div class="wrap">
+    <h2>[[What to expect, and what not to||O que esperar, e o que não esperar]]</h2>
+    <div class="honest">
+      <div><h3>[[It does||Faz]]</h3><ul>
+        <li><strong>[[Run web tests on your machine||Executa testes web na sua máquina]]</strong>[[With Playwright, against an environment you are allowed to test.||Com o Playwright, em um ambiente que você tem permissão para testar.]]</li>
+        <li><strong>[[Say when it does not know||Diz quando não sabe]]</strong>[[Inconclusive is a valid answer.||Inconclusivo é uma resposta válida.]]</li>
+        <li><strong>[[Accept tests from several places||Aceita testes de vários lugares]]</strong>[[Local files, Functional Test Designer, Azure DevOps.||Arquivos locais, Functional Test Designer, Azure DevOps.]]</li></ul></div>
+      <div><h3>[[It does not||Não faz]]</h3><ul>
+        <li><strong>[[Change what was approved||Mudar o que foi aprovado]]</strong>[[If the expected result looks wrong, it tells you and stops.||Se o resultado esperado parece errado, ela avisa e para.]]</li>
+        <li><strong>[[Send results to Azure DevOps||Enviar resultados ao Azure DevOps]]</strong>[[That path exists only against a simulator for now.||Por enquanto, esse caminho só existe contra um simulador.]]</li>
+        <li><strong>[[Test phones or devices yet||Testar celulares ou dispositivos, ainda]]</strong>[[It is on the roadmap, without a date.||Está no roadmap, sem data.]]</li></ul></div>
+    </div>
+  </div>
+</section>
+
+<section class="tinted" id="install">
+  <div class="wrap install">
+    <div>
+      <h2>[[Install in a minute||Instale em um minuto]]</h2>
+      <p class="lead">[[You need Git, Python 3.11 or newer, an AI coding agent such as Claude Code and, for web tests, Playwright in your project.||Você precisa do Git, do Python 3.11 ou mais novo, de um agente de IA para código, como o Claude Code, e, para testes web, do Playwright no seu projeto.]]</p>
+      <p>[[Run it in the root of the project you want to test.||Execute na raiz do projeto que você quer testar.]] <a href="{{repo}}/blob/main/[[README.md#getting-started||README.pt-BR.md#como-começar]]">[[Full instructions||Instruções completas]]</a></p>
+    </div>
+    <div>
+      <h3>[[In the terminal||No terminal]]</h3>
+      <pre data-copy="[[Copy|Copied||Copiar|Copiado]]"><code>git clone --depth 1 --branch v{{version}} {{repo}}.git .claude/skills/functional-test-executor
+python .claude/skills/functional-test-executor/scripts/fte.py --version</code></pre>
+      <h3>[[Then say||Depois diga]]</h3>
+      <pre data-copy="[[Copy|Copied||Copiar|Copiado]]"><code>[[Use Functional Test Executor to run the approved tests in tests/cases.json against my local environment. Keep the evidence and open the report.||Use o Functional Test Executor para executar os testes aprovados de tests/cases.json no meu ambiente local. Guarde as evidências e abra o relatório.]]</code></pre>
+    </div>
+  </div>
+</section>
+
+<section id="faq">
+  <div class="wrap">
+    <h2>[[Questions people ask||Perguntas frequentes]]</h2>
+    <div class="faq">
+      <details><summary>[[My tool already shows green and red. Why this?||Minha ferramenta já mostra verde e vermelho. Para que isto?]]</summary><p>[[Green means the script reached the end. It does not mean the script looked at what the requirement asks. This tool checks that second part.||Verde quer dizer que o roteiro chegou ao fim. Não quer dizer que ele olhou o que o requisito pede. Esta ferramenta confere essa segunda parte.]]</p></details>
+      <details><summary>[[Who is the second reviewer?||Quem é o segundo revisor?]]</summary><p>[[Another agent session, which receives only the approved test and the evidence, or a person. If the review was not independent, the report says so and does not confirm the result.||Outra sessão de agente, que recebe só o teste aprovado e a evidência, ou uma pessoa. Se a revisão não foi independente, o relatório informa e não confirma o resultado.]]</p></details>
+      <details><summary>[[Can it damage my system?||Ela pode danificar meu sistema?]]</summary><p>[[It runs real actions, so use a test environment. It does not publish anything and asks before what cannot be undone.||Ela executa ações reais, então use um ambiente de teste. Não publica nada e pergunta antes do que não dá para desfazer.]]</p></details>
+      <details><summary>[[Do I need the other two tools?||Preciso das outras duas ferramentas?]]</summary><p>[[No. Any approved test case with steps and expected results works.||Não. Serve qualquer caso de teste aprovado que tenha passos e resultados esperados.]]</p></details>
+    </div>
+  </div>
+</section>

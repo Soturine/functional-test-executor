@@ -21,6 +21,12 @@ with the candidate runtime; it is not a new execution.
 | M6b | FTD/PBD trace, Assertiva evidence contract, QE feedback, Derivanta via versioned artifacts | PARTIAL | FTD handoff consumer; Assertiva 0.10.1 audit and 1.2.0 recheck (2026-12-07). PBD, QE and Derivanta exchanges: NOT_RUN. |
 | M7 | Independent holdout, baseline comparison, Windows/Linux, privacy, mutation; zero critical false PASS | PARTIAL | Holdout 6/6; arms C/D/E (2026-12-06); Windows and Linux suites; [security](security.md); mutation (below). **Arms A (agent without FTE), B (runner-only gate), F (human expert): NOT_RUN.** |
 
+## 2026-12-18 integration branch
+
+Recorded in the [implementation ledger](implementation-ledger.md): FTD v2.9.0 candidate producer fixture and
+observation round trip; Tallyhouse API Q1 (13/13 against frozen gold, independent same-family review); full suite
+on Windows with Python 3.11.18 and 3.12.10. Linux containers were not re-run this round (CI runs on push).
+
 ## Comparison arms (same 36-instance Shelfwise corpus)
 
 | Arm | Matches | Critical false PASS | False FAIL |

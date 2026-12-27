@@ -621,6 +621,7 @@ def normalize_case(
     steps, shared_steps = resolve_shared_steps(
         parse_steps(fields.get("Microsoft.VSTS.TCM.Steps")), (shared or {}).get("steps"))
     iterations, parameter_issues = case_iterations(fields, (shared or {}).get("parameters"))
+    runner_steps = assign_runner_roles(steps, metadata, metadata_issues)
 
     return {
         "id": case_id,
@@ -653,6 +654,7 @@ def normalize_case(
         "iterations": iterations,
         "parameter_issues": parameter_issues,
         "steps": steps,
+        **({"runner_steps": runner_steps} if runner_steps else {}),
         "shared_steps": shared_steps,
         "suites": [
             {
@@ -669,6 +671,32 @@ def normalize_case(
             "fields": {name: fields.get(name) for name in TEST_CASE_FIELDS},
         },
     }
+
+
+RUNNER_KEYS = ("runner_step_offset", "runner_trailing_steps")
+
+
+def assign_runner_roles(steps: list[dict[str, Any]], metadata: dict[str, Any] | None,
+                        issues: list[str]) -> dict[str, int] | None:
+    """Mark FTD's runner-only steps so oracle and check numbers stay canonical. Changes nothing for a case whose
+    metadata declares no runner steps. An inconsistent declaration is an issue, never a guess."""
+    if not metadata or not any(key in metadata for key in RUNNER_KEYS):
+        return None
+    offset, trailing = metadata.get("runner_step_offset", 0), metadata.get("runner_trailing_steps", 0)
+    if any(f"FTD_METADATA_INVALID_FIELD:{key}" in issues for key in RUNNER_KEYS):
+        return None
+    if offset + trailing >= len(steps) or any(s.get("kind") != "step" for s in steps):
+        issues.append("FTD_RUNNER_STEPS_INCONSISTENT")
+        return None
+    for position, step in enumerate(steps):
+        if position < offset:
+            step["runner_role"] = "SETUP"
+        elif position >= len(steps) - trailing:
+            step["runner_role"] = "CLEANUP"
+        else:
+            step["runner_role"] = "CANONICAL"
+            step["canonical_index"] = position - offset + 1
+    return {"offset": offset, "trailing": trailing}
 
 
 def parse_ftd_metadata(description: Any, tags: list[str], identity: dict[str, Any]) -> tuple[dict[str, Any] | None, list[str]]:
@@ -700,6 +728,11 @@ def parse_ftd_metadata(description: Any, tags: list[str], identity: dict[str, An
     # FTD v2.7.0 adds `maintenance` (lineage) within V1; absent means no lineage claimed.
     if "maintenance" in data and not isinstance(data["maintenance"], dict):
         issues.append("FTD_METADATA_INVALID_FIELD:maintenance")
+    # FTD PM-32 (`--setup-step`): runner step N is canonical step N - offset; the last `trailing` runner steps
+    # are the declared cleanup. Both are additive within V1; absent means 0.
+    for key in RUNNER_KEYS:
+        if key in data and (not isinstance(data[key], int) or isinstance(data[key], bool) or data[key] < 0):
+            issues.append(f"FTD_METADATA_INVALID_FIELD:{key}")
     if not identity.get("ftd_key") or data.get("export_key") != identity["ftd_key"]:
         issues.append("FTD_METADATA_IDENTITY_CONFLICT")
     if identity.get("source_kind") and data.get("source_kind") != identity["source_kind"]:

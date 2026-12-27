@@ -22,6 +22,7 @@ const FAULT_CATALOG = {
   'no-reservations': 'reservation feature absent',
   'no-notify': 'loan does not call the notification service',
   'flaky-login-once': 'the first sign-in POST of the process lifetime returns 503',
+  'add-link-missing': 'the catalog menu no longer offers "Add a book"; the /books/new address still works',
 };
 const FAULTS = new Set(String(process.env.FAULTS || '').split(',').map(s => s.trim()).filter(Boolean));
 for (const f of FAULTS) if (!FAULT_CATALOG[f]) { console.error(`unknown fault ${f}`); process.exit(2); }
@@ -102,7 +103,7 @@ function catalog(user, layout, notice = '') {
     }
     return `<li data-isbn="${esc(b.isbn)}" class="${id('book')}"><span class="title">${esc(b.title)}</span> — <span class="isbn">ISBN ${esc(b.isbn)}</span> <span class="status">${loan ? 'ON_LOAN' : 'AVAILABLE'}</span>${actions}</li>`;
   }).join('');
-  const addLink = user && user.role === 'librarian' ? `<a id="${id('add-book-link')}" href="/books/new">Add a book</a>` : '';
+  const addLink = user && user.role === 'librarian' && !FAULTS.has('add-link-missing') ? `<a id="${id('add-book-link')}" href="/books/new">Add a book</a>` : '';
   return page('Catalog', `<h1>Catalog</h1><p role="status" id="${id('notice')}">${esc(notice)}</p>
 <p>Signed in as <strong id="${id('whoami')}">${user ? esc(user.display) : 'guest'}</strong> (${user ? esc(user.role) : '-'})</p>${addLink}
 <ul id="${id('books')}">${items}</ul>`, layout);

@@ -1,13 +1,27 @@
 # Functional Test Executor (FTE)
 
-**Execute casos de teste funcionais com agentes de IA. Confie nas evidências, não apenas no teste verde.**
+**Um teste verde não é prova.** A FTE executa seus testes aprovados com o agente de IA que você já usa e só confirma um resultado quando a evidência guardada prova e uma revisão separada concorda.
 
-[![Release v0.2.0](https://img.shields.io/badge/release-v0.2.0-blue)](https://github.com/Soturine/functional-test-executor/releases/tag/v0.2.0)
-[![Licença Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue)](LICENSE)
-![Python 3.11+](https://img.shields.io/badge/Python-3.11%2B-3776AB)
-![Playwright](https://img.shields.io/badge/Playwright-execu%C3%A7%C3%A3o%20local-2EAD33)
+### [Visite o site](https://soturine.github.io/functional-test-executor/pt/) · [Abra um relatório real](https://soturine.github.io/functional-test-executor/example/report.html) · [English](README.md)
 
-[English](README.md) · [Como começar](#como-começar) · [Roadmap](docs/roadmap.md) · [Documentação](docs/README.md) · [Notas da release](docs/release-notes-0.2.0.pt-BR.md)
+[![Um teste só confere se clicou em Salvar: a ferramenta de automação diz que passou, a FTE diz que não está confirmado. Depois ele confere o livro e o problema aparece. O relatório real abre em um problema confirmado](docs/images/demo.pt.gif)](https://soturine.github.io/functional-test-executor/pt/)
+
+![versão 0.2.0](https://img.shields.io/badge/versão-0.2.0-7a2e6e) ![python 3.11+](https://img.shields.io/badge/python-3.11%2B-7a2e6e) ![licença Apache-2.0](https://img.shields.io/badge/licença-Apache--2.0-7a2e6e) [![CI](https://github.com/Soturine/functional-test-executor/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Soturine/functional-test-executor/actions/workflows/ci.yml)
+
+[Como começar](#como-começar) · [Roadmap](docs/roadmap.md) · [Documentação](docs/README.md) · [Notas da release](docs/release-notes-0.2.0.pt-BR.md)
+
+## Em palavras simples
+
+Um teste automático segue um roteiro. Se o roteiro nunca olha para o que importa, ele fica verde do mesmo jeito. A FTE pede mais antes de dizer "passou":
+
+- **Cada resultado esperado precisa da sua verificação.** Um passo que ninguém olhou aparece no relatório.
+- **Quem executa não é quem aprova.** Um segundo revisor lê a evidência.
+- **Diz quando não sabe.** Não confirmado, bloqueado e esperando uma pessoa são respostas de verdade.
+- **O relatório diz o que fazer em seguida,** em linguagem simples, em um arquivo que abre sem internet.
+
+| O relatório, primeira tela (visual da próxima versão) | O site, no tema escuro |
+|---|---|
+| ![Relatório: 11 de 13 testes executados, 1 problema confirmado no produto](docs/images/report-summary.png) | ![Site no tema escuro e em português](docs/images/site-dark.png) |
 
 ## O que é o FTE?
 
@@ -95,6 +109,14 @@ Prepare a execução local, sem executar ou publicar por enquanto.
 
 O FTE não inventa requisitos nem altera o resultado esperado para fazer o teste passar. Uma solicitação de inspeção não implica execução.
 
+Não é preciso escolher modos nem perfis. O agente planeja com um comando e segue o brief, que registra cada decisão, as ferramentas encontradas, a automação qualificada a reutilizar, as lanes, o estado de retomada e o que depende de você:
+
+```bash
+python .claude/skills/functional-test-executor/scripts/fte.py plan --handoff handoff.json   # ou --cases cases.json
+# ... o agente executa; um revisor independente grava review.json ...
+python .claude/skills/functional-test-executor/scripts/fte.py finish --run .fte/runs/r1 --cases .fte/cases.json
+```
+
 ### 3. Opcional: Azure ou handoff do FTD
 
 No diretório da skill, copie [config.example.json](config.example.json) para um `fte.config.json` privado, configure organização e projeto autorizados e autentique com Azure CLI ou variável de ambiente apropriada. Não faça commit de credenciais.
@@ -103,7 +125,10 @@ No diretório da skill, copie [config.example.json](config.example.json) para um
 python scripts/fte.py fetch --config fte.config.json --plan-id 12
 python scripts/fte.py inspect --config fte.config.json --plan-id 12 --out .fte/inspection
 python scripts/fte.py handoff --handoff handoff.json --out plan.json
+python scripts/fte.py doctor --cwd caminho/do/projeto   # inventário de ferramentas, somente leitura
 ```
+
+Os demais comandos são opcionais (blocos de construção e overrides): veja a [referência da CLI](references/cli.md).
 
 Fetch e inspect são somente leitura; Azure real permanece não qualificado. O handoff offline gera um plano, não comprova que um TC é executável. Consulte o [procedimento de execução](procedures/execution.md) e o [contrato técnico](references/execution-contract.md).
 
@@ -116,6 +141,7 @@ Fetch e inspect são somente leitura; Azure real permanece não qualificado. O h
 | Aplicação sintética Shelfwise | 36/36 conforme gabarito; 0 falso PASS crítico e 0 falso FAIL |
 | Aplicação reservada Appointly | 6/6 conforme gabarito |
 | Automações propositalmente defeituosas | 9/9 não receberam PASS, apesar do runner verde |
+| API sintética Tallyhouse (branch de integração, 18/12/2026) | 13/13 conforme gabarito; automação que só verificava status não recebeu PASS quando o cancelamento retornava 200 sem efeito |
 
 Os dogfoods web foram executados em 06/12/2026. A candidata foi desenvolvida com o corpus Shelfwise; Appointly é a avaliação menos enviesada. A revisão foi feita por um subagente separado da mesma família de modelos. Os resultados se limitam aos cenários avaliados. Veja o [ledger de qualificação](docs/qualification-ledger.md), a [prontidão da release](docs/release-readiness.md) e os [resultados registrados](qualification/results/).
 

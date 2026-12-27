@@ -1,0 +1,72 @@
+{
+ "schema": "fte.qualification.v1",
+ "what": "plan and knowledge index by suite size",
+ "rows": [
+  {
+   "cases": 10,
+   "index_build_s": 0.049,
+   "plan_s": 0.026,
+   "query_ms_median": 2.4,
+   "index_kb": 39,
+   "brief_kb": 7,
+   "one_case_answer_kb": 3.5,
+   "instances_planned": 10
+  },
+  {
+   "cases": 100,
+   "index_build_s": 0.129,
+   "plan_s": 0.104,
+   "query_ms_median": 12.8,
+   "index_kb": 391,
+   "brief_kb": 63,
+   "one_case_answer_kb": 3.4,
+   "instances_planned": 100
+  },
+  {
+   "cases": 1000,
+   "index_build_s": 2.19,
+   "plan_s": 1.457,
+   "query_ms_median": 154.9,
+   "index_kb": 3911,
+   "brief_kb": 625,
+   "one_case_answer_kb": 3.4,
+   "instances_planned": 1000
+  }
+ ],
+ "limits": [
+  "Copies of 19 recorded cases with new ids: size is synthetic, variety is not measured.",
+  "One machine, one run per size, warm file cache."
+ ],
+ "before_reading_files_once_per_run": [
+  {
+   "cases": 10,
+   "index_build_s": 0.137,
+   "plan_s": 0.146,
+   "query_ms_median": 2.7,
+   "index_kb": 39,
+   "brief_kb": 7,
+   "one_case_answer_kb": 3.5,
+   "instances_planned": 10
+  },
+  {
+   "cases": 100,
+   "index_build_s": 0.771,
+   "plan_s": 0.57,
+   "query_ms_median": 20.6,
+   "index_kb": 391,
+   "brief_kb": 63,
+   "one_case_answer_kb": 3.4,
+   "instances_planned": 100
+  },
+  {
+   "cases": 1000,
+   "index_build_s": 13.212,
+   "plan_s": 5.663,
+   "query_ms_median": 150.1,
+   "index_kb": 3911,
+   "brief_kb": 625,
+   "one_case_answer_kb": 3.4,
+   "instances_planned": 1000
+  }
+ ]
+}

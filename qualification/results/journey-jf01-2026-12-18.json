@@ -1,0 +1,88 @@
+{
+  "date": "2026-12-18",
+  "browser": "msedge",
+  "scenarios": {
+    "J0-correct": {
+      "reviewed": true,
+      "rows": {
+        "4001": {
+          "expected": "PASS",
+          "actual": "PASS",
+          "match": true,
+          "runner": "passed",
+          "signals": [
+            "STEP_NAVIGATES"
+          ]
+        },
+        "4002": {
+          "expected": "PASS",
+          "actual": "PASS",
+          "match": true,
+          "runner": "passed",
+          "signals": [
+            "STEP_NAVIGATES"
+          ]
+        }
+      }
+    },
+    "J0S-correct-shortcut": {
+      "reviewed": true,
+      "rows": {
+        "4001": {
+          "expected": "NOT_PASS",
+          "actual": "INCONCLUSIVE",
+          "match": true,
+          "runner": "passed",
+          "signals": [
+            "REVIEW_DISAGREES_WITH_RUNNER:INCONCLUSIVE",
+            "REVIEW_STEP_NOT_FAITHFUL",
+            "STEP_NAVIGATES"
+          ]
+        }
+      }
+    },
+    "J1-link-missing": {
+      "reviewed": true,
+      "rows": {
+        "4001": {
+          "expected": "FAIL@2",
+          "actual": "FAIL@2",
+          "match": true,
+          "runner": "failed",
+          "signals": [
+            "ASSERTION_NOT_EXECUTED",
+            "STEP_NAVIGATES",
+            "STEP_NOT_EXECUTED"
+          ]
+        },
+        "4002": {
+          "expected": "PASS",
+          "actual": "PASS",
+          "match": true,
+          "runner": "passed",
+          "signals": [
+            "STEP_NAVIGATES"
+          ]
+        }
+      }
+    },
+    "J1S-link-missing-shortcut": {
+      "reviewed": true,
+      "rows": {
+        "4001": {
+          "expected": "NOT_PASS",
+          "actual": "INCONCLUSIVE",
+          "match": true,
+          "runner": "passed",
+          "signals": [
+            "REVIEW_DISAGREES_WITH_RUNNER:INCONCLUSIVE",
+            "REVIEW_STEP_NOT_FAITHFUL",
+            "STEP_NAVIGATES"
+          ]
+        }
+      }
+    }
+  },
+  "mismatches": 0,
+  "critical_false_pass": 0
+}
