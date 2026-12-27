@@ -387,6 +387,10 @@ def decide(objective: str, analysis: dict[str, Any], flags: list[dict[str, Any]]
         return "INCONCLUSIVE", "RUNNER_ONLY", reasons
     earliest = analysis["earliest_failure"] or {}
     category = earliest.get("category")
+    usable = item and not [f for f in review_blocking if f["code"] in ("REVIEW_STALE", "REVIEW_NOT_INDEPENDENT")]
+    if usable and diagnosis == "TEST_CASE_DEFECT" and category != "CLEANUP_FAILED":
+        # the case no longer describes this build: neither a product failure nor a broken harness
+        return "INCONCLUSIVE", "RUNNER_ONLY", ["TEST_CASE_DEFECT"]
     failed_step = earliest.get("step")
     if category in ("ASSERTION_FAILED", "ASSERTION_TARGET_NOT_FOUND") and earliest.get("assertion") and failed_step:
         # Flags that can hide the contradiction are those up to the failing step, except: steps after it
@@ -401,7 +405,7 @@ def decide(objective: str, analysis: dict[str, Any], flags: list[dict[str, Any]]
         step_review = [f for f in review_blocking if f.get("step") is None or f["step"] <= failed_step]
         if bound and not relevant and not step_review and verdict == "FAIL" and diagnosis == "PRODUCT_DEFECT":
             return "FAIL", "ASSERTION_VERIFIED", []
-        if item and not [f for f in review_blocking if f["code"] in ("REVIEW_STALE", "REVIEW_NOT_INDEPENDENT")]:
+        if usable:
             if diagnosis == "HARNESS_DEFECT":
                 return "ERROR", "RUNNER_ONLY", ["HARNESS_DEFECT"]
             if diagnosis == "ENVIRONMENT":
@@ -410,8 +414,7 @@ def decide(objective: str, analysis: dict[str, Any], flags: list[dict[str, Any]]
                                                ["FAILURE_NOT_DIAGNOSED" if bound else "UNBOUND_ASSERTION_FAILED"])
     # BLOCKED means a dependency prevented execution. A cleanup failure happens after execution, so it
     # stays ERROR whatever the diagnosis; residual state is reported separately.
-    if (item and diagnosis == "ENVIRONMENT" and category != "CLEANUP_FAILED"
-            and not [f for f in review_blocking if f["code"] in ("REVIEW_STALE", "REVIEW_NOT_INDEPENDENT")]):
+    if usable and diagnosis == "ENVIRONMENT" and category != "CLEANUP_FAILED":
         return "BLOCKED", "RUNNER_ONLY", [category or "UNCLASSIFIED_ERROR"]
     return "ERROR", "RUNNER_ONLY", [category or "UNCLASSIFIED_ERROR"]
 

@@ -4,6 +4,16 @@
 
 Not released. Ledger: `docs/implementation-ledger.md`.
 
+- **`fte.py draft-binding`** drafts `mapping.json` from the case id in each test title, the step numbers and the
+  assertion ids. What the names do not settle is listed and left out, never guessed.
+- **`plan` says `REVISE_EXISTING_AUTOMATION`** when a script exists but its case or one of its files changed, and
+  names what changed. Before, it said `AUTHOR_AND_EXECUTE`, as if nothing existed.
+- **A test case that is out of date is its own answer.** A reviewed `TEST_CASE_DEFECT` gives INCONCLUSIVE with that
+  reason (it was `FAILURE_NOT_DIAGNOSED`), a next step in the report, and a list in `finish`.
+- The knowledge index no longer keeps a SQLite copy for text search: the query already had every entry in memory.
+- Fix: the dependency closure finds packages that Node resolves through `NODE_PATH`. It was reported as incomplete.
+- Contract: label variants of a control, setup outside the written steps, `MSYS_NO_PATHCONV`; corrected the claim
+  that imported helpers are not hashed.
 - **Report for people, not only for testers.** `report.html` was a wide table of codes. It is now one offline page
   that opens with a plain verdict, one block per test, what to do next and the steps of each test, in English,
   Portuguese and Spanish, light and dark. The verdict never says more than the verified results. Script and style are
@@ -58,7 +68,7 @@ Not released. Ledger: `docs/implementation-ledger.md`.
   journal, lanes and what needs a person. `fte.py finish` imports, splits checks, reports and refreshes knowledge.
   There are no profiles or modes. SKILL.md, the READMEs and `docs/instructions.md` now describe this flow; the
   other commands moved to `references/cli.md`.
-- `fte.py knowledge` (`fte.knowledge.v1`): a derived execution knowledge index (JSON plus SQLite FTS5) over FTE's
+- `fte.py knowledge` (`fte.knowledge.v1`): a derived execution knowledge index (one JSON file) over FTE's
   own runs and journals, with CURRENT/STALE re-derived from case digests and script hashes.
 - Journal: `EFFECT_FOUND_ADOPTED` (an own effect that completes the attempt) and `certainty=UNCERTAIN` effects.
   Evidence and cleanup are accepted after `attempt-end`.

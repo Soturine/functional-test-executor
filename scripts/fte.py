@@ -24,6 +24,7 @@ import ftd_context
 import ftd_handoff
 import evidence
 import autoplan
+import draft_binding
 import journal
 import knowledge
 import lanes
@@ -366,6 +367,19 @@ def cmd_doctor(args: argparse.Namespace) -> int:
     for item in document["tools"]:
         print(f"  {item['state']:<13} {item['tool']:<28} {item.get('version_line', '')}")
     print(f"{document['counts']} -> {args.out} (presence is not qualification; nothing installed)")
+    return 0
+
+
+def cmd_draft_binding(args: argparse.Namespace) -> int:
+    document = draft_binding.draft(load_json(args.cases), args.evidence, case_digest=evidence.case_digest,
+                                   origin=args.origin, build=args.build,
+                                   previous=[load_json(p) for p in args.previous or []])
+    save_json(args.out, document)
+    left = document["draft"]
+    print(f"{len(document['bindings'])} binding(s) drafted, {len(left['to_resolve'])} point(s) to resolve, "
+          f"{len(left['cases_without_a_test'])} case(s) without a test -> {args.out}")
+    for item in left["to_resolve"]:
+        print(f"  {item['reason']}: {item['title']} {item.get('detail', '')}")
     return 0
 
 
@@ -749,6 +763,14 @@ def build_parser() -> argparse.ArgumentParser:
     imp.add_argument("--root", type=Path, default=Path(".fte"))
     imp.add_argument("--out", type=Path, default=Path(".fte/results.json"))
     imp.set_defaults(func=cmd_import_playwright)
+    drf = sub.add_parser("draft-binding", help="Draft mapping.json from the run evidence and the cases, to confirm")
+    drf.add_argument("--cases", type=Path, required=True)
+    drf.add_argument("--evidence", type=Path, required=True)
+    drf.add_argument("--origin", required=True, help="Origin the run was meant to test, e.g. http://127.0.0.1:4310")
+    drf.add_argument("--build", help="Build the run was meant to test, when the system reports one")
+    drf.add_argument("--previous", type=Path, nargs="*", help="Earlier mapping.json files, for tests that stopped early")
+    drf.add_argument("--out", type=Path, required=True)
+    drf.set_defaults(func=cmd_draft_binding)
     tmpl = sub.add_parser("review-template", help="Skeleton semantic review bound to exact digests")
     tmpl.add_argument("--cases", type=Path, required=True)
     tmpl.add_argument("--mapping", type=Path, required=True)

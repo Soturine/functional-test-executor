@@ -107,11 +107,17 @@ def plan(workspace: Path, *, cases: Path | None = None, handoff: Path | None = N
         row = rows.get((case.get("ftd") or {}).get("ftd_key")) or case.get("handoff") or {}
         key = journal.instance_key(item["case_id"], item["point"], item["iteration"])
         state = (resume.get(key) or {}).get("next_action")
-        reuse, candidates, failures = [], [], []
+        reuse, candidates, failures, outdated = [], [], [], []
         if has_index:
             loaded = loaded or knowledge.load(index_dir, cases_doc, case_digest=evidence.case_digest)
             found = knowledge.query(index_dir, cases_doc, case_id=item["case_id"], kinds=["AUTOMATION", "KNOWN_FAILURE"],
-                                    case_digest=evidence.case_digest, loaded=loaded)["matches"]
+                                    include_stale=True, case_digest=evidence.case_digest, loaded=loaded)["matches"]
+            # one line per earlier script that no longer matches, so nobody rewrites what only needs a revision
+            outdated = list({(m["data"]["file"], m["data"]["title"]): {
+                "file": m["data"]["file"], "title": m["data"]["title"], "changed": m["changed"],
+                "mapping": m["source"]["path"]} for m in found if m["standing"] == "STALE"
+                and m["kind"] == "AUTOMATION" and m["binding"].get("variant_row") == item["variant_row"]}.values())
+            found = [m for m in found if m["standing"] == "CURRENT"]
             automations = [m for m in found if m["kind"] == "AUTOMATION"
                            and m["binding"].get("variant_row") == item["variant_row"]]
             # `mapping` is the bound run to replay: copy its binding, run the same automation, then `finish`.
@@ -149,6 +155,8 @@ def plan(workspace: Path, *, cases: Path | None = None, handoff: Path | None = N
             next_action = "REPLAY_QUALIFIED_AUTOMATION"
         elif candidates:
             next_action = "REVIEW_AND_REUSE_CANDIDATE"
+        elif outdated:
+            next_action = "REVISE_EXISTING_AUTOMATION"
         else:
             next_action = "AUTHOR_AND_EXECUTE"
         if needs:
@@ -161,7 +169,9 @@ def plan(workspace: Path, *, cases: Path | None = None, handoff: Path | None = N
                           "next": next_action, "lane": lane,
                           "facts": {k: row[k] for k in ("signals", "checks", "continue_after_failure", "restoration",
                                                         "execution_order") if row.get(k)},
-                          "reuse": reuse, "candidates": candidates, "known_failures": failures})
+                          "reuse": reuse, "candidates": candidates,
+                          **({"outdated": outdated} if next_action == "REVISE_EXISTING_AUTOMATION" else {}),
+                          "known_failures": failures})
     if not has_index:
         decisions.append({"topic": "reuse", "decision": "no knowledge index yet",
                           "why": "it is built by `finish`; nothing is reused without a qualified, current automation"})
@@ -238,6 +248,12 @@ def finish(workspace: Path, run: Path, *, cases: Path, automation_root: Path | N
             summary["checks"] = len(items)
     verified = evidence.verified_instances(cases, document, workspace)
     report_doc = reporting.write_report(_read(cases), document, run / "report", verified)
+    defects = sorted({r["test_case_id"] for r in document["results"] for it in r["verification"]["iterations"]
+                      if it["reasons"] == ["TEST_CASE_DEFECT"]})
+    if defects:
+        summary["test_cases_to_revise"] = {
+            "cases": defects, "next": "the reviewer found the case, not the product, out of date: record it with "
+                                      "`fte.py observe --kind DISCREPANCY` and revise the case at its source"}
     summary["report"] = {"path": (run / "report").as_posix(), "verified": report_doc["verified_instances"],
                          "selected": report_doc["selected_instances"]}
     runs = sorted(p.parent for p in workspace.rglob("results.json") if (p.parent / "mapping.json").is_file())

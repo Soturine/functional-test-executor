@@ -13,14 +13,15 @@ rebuildable view of FTE's own artifacts (cases, bindings, results, reviews, jour
 - Retrieval re-derives staleness from the current cases: an entry whose digest no longer matches is STALE and is
   left out unless asked for.
 
-Storage is JSON plus an optional SQLite FTS5 table for text search (Python's standard library). No embeddings or
-graph store: exact identity keys answer the execution questions, and text search covers the rest.
+Storage is one JSON file. Exact identity keys answer the execution questions, and a word search over the loaded
+entries covers the rest; no database, embeddings or graph store.
 """
 from __future__ import annotations
 
 import hashlib
 import json
-import sqlite3
+import re
+import unicodedata
 from pathlib import Path
 from typing import Any
 
@@ -181,18 +182,16 @@ def _dedupe_automation(entries: list[dict[str, Any]]) -> list[dict[str, Any]]:
 
 
 def write(index: dict[str, Any], out: Path) -> Path:
-    """JSON plus an FTS5 table (`entries`) for text search."""
     out.mkdir(parents=True, exist_ok=True)
     (out / "knowledge.json").write_text(json.dumps(index, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
-    db = out / "knowledge.sqlite"
-    if db.exists():
-        db.unlink()
-    with sqlite3.connect(db) as connection:
-        connection.execute("CREATE VIRTUAL TABLE entries USING fts5(id UNINDEXED, kind, authority, text)")
-        connection.executemany("INSERT INTO entries VALUES (?, ?, ?, ?)",
-                               [(e["id"], e["kind"], e["authority"], e["text"]) for e in index["entries"]])
-    connection.close()
+    (out / "knowledge.sqlite").unlink(missing_ok=True)  # written by versions that kept a second copy for search
     return out
+
+
+def _words(text: str) -> str:
+    """Words without case or accents, padded, so a word or a sequence of words is found whole."""
+    plain = "".join(c for c in unicodedata.normalize("NFKD", text.casefold()) if not unicodedata.combining(c))
+    return f" {' '.join(re.findall(r'[^\W_]+', plain))} "
 
 
 def load(out: Path, current_cases: dict[str, Any], *, case_digest) -> dict[str, Any]:
@@ -208,12 +207,7 @@ def query(out: Path, current_cases: dict[str, Any], *, case_id: int | None = Non
     `loaded` (from `load`) lets a caller with many cases read the index and digest the current cases once."""
     loaded = loaded or load(out, current_cases, case_digest=case_digest)
     index, current = loaded["index"], loaded["current"]
-    wanted = None
-    if text:
-        with sqlite3.connect(out / "knowledge.sqlite") as connection:
-            terms = " ".join('"' + t.replace('"', "") + '"' for t in text.split() if t.strip())
-            wanted = {row[0] for row in connection.execute("SELECT id FROM entries WHERE entries MATCH ?", (terms,))}
-        connection.close()
+    terms = [w for w in map(_words, (text or "").split()) if w.strip()]
     found, stale = [], 0
     for entry in index["entries"]:
         binding = entry["binding"]
@@ -223,25 +217,29 @@ def query(out: Path, current_cases: dict[str, Any], *, case_id: int | None = Non
             continue
         if kinds and entry["kind"] not in kinds:
             continue
-        if wanted is not None and entry["id"] not in wanted:
-            continue
+        if terms:
+            words = _words(f"{entry['kind']} {entry['authority']} {entry['text']}")
+            if not all(term in words for term in terms):
+                continue
         now = current.get(binding.get("case_id"))
         fresh = bool(now) and now["case_digest"] == binding["case_digest"] and \
             now.get("definition_digest") == binding.get("definition_digest")
+        changed = [] if fresh else ["the case"]
         root = automation_root if automation_root is not None else entry["data"].get("automation_root") \
             if entry["kind"] == "AUTOMATION" else None
         if fresh and root is not None and entry["kind"] == "AUTOMATION":
             # the script and every file of its recorded closure are re-hashed now: an edited spec, helper, page
             # object or config makes the automation STALE even when the case is unchanged
-            script = Path(root) / entry["data"]["file"]
-            fresh = script.is_file() and _sha(script) == binding.get("automation_sha256")
-            for name, digest in (entry["data"].get("dependency_files") or {}).items():
-                dependency = Path(root) / name
-                fresh = fresh and dependency.is_file() and _sha(dependency) == digest
+            files = {**(entry["data"].get("dependency_files") or {}),
+                     entry["data"]["file"]: binding.get("automation_sha256")}
+            changed = [name for name, digest in sorted(files.items())
+                       if not (Path(root) / name).is_file() or _sha(Path(root) / name) != digest]
+            fresh = not changed
         if not fresh:
             stale += 1
             if not include_stale:
                 continue
-        found.append({**entry, "standing": "CURRENT" if fresh else "STALE"})
+        found.append({**entry, "standing": "CURRENT" if fresh else "STALE",
+                      **({} if fresh else {"changed": changed})})
     return {"schema": SCHEMA + "#query", "matches": found, "stale_left_out": 0 if include_stale else stale,
             "bytes": len(json.dumps(found, ensure_ascii=False).encode("utf-8"))}

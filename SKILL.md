@@ -47,7 +47,8 @@ meaning.
    credentials.
 2. **Execute.** For each instance, follow its `next`. Reuse or author faithful automation (one `test.step` per
    written step, `[A<step>.<n>]` assertion ids) and run the real runner with the FTE reporter into a run folder:
-   `.fte/runs/<name>/` holds `evidence.json`, `report.json` and an `fte.binding.v2` `mapping.json`. Let runners and
+   `.fte/runs/<name>/` holds `evidence.json`, `report.json` and an `fte.binding.v2` `mapping.json`
+   (`fte.py draft-binding` drafts it from the evidence; resolve what it lists). Let runners and
    scripts do what they can verify, and do not watch them with agents. Record uncertain external effects in the
    journal, and reconcile them from the system of record before any retry. When a case needs a person
    (authorization, credentials, a physical action, an open Question), ask for it or record the block. Never

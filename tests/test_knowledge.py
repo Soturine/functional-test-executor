@@ -67,6 +67,10 @@ class KnowledgeTests(unittest.TestCase):
 
     def test_text_search_and_export_key_lookup(self):
         self.assertEqual({"KNOWN_FAILURE"}, {e["kind"] for e in self.query(text="received OPEN")["matches"]})
+        self.assertTrue(self.query(text="releases")["matches"])
+        self.assertFalse(self.query(text="release")["matches"])  # whole words
+        self.assertFalse(self.query(text="received CLOSED")["matches"])  # every term
+        self.assertEqual([self.out / "knowledge.json"], list(self.out.iterdir()))  # no second copy to keep in step
         self.assertTrue(self.query(export_key="canonical:TC-1")["matches"])
         self.assertFalse(self.query(export_key="canonical:TC-9")["matches"])
 
@@ -81,6 +85,8 @@ class KnowledgeTests(unittest.TestCase):
         self.assertTrue(self.query(kinds=["AUTOMATION"], automation_root=self.spec.parent)["matches"])
         self.spec.write_text("test('edited')", encoding="utf-8")
         self.assertFalse(self.query(kinds=["AUTOMATION"], automation_root=self.spec.parent)["matches"])
+        stale = self.query(kinds=["AUTOMATION"], automation_root=self.spec.parent, include_stale=True)["matches"]
+        self.assertEqual(["a.spec.js"], stale[0]["changed"])
 
     def test_an_unreviewed_run_gives_only_candidates_and_claims(self):
         run = self.root / "run"

@@ -81,15 +81,19 @@ function resolveRelative(fromFile, specifier) {
   return candidates.find(c => { try { return fs.statSync(c).isFile(); } catch { return false; } }) || null;
 }
 
+// Where Node looks for a package: node_modules of each folder up to the root, then NODE_PATH.
 function packageVersion(fromFile, name) {
-  let dir = path.dirname(fromFile);
-  for (;;) {
-    const manifest = path.join(dir, 'node_modules', ...name.split('/'), 'package.json');
-    try { return JSON.parse(fs.readFileSync(manifest, 'utf8')).version || 'unknown'; } catch { /* keep walking up */ }
-    const parent = path.dirname(dir);
-    if (parent === dir) return null;
-    dir = parent;
+  const roots = [];
+  for (let dir = path.dirname(fromFile); ; dir = path.dirname(dir)) {
+    roots.push(path.join(dir, 'node_modules'));
+    if (path.dirname(dir) === dir) break;
   }
+  roots.push(...(process.env.NODE_PATH || '').split(path.delimiter).filter(Boolean));
+  for (const root of roots) {
+    const manifest = path.join(root, ...name.split('/'), 'package.json');
+    try { return JSON.parse(fs.readFileSync(manifest, 'utf8')).version || 'unknown'; } catch { /* keep looking */ }
+  }
+  return null;
 }
 
 function dependencyClosure(entries, rel, extra = {}) {

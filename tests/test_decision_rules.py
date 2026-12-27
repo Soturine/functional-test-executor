@@ -88,6 +88,13 @@ class FailedRunTests(unittest.TestCase):
     def test_reviewed_harness_and_environment_assertion_failures(self):
         self.assertEqual(("ERROR", "RUNNER_ONLY", ["HARNESS_DEFECT"]), self.decide(it=item("ERROR", "HARNESS_DEFECT")))
         self.assertEqual(("BLOCKED", "RUNNER_ONLY", ["ENVIRONMENT"]), self.decide(it=item("BLOCKED", "ENVIRONMENT")))
+        self.assertEqual(("INCONCLUSIVE", "RUNNER_ONLY", ["TEST_CASE_DEFECT"]),
+                         self.decide(it=item("FAIL", "TEST_CASE_DEFECT")))
+        self.assertNotIn("TEST_CASE_DEFECT", self.decide(review=[flag("REVIEW_NOT_INDEPENDENT")],
+                                                         it=item("FAIL", "TEST_CASE_DEFECT"))[2])
+        orphan = failure(category="ACTION_ERROR", assertion=None)  # the control named by the case is not in the build
+        self.assertEqual(("INCONCLUSIVE", "RUNNER_ONLY", ["TEST_CASE_DEFECT"]),
+                         self.decide(analysis=orphan, it=item("INCONCLUSIVE", "TEST_CASE_DEFECT")))
         self.assertEqual(("INCONCLUSIVE", "RUNNER_ONLY", ["FAILURE_NOT_DIAGNOSED"]),
                          self.decide(it=item("INCONCLUSIVE", "UNKNOWN")))
 

@@ -2,11 +2,13 @@
 from __future__ import annotations
 
 import json
+import os
 import shutil
 import subprocess
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 REPORTER = Path(__file__).resolve().parents[1] / "scripts" / "playwright" / "fte-evidence-reporter.cjs"
 NODE = shutil.which("node")
@@ -55,6 +57,16 @@ class DependencyClosureTests(unittest.TestCase):
         self.assertNotEqual(b["fingerprint"], closure(self.root, "b.spec.js")["fingerprint"])
         (self.root / "lib/assert.js").write_text("module.exports = 3;", encoding="utf-8")  # shared, transitive
         self.assertNotEqual(a["fingerprint"], closure(self.root, "a.spec.js")["fingerprint"])
+
+    def test_a_package_found_through_node_path_is_resolved(self):
+        shared = self.root / "shared" / "tool-kit"
+        shared.mkdir(parents=True)
+        (shared / "package.json").write_text(json.dumps({"version": "2.0.0"}), encoding="utf-8")
+        (self.root / "np.spec.js").write_text("require('tool-kit');", encoding="utf-8")
+        self.assertFalse(closure(self.root, "np.spec.js")["complete"])
+        with mock.patch.dict(os.environ, {"NODE_PATH": str(shared.parent)}):
+            result = closure(self.root, "np.spec.js")
+        self.assertEqual((True, {"tool-kit": "2.0.0"}), (result["complete"], result["packages"]))
 
     def test_dynamic_missing_and_unknown_packages_make_it_incomplete(self):
         cases = {"dyn.spec.js": "const name = 'x'; require(name);",

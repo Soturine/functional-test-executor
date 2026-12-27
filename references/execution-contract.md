@@ -32,7 +32,11 @@ locally only, never published as an Azure Test Point outcome. Undeclared rows ar
    The reporter records attempts, the step tree (`hook`, `fixture`, `test.step`, `expect`, `pw:api`), errors,
    `skip` annotations, expect source lines, bound source files with SHA-256, and the runner version.
    Local paths are redacted. A handcrafted report is fabricated evidence.
-3. Write the mapping:
+3. Write the mapping. `fte.py draft-binding --cases C --evidence E --origin URL --out mapping.json` drafts it from
+   the case id that starts each test title, the numbers of the `test.step`s and the assertion ids. What the names do
+   not settle (a title without a case id, a variant row, a test that stopped early) goes to `draft.to_resolve` and
+   is left out of the bindings. `--previous` completes a test that stopped early from an earlier mapping of the same
+   script. The draft says which test ran for which case; the review still judges whether it is faithful.
 
 ```json
 {"schema": "fte.binding.v2",
@@ -61,6 +65,7 @@ locally only, never published as an Azure Test Point outcome. Undeclared rows ar
 | FAIL (`ASSERTION_VERIFIED`) | The earliest failure is a bound assertion inside its own step, with no blocking flag up to that step. The review is bound and independent, says FAIL and diagnoses `PRODUCT_DEFECT`. |
 | ERROR | Harness defect, cleanup failure (never BLOCKED) or unclassified runner error. |
 | BLOCKED | Reviewed `ENVIRONMENT` diagnosis of a dependency that prevented execution. |
+| INCONCLUSIVE, reason `TEST_CASE_DEFECT` | Reviewed diagnosis: the case no longer describes this build (a renamed or removed control, a replaced rule). Neither a product failure nor a harness error; `finish` lists these cases to revise at their source. |
 | INCONCLUSIVE | Anything else, including runner green without a covering review, flaky retry pass, stale or non-independent review, or reviewer disagreement. |
 | SKIPPED / ABORTED | Runner skipped or interrupted. |
 
@@ -96,8 +101,28 @@ every step and assertion.
 - Preconditions and setup (reset, seed, sign-in that is not itself a step) go in hooks or fixtures, outside the
   numbered `test.step`s. A failure there is a setup failure (BLOCKED or INCONCLUSIVE), never a product FAIL.
 - `--automation-root` is the directory that the bindings' `file` paths are relative to. Only those spec files are
-  hashed (`automation_sha256`). Helper modules they import are not hashed, which is a known limit. Pass them to the
-  reviewer with the spec, and change a binding's spec when a helper's behaviour changes.
+  hashed as `automation_sha256`. The files they load (helpers, page objects, fixtures, the runner config) and the
+  versions of the packages are hashed in the evidence as the dependency closure (see
+  [attested automation](#attested-automation-proportional-review)). Give them to the reviewer with the spec.
+
+### Same control, another label
+
+A case may name a control whose label differs in the build ("Save" / "Save changes").
+
+- Accept it as the same control only when its role, its place in the flow and its effect are the ones the case
+  describes. A similar text alone is not enough: "Delete" and "Delete all" are two controls.
+- Record it every time: annotate `{ type: 'fte:label-variant', description: 'case "Save" -> build "Save changes"' }`.
+  The reviewer sees the annotation and decides.
+- When no control in the build plays that part, do not look for a substitute. Let the step fail, and let the review
+  diagnose `PRODUCT_DEFECT` or `TEST_CASE_DEFECT`.
+- When the case leaves out the configuration (desktop, compact, a role), take it from the case text or from the
+  project's own configuration and record where it came from. Do not run every combination on your own account.
+
+### Shells on Windows
+
+Git Bash rewrites arguments that look like Unix paths, also inside `docker exec`. Prefix that one command with
+`MSYS_NO_PATHCONV=1`. When a required secret or variable is empty, stop before the run and name the variable, never
+its value.
 
 ### Destinations and credentials in evidence (0.3.0 candidate)
 
@@ -207,6 +232,8 @@ Rules:
 - `NEEDS_PERSON`: a blocking Question, a definition conflict, or a manual reconciliation.
 - `NOT_NORMATIVE_PER_FTD`: for example EXPLORATORY_ONLY. The case may be explored, but never given a verdict.
 - `REPLAY_QUALIFIED_AUTOMATION`, `REVIEW_AND_REUSE_CANDIDATE`: automation found in the knowledge index.
+- `REVISE_EXISTING_AUTOMATION`: a script exists, but the case or a file it depends on changed. `outdated` names the
+  script and what changed; revise it instead of writing another.
 - `AUTHOR_AND_EXECUTE`: nothing to reuse.
 
 The brief is advice with reasons, not authority. Replayed automation is still judged on its new evidence and its
@@ -218,7 +245,7 @@ journals.
 - A case entry is SOURCE_OF_RECORD.
 - An automation entry is QUALIFIED only when its run was verified and its reviewer was independent. Otherwise it is
   a CANDIDATE.
-- An entry goes STALE when the case digest or the script's hash changes.
+- An entry goes STALE when the case digest changes, or the script or any file it depends on.
 
 Observed results never change requirements, expected results or oracles.
 
@@ -237,8 +264,13 @@ Every bound step and assertion must still be attested FAITHFUL, and every determ
 build, actor, destinations, flakiness and objective controls.
 
 An attested, complete, unflagged run is PASS / ASSERTION_VERIFIED. An attestation never supplies a verdict or a
-diagnosis: a failure still needs its own review, and the template lists only what needs one. Helpers imported by a
-spec are not hashed, so editing a helper does not invalidate an attestation (a known limit).
+diagnosis: a failure still needs its own review, and the template lists only what needs one.
+
+The spec alone is not the automation. The dependency closure (files loaded through relative imports, the runner
+config and package versions) must be complete and equal in both runs, or the attestation is refused with the reason:
+`NO_DEPENDENCY_CLOSURE`, `DEPENDENCIES_INCOMPLETE` or `DEPENDENCIES_CHANGED`. A dynamic import, or a package that
+cannot be found, makes the closure incomplete. Known limits: a package patched in place with the same version, and
+files read at run time (`fs`), are not seen.
 
 ### Older FTD output
 

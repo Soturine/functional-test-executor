@@ -27,6 +27,7 @@ GROUPS = (
     ("SETUP", ("SETUP_FAILED", "RUNNER_SETUP")),
     ("CLEANUP", ("CLEANUP", "RUNNER_CLEANUP")),
     ("ENVIRONMENT", ("ENVIRONMENT", "NETWORK", "WRONG_TARGET", "BROWSER_CLOSED", "RUNNER_GLOBAL")),
+    ("TEST_CASE", ("TEST_CASE_DEFECT",)),
     ("BLOCKED_BY_TEST", ("BLOCKING_QUESTION", "BLOCKED_BY_TC", "BLOCKED_PER_FTD", "NOT_NORMATIVE", "NOT_RUNNABLE",
                          "FTD_", "SHARED_STEPS")),
     ("PROOF", ("ASSERTION_", "EMPTY_STEP", "TAUTOLOGICAL", "STEP_", "UNMAPPED", "UNBOUND", "LITERAL", "SWALLOWED",
@@ -197,7 +198,7 @@ def render(doc: dict[str, Any], version: str) -> str:
     counts = Counter(_known(r["status"]) for r in rows)
     present = [s for s in ORDER if counts[s]]
     grouped = Counter(g for r in rows for g in reason_groups(r))
-    urgency = ["PRODUCT", "DISAGREE", "DIAGNOSE", "SETUP", "CLEANUP", "FLAKY", "STALE", "PROOF", "ENVIRONMENT",
+    urgency = ["PRODUCT", "DISAGREE", "DIAGNOSE", "SETUP", "CLEANUP", "FLAKY", "STALE", "PROOF", "ENVIRONMENT", "TEST_CASE",
                "BLOCKED_BY_TEST", "REVIEW", "MANUAL", "NOT_RUN"]
     blocks = "".join(
         f'<a class="{_known(r["status"])}" href="#t{n}" title="{_e(r["title"] or r["case_id"])}: '

@@ -54,6 +54,8 @@
  "n_ENVIRONMENT": ["Check that the system and what it depends on are available, then run again.", "Confira se o sistema e o que ele depende estão disponíveis e rode de novo.", "Compruebe que el sistema y sus dependencias estén disponibles y vuelva a ejecutar."],
  "r_DIAGNOSE": ["Something went wrong and nobody has explained it yet", "Algo deu errado e ninguém explicou ainda", "Algo salió mal y nadie lo ha explicado todavía"],
  "n_DIAGNOSE": ["Look at the first failure and decide: is it the product, the test or the environment?", "Olhe a primeira falha e decida: é o produto, o teste ou o ambiente?", "Mire el primer fallo y decida: ¿es el producto, la prueba o el entorno?"],
+ "r_TEST_CASE": ["The test case is out of date", "O caso de teste está desatualizado", "El caso de prueba está desactualizado"],
+ "n_TEST_CASE": ["Update the test case where it was written, then run it again. Do not change the expected result here.", "Atualize o caso de teste onde ele foi escrito e rode de novo. Não mude o resultado esperado aqui.", "Actualice el caso de prueba donde se escribió y vuelva a ejecutarlo. No cambie aquí el resultado esperado."],
  "r_MANUAL": ["Waiting for a person", "Esperando uma pessoa", "A la espera de una persona"],
  "n_MANUAL": ["Carry out the test by hand and record what happened.", "Faça o teste manualmente e registre o que aconteceu.", "Haga la prueba a mano y registre lo que ocurrió."],
  "r_BLOCKED_BY_TEST": ["The test itself is not ready to run", "O próprio teste não está pronto para rodar", "La propia prueba no está lista para ejecutarse"],
