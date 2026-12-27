@@ -9,6 +9,7 @@ from __future__ import annotations
 import base64
 import hashlib
 import json
+import re
 from collections import Counter
 from html import escape
 from pathlib import Path
@@ -122,6 +123,26 @@ def _step(t: _Text, step: dict[str, Any], done: dict[str, Any] | None, ran: bool
     return f'<li class="st {state}">{body}{f"<p class=note>{note}</p>" if note else ""}</li>'
 
 
+def _happened(t: _Text, text: Any) -> str:
+    """What was observed, in a sentence when the runner's message says it; the whole message stays below."""
+    text = str(text if text is not None else "").strip()
+    lines = [line.strip() for line in text.splitlines() if line.strip()]
+    if len(lines) < 2:
+        return _e(text)
+    check = re.sub(r"^Error:\s*|\[A[\w.]+\]\s*", "", lines[0])
+    values = {}
+    for line in lines[1:]:
+        match = re.match(r"(Expected|Received)(?: \w+)?:\s+(.+)", line)
+        if match and match[1] not in values:
+            values[match[1]] = match[2].strip("\"")
+    plain = t("unseen", check, tag="p")
+    if "Expected" in values:
+        plain += t("sought", values["Expected"], tag="p")
+    if "Received" in values:
+        plain += t("found", values["Received"], tag="p")
+    return f'{plain}<details class="raw"><summary>{t("message")}</summary><pre tabindex="0">{_e(text)}</pre></details>'
+
+
 def _instance(t: _Text, number: int, row: dict[str, Any]) -> str:
     status = _known(row["status"])
     groups = reason_groups(row)
@@ -141,7 +162,7 @@ def _instance(t: _Text, number: int, row: dict[str, Any]) -> str:
     got = ""
     if row.get("actual") or (row.get("expected") and row["status"] in ("FAIL", "BLOCKED", "ERROR")):
         got = (f'<dl class="vs"><div><dt>{t("expected_got")}</dt><dd>{_e(row.get("expected"))}</dd></div>'
-               f'<div><dt>{t("got")}</dt><dd>{_e(row.get("actual"))}</dd></div></dl>')
+               f'<div><dt>{t("got")}</dt><dd>{_happened(t, row.get("actual"))}</dd></div></dl>')
     steps = "".join(_step(t, s, reported.get(s.get("index")), ran) for s in row["expected_steps"])
     title = row["title"] or f"TC {row['case_id']}"
     return (

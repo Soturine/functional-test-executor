@@ -54,6 +54,17 @@ class ReportPageTests(unittest.TestCase):
         self.assertNotIn("<img", page)
         self.assertEqual(2, page.count("</script>"))
 
+    def test_a_runner_message_becomes_a_sentence_and_stays_whole(self):
+        message = ('Error: [A4.2] its status becomes ON_LOAN\n\nexpect(locator).toContainText(expected) failed\n\n'
+                   'Expected substring: "ON_LOAN"\nReceived string:    "Tides AVAILABLE"\nTimeout: 2000ms\n')
+        page = report_page._happened(report_page._Text(), message)
+        self.assertIn("This was not confirmed: its status becomes ON_LOAN", page)
+        self.assertIn("Looked for: ON_LOAN", page)
+        self.assertIn("Found: Tides AVAILABLE", page)
+        self.assertIn("Timeout: 2000ms", page.split("<pre", 1)[1])
+        self.assertEqual("Refused &lt;b&gt;", report_page._happened(report_page._Text(), "Refused <b>"))
+        self.assertNotIn("<script>", report_page._happened(report_page._Text(), HOSTILE + "\nReceived: " + HOSTILE))
+
     def test_same_input_gives_the_same_bytes(self):
         doc = _doc([("PASS", None), ("NOT_RUN", None)])
         self.assertEqual(report_page.render(doc, "1"), report_page.render(doc, "1"))
