@@ -77,6 +77,14 @@ Not released. Ledger: `docs/implementation-ledger.md`.
   re-hashes every closure file.
 - `plan --handoff` accepts a pre-handoff FTD export package (for example v2.8), with FTD status deciding
   readiness and an FTE-derived revision.
+- Merged `main`: upstream maintenance policy and the reporter fix for typed values (`ff0cc3a`).
+- Evidence privacy (`scripts/playwright/redaction.cjs`), written from what Playwright 1.64 really reports. Typed values
+  and credentials from the process environment are removed wherever they reappear; expected and received texts, object
+  diffs, page HTML in call logs and assertion source lines are reduced to their shape; request headers are recorded by
+  name unless they are plain; user info in URLs is dropped; cutting a long message happens after redaction. Numbers,
+  booleans and element states stay. `FTE_EVIDENCE_VALUES=visible` keeps texts, for synthetic data only. The evidence
+  has a `privacy` block: attachments not scanned and typed values that appear in titles. Evidence files written before
+  this version may contain typed passwords: review them before sharing and change any real password they hold.
 
 ## 0.2.0 (2026-12-07)
 
