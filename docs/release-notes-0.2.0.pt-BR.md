@@ -61,4 +61,4 @@ O candidato foi desenvolvido sobre o corpus Shelfwise; a aplicação reservada �
 - Os metadados do FTD são versionados; versões e status desconhecidos falham fechados.
 
 Detalhes: [CHANGELOG](../CHANGELOG.md) · [ledger de qualificação](qualification-ledger.md) ·
-[prontidão da release](release-readiness.md).
+[prontidão da release](history/release-readiness-0.2.0.md).

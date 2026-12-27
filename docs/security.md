@@ -1,4 +1,4 @@
-# Security and privacy notes — 0.3.0 candidate
+# Security and privacy notes
 
 These are the protections FTE enforces and how each was checked. FTE has no automatic secret detection, and none
 is claimed.

@@ -60,4 +60,4 @@ The candidate was developed on the Shelfwise corpus; the held-out app is the les
 - FTD metadata is versioned; unknown versions and statuses fail closed.
 
 Full details: [CHANGELOG](../CHANGELOG.md) · [qualification ledger](qualification-ledger.md) ·
-[release readiness](release-readiness.md).
+[release readiness](history/release-readiness-0.2.0.md).

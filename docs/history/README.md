@@ -10,6 +10,7 @@ directly. They record intent at the time; current behaviour is in `SKILL.md`, `r
 | `ecosystem-research-traceability-20261127.md` | PR #2, same branch, `ECOSYSTEM_RESEARCH_TRACEABILITY.md` | 7caffc2 |
 | `journey-effective-handoff-qualification.md` | PR #4, `docs/journey-and-effective-handoff-assurance` (merged into the v0.3.0 integration branch) | 3c58c3d |
 | `api-native-execution-proposal-20261211.md` | PR #5, `docs/api-engineering-integration-20261211` (merged into the v0.3.0 integration branch) | 1d307e1 |
+| `release-readiness-0.2.0.md` | Release gates of v0.2.0, moved here when v0.3.0 replaced them | `docs/release-readiness.md` at tag v0.2.0 |
 | `adaptive-assurance-research-20261207.md` | `docs/adaptive-assurance-research-20261207` (no PR), `docs/ADAPTIVE_ASSURANCE_RESEARCH_20261207.md`, moved here unedited | d297f27 |
 
 PR #1 (`docs/qe-lessons-agent-boundaries-20261125`, commit fee4e33) was cherry-picked as 8b62e23

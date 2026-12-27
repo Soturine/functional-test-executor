@@ -5,11 +5,10 @@ commits; nothing depends on chat memory, temporary files or local credentials.
 
 ## Where things are (2026-12-27)
 
-- `main`: v0.2.0 (tag) plus the site, the plain-language README and small fixes. The work for v0.3.0 is in
-  `develop` since PR #6, which carries PR #4 (merged), PR #5 (closed as superseded) and the adaptive assurance note.
+- `main` and `develop`: v0.3.0. It carries PR #6, with PR #4 (merged), PR #5 (closed as superseded) and the adaptive
+  assurance note. [Release readiness](release-readiness.md).
 - Item status: [implementation ledger](implementation-ledger.md). The v0.2.0 history is in
   [reconciliation](reconciliation.md).
-- `VERSION` is still 0.2.0. Version bump, merge into `main`, tag and release wait for the owner.
 - FTD reference: tag `v2.9.0` (`48fd1f9`). The fixture and the observation round trip were regenerated there.
 
 ## Reproduce
@@ -71,8 +70,8 @@ environment-level egress isolation; `finish` imports Playwright evidence only.
 
 ## Open work, in priority order
 
-1. Owner decisions: merge `develop` into `main` and decide the version (0.3.0 is proposed; the
-   FTD v2.9.0 tag is re-checked).
+1. After FTD v2.10.0 is tagged, regenerate the FTD fixture at that tag. The release branch was already compared: only
+   release identity and digests differ.
 2. Resume the private-project dogfood from its private checkpoint: finish and review the second run, replay it,
    measure first-run vs regression cost, run arm A.
 3. Measure the regression arm on equal cases: a conventional agent re-executing, against an FTE replay with

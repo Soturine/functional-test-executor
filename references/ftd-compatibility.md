@@ -64,8 +64,8 @@ the tag is the source of the fixture.
 ## FTD v2.9.0 (`48fd1f9`)
 
 The v0.2.0 consumer accepted every v2.9 package (canonical, ADR effective, the four selections, a consolidated
-run) but ignored selection scope, plan, checks, variant rows, restoration and fixture details. The 0.3.0
-candidate consumes them (see the [execution contract](execution-contract.md#optional-ftd-execution-handoff)):
+run) but ignored selection scope, plan, checks, variant rows, restoration and fixture details. Since 0.3.0
+FTE consumes them (see the [execution contract](execution-contract.md#optional-ftd-execution-handoff)):
 
 - selections are reported as SELECTION with their excluded inventory and full package digest;
 - the plan's mandatory predecessors become waits; the ADR round's TC-013 is unplanned;
@@ -85,6 +85,9 @@ The fixture is regenerated at PR #8 head `119bb04` (S.41–S.44). Against `720a1
 producer metadata changed; cases, plan, checks and runner steps are identical. On 2026-12-27
 it was regenerated at the tag `v2.9.0`: again only digests and the release identity changed, and the observation
 round trip gives the same answers (`qualification/results/ftd-v2.9-observation-roundtrip-2026-12-27.json`).
+
+On 2026-12-27 the output of the FTD 2.10.0 release branch was compared with this fixture field by field: only the
+release identity and the digests differ, and the observation round trip gives the same answers.
 
 S.41–S.44 as seen by FTE:
 

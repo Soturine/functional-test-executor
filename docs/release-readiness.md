@@ -1,47 +1,29 @@
-# Release readiness: v0.2.0
+# Release readiness: v0.3.0
 
-**Recommendation: release v0.2.0 as a qualified local-execution release.** Normative functional PASS/FAIL
-publication to Azure stays blocked (`NORMATIVE_PUBLICATION_ENABLED = False`), and the limitations below are
-part of the release. This is the fallback the directive names: "retain the existing publication block and
-deliver qualified local execution improvements."
-
-Merge, tag and GitHub Release wait for the owner's approval.
+**Recommendation: release v0.3.0 for local execution on synthetic applications.** Publishing functional PASS or FAIL to
+Azure stays blocked (`NORMATIVE_PUBLICATION_ENABLED = False`). The limitations below are part of the release. The gates
+of v0.2.0 are kept in [history](history/release-readiness-0.2.0.md).
 
 ## Release gates
 
-| Gate (do not promote if…) | Result | Evidence |
+| Gate (do not promote if...) | Result | Evidence |
 |---|---|---|
-| Critical false PASS in qualification | None | Dogfood 36/36 and holdout 6/6 (2026-12-06), 0 critical false PASS; all 9 defective-automation controls kept off PASS. Replay 2026-12-07: 0. |
-| Unauthorized remote operations | None | No Azure writes; publication tested against a local REST double. Linux runs used `--network none`. |
-| Incorrect case identity | One found and fixed | `ftd-key:adr:TC-NNN` was reported as malformed (found by the FTD v2.7.0 qualification; fixed in `3a50e7f` with regressions on FTD's real wire output). Identity controls 9/9; FTD `export_key` + `definition_digest` join tests. |
-| Incorrect configuration or point assignment | None observed | Configuration mapping is rejected when unmapped; per-iteration identity tests. Arm C (v0.1.0) showed the point-overwrite defect this fixes. |
-| Silent oracle change | None | Case digest binds steps, Shared Steps and parameters; a stale review or digest is refused (the 2 REVIEW_STALE points in the replay). FTD definition drift is a DEFINITION_MISMATCH, never a silent winner. |
-| Unverified PASS or FAIL publication | Blocked | Normative publication disabled in code. |
-| Missing mandatory assertions | Rejected | Every expected result must bind to executed assertions; unbound or unexecuted assertions block PASS. |
-| Fabricated evidence | None | Evidence digests, native report cross-check, forged-report control. Unrun arms are recorded as NOT_RUN. |
-| Unsafe artifact access | Rejected | Path traversal and symlink escape tests (symlink half runs on Linux; skipped on Windows). See [security](security.md). |
-| Unresolved destructive retry | None | Journal decides safe restarts; cleanup failure never becomes BLOCKED; publication reconciles by read-back before any write. |
-| Unexplained regression | None | Full suite green on Windows and Linux at the candidate commit (see the ledger). Baseline arms C and D documented. |
-| Broken legacy compatibility without justification | None | FTD v2.6.0 fixture still passes; plain manual cases need neither FTD metadata nor the handoff. |
-| Unqualified engine advertised as fully supported | None | Only Playwright is qualified; mobile, IoT and devices are documented as procedures only. |
+| Critical false PASS in qualification | None | API corpora 13/13 and 18/18 against frozen gold ([record](../qualification/results/api-q1-2026-12-18.json), [record](../qualification/results/api-qftd-2026-12-18.json)); journey control ([record](../qualification/results/journey-jf01-2026-12-18.json)) |
+| Broken behaviour that passes unseen | None on one small app | 6 broken rules in 3 rounds, 18/18 detected by the runner, 0 failures outside them ([record](../qualification/results/interop-ferramentoteca-2026-12-27.json)). No formal verdict: no independent reviewer |
+| Unauthorized remote operations | None | No Azure write; publication tested against a local double |
+| Incompatible FTD contract | None | Fixture generated at tag v2.9.0. Output of the 2.10.0 release branch compared field by field: only release identity and digests differ, and the observation round trip gives the same answers |
+| Credentials in evidence | Removed in new evidence | `scripts/playwright/redaction.cjs` and its tests. Older evidence must be checked by its owner |
+| Unresolved destructive retry | None | Lost-response run ([record](../qualification/results/recovery-lost-response-2026-12-18.json)) |
+| Regression in existing tests | None | 343 tests, 1 skip on Windows (symlink privilege), Python 3.11 and 3.12; CI on Linux, Python 3.11 |
+| Unqualified engine advertised as supported | None | Only Playwright, web and API. The rest is documented as procedures |
 
-## What is qualified
+## Not proven
 
-- Assertion-level Playwright evidence with an independent, digest-bound semantic review, on two synthetic apps.
-- Earliest-failure diagnosis; product FAIL distinguished from harness ERROR and BLOCKED.
-- FTD v2.6.0 metadata and FTD v2.7.0 (release tag): `ftd-execution-handoff/1`, `adr:` identities, blocking Questions, consolidation.
-- Resumable journal, re-execution planning, verified/claimed reports, CTRF 0.3.0.
-- Windows 10 (Python 3.12) and Linux containers (Python 3.11 and 3.12).
-
-## Known limitations
-
-- Live Azure fetch and publication are not qualified; publication of functional results stays blocked.
-- The semantic reviewer was a subagent of the same model family as the automation author.
-- Fresh-session activation and unassisted baselines (arms A, B) were not run; they need owner authorization.
-- `export_key` is unique only within one FTD run; joining a handoff to Azure cases from another run reports mismatches, as designed.
-- Mobile, IoT and physical-device execution: procedures only.
+- Live Azure DevOps, a reviewer of another model family or a person, and network isolation.
+- An agent without the skill against an FTE replay on equal cases.
+- The web corpora of v0.2.0 (Shelfwise, Appointly) were not run again; their evidence was verified again.
 
 ## Before promoting normative publication (future)
 
-An authorized live Azure qualification with read-back, an independent reviewer outside the author's model
-family or a human, and a fresh-session activation run.
+An authorized live Azure qualification with read-back, an independent reviewer outside the author's model family or a
+person, and a fresh-session activation run.

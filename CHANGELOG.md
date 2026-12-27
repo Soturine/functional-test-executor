@@ -1,8 +1,11 @@
 # Changelog
 
-## Unreleased — v0.3.0 integration candidate (branch `feat/v0.3.0-execution-integration`)
+## 0.3.0 (2026-12-27)
 
-Not released. Ledger: `docs/implementation-ledger.md`.
+Qualified for local execution on synthetic applications. Publishing functional PASS/FAIL to Azure stays blocked. See
+`docs/release-notes-0.3.0.md`, `docs/release-readiness.md` and `docs/implementation-ledger.md`.
+
+**Check evidence written by earlier versions: it can hold typed passwords.**
 
 - **`fte.py draft-binding`** drafts `mapping.json` from the case id in each test title, the step numbers and the
   assertion ids. What the names do not settle is listed and left out, never guessed.
@@ -110,7 +113,7 @@ Not released. Ledger: `docs/implementation-ledger.md`.
 ## 0.2.0 (2026-12-07)
 
 Qualified for local execution. Normative PASS/FAIL publication to Azure stays blocked. See
-`docs/release-readiness.md` and `docs/release-notes-0.2.0.md`.
+`docs/history/release-readiness-0.2.0.md` and `docs/release-notes-0.2.0.md`.
 
 ### Development candidate
 - Agent-led/native-first/tool-native procedure; semantic keyword routing removed.

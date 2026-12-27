@@ -1,4 +1,4 @@
-# Execution contract — 0.2.0 candidate
+# Execution contract
 
 The selected, approved Azure Test Case (or explicitly selected local case) is the execution authority.
 `fetch` preserves raw fields, normalized actions and expected results, revision, suite memberships, point
@@ -80,7 +80,7 @@ Flag codes (in `observed`): `EMPTY_STEP`, `STEP_SKIPPED`, `STEP_NOT_EXECUTED`, `
 The runtime does not judge semantics. It checks only that a review exists, is bound and independent, and covers
 every step and assertion.
 
-### Actions, actor and execution context (0.3.0 candidate)
+### Actions, actor and execution context
 
 - Each step record lists the native `pw:api` actions inside it. Playwright 1.64 titles them generically
   (`Navigate`, `Click`, `Fill "…"`, `GET`), without URL or target. A step containing a navigation gets the
@@ -124,7 +124,7 @@ Git Bash rewrites arguments that look like Unix paths, also inside `docker exec`
 `MSYS_NO_PATHCONV=1`. When a required secret or variable is empty, stop before the run and name the variable, never
 its value.
 
-### Destinations and credentials in evidence (0.3.0 candidate)
+### Destinations and credentials in evidence
 
 The binding `environment` may declare `allowed_origins` (a list of origins) beside `base_url_origin`. The reporter
 records every literal absolute URL of the executed spec as `ABSOLUTE_DESTINATION` with its origin only (user info,

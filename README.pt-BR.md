@@ -6,9 +6,9 @@
 
 [![Um teste só confere se clicou em Salvar: a ferramenta de automação diz que passou, a FTE diz que não está confirmado. Depois ele confere o livro e o problema aparece. O relatório real abre em um problema confirmado](docs/images/demo.pt.gif)](https://soturine.github.io/functional-test-executor/pt/)
 
-![versão 0.2.0](https://img.shields.io/badge/versão-0.2.0-7a2e6e) ![python 3.11+](https://img.shields.io/badge/python-3.11%2B-7a2e6e) ![licença Apache-2.0](https://img.shields.io/badge/licença-Apache--2.0-7a2e6e) [![CI](https://github.com/Soturine/functional-test-executor/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Soturine/functional-test-executor/actions/workflows/ci.yml)
+![versão 0.3.0](https://img.shields.io/badge/versão-0.3.0-7a2e6e) ![python 3.11+](https://img.shields.io/badge/python-3.11%2B-7a2e6e) ![licença Apache-2.0](https://img.shields.io/badge/licença-Apache--2.0-7a2e6e) [![CI](https://github.com/Soturine/functional-test-executor/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Soturine/functional-test-executor/actions/workflows/ci.yml)
 
-[Como começar](#como-começar) · [Roadmap](docs/roadmap.md) · [Documentação](docs/README.md) · [Notas da release](docs/release-notes-0.2.0.pt-BR.md)
+[Como começar](#como-começar) · [Roadmap](docs/roadmap.md) · [Documentação](docs/README.md) · [Notas da release](docs/release-notes-0.3.0.pt-BR.md)
 
 ## Em palavras simples
 
@@ -31,7 +31,7 @@ Ele funciona com casos locais, handoffs do [Functional Test Designer (FTD)](http
 
 Foi pensado para profissionais de QA, SDETs, desenvolvedores e equipes que desejam usar IA em testes sem aceitar automaticamente qualquer resultado gerado.
 
-> **Versão atual:** v0.2.0, qualificada para execução local em aplicações web sintéticas. A leitura e a publicação em Azure DevOps real ainda não foram qualificadas; a publicação de PASS/FAIL funcional está intencionalmente desativada. Mobile, IoT e outras ferramentas são evoluções futuras.
+> **Versão atual:** v0.3.0, qualificada para execução local em aplicações sintéticas. A leitura e a publicação em Azure DevOps real ainda não foram qualificadas; a publicação de PASS/FAIL funcional está intencionalmente desativada. Mobile, IoT e outras ferramentas são evoluções futuras.
 
 ## Por que usar o FTE?
 
@@ -136,12 +136,12 @@ Fetch e inspect são somente leitura; Azure real permanece não qualificado. O h
 
 | Evidência | Resultado registrado |
 | --- | --- |
-| Linux, Python 3.11 e 3.12 | 210 testes aprovados em cada |
-| Windows 10, Python 3.12 | 209 aprovados, 1 skip de ambiente |
+| Linux, Python 3.11 (CI) | 343 testes aprovados |
+| Windows 10, Python 3.11 e 3.12 | 342 aprovados, 1 skip de ambiente |
 | Aplicação sintética Shelfwise | 36/36 conforme gabarito; 0 falso PASS crítico e 0 falso FAIL |
 | Aplicação reservada Appointly | 6/6 conforme gabarito |
 | Automações propositalmente defeituosas | 9/9 não receberam PASS, apesar do runner verde |
-| API sintética Tallyhouse (branch de integração, 18/12/2026) | 13/13 conforme gabarito; automação que só verificava status não recebeu PASS quando o cancelamento retornava 200 sem efeito |
+| API sintética Tallyhouse (18/12/2026) | 13/13 conforme gabarito; automação que só verificava status não recebeu PASS quando o cancelamento retornava 200 sem efeito |
 
 Os dogfoods web foram executados em 06/12/2026. A candidata foi desenvolvida com o corpus Shelfwise; Appointly é a avaliação menos enviesada. A revisão foi feita por um subagente separado da mesma família de modelos. Os resultados se limitam aos cenários avaliados. Veja o [ledger de qualificação](docs/qualification-ledger.md), a [prontidão da release](docs/release-readiness.md) e os [resultados registrados](qualification/results/).
 
@@ -149,10 +149,9 @@ Os dogfoods web foram executados em 06/12/2026. A candidata foi desenvolvida com
 
 | Versão | Foco |
 | --- | --- |
-| **v0.2.0 — lançada** | Execução local com evidências |
-| v0.2.1 — proposta | Distribuição, ativação, instalação e correções do uso real |
-| v0.3.0 — proposta | Qualificação autorizada do Azure DevOps real |
-| v0.4.0 — proposta | Novas modalidades de execução nativa |
+| v0.2.0 — lançada | Execução local com evidências |
+| **v0.3.0 — lançada** | Um comando para planejar, um para encerrar; API; recuperação segura; reuso de automação revisada; relatório para todos |
+| v0.4.0 — proposta | Qualificação autorizada do Azure DevOps real; novas modalidades de execução nativa |
 | v0.5.0 — proposta | Reutilização, recuperação e self-healing controlado |
 | v0.6.0 — proposta | Integração opcional do ecossistema |
 | v1.0.0 — proposta | Contratos estáveis e qualificação independente |
