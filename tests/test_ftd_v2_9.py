@@ -1,4 +1,4 @@
-"""FTD v2.9.0 (tag v2.9.0, 48fd1f9) producer output consumed by FTE.
+"""FTD producer output with the contracts of v2.9, recorded at tag v2.10.0 (c12a518) and consumed by FTE.
 
 The fixture is real FTD output (qualification/ftd-compat/generate_v2_9_fixture.py). These tests check what
 FTE derives from it: selection scope, the execution schedule, consolidated checks, declared variant rows,
@@ -19,7 +19,7 @@ sys.path.insert(0, str(ROOT / "scripts"))
 import ftd_context  # noqa: E402
 import ftd_handoff  # noqa: E402
 
-FIXTURE = json.loads((ROOT / "tests" / "fixtures" / "ftd_v2_9_0.json").read_text(encoding="utf-8"))
+FIXTURE = json.loads((ROOT / "tests" / "fixtures" / "ftd_v2_10_0.json").read_text(encoding="utf-8"))
 PM = FIXTURE["plan_matrix"]
 
 
@@ -34,8 +34,8 @@ def rows(plan):
 
 class ProducerFixtureTests(unittest.TestCase):
     def test_fixture_is_pinned_to_the_snapshot(self):
-        self.assertEqual("48fd1f90db0b7fb4da5cacebf3937f033dac38ee", FIXTURE["producer_commit"])
-        self.assertEqual(("2.9.0", "v2.9.0"), (FIXTURE["producer_release"], FIXTURE["producer_tag"]))
+        self.assertEqual("c12a51811d910b573569907a783ece377151d52b", FIXTURE["producer_commit"])
+        self.assertEqual(("2.10.0", "v2.10.0"), (FIXTURE["producer_release"], FIXTURE["producer_tag"]))
 
     def test_every_recorded_package_validates(self):
         packages = [PM["canonical"], PM["effective"], FIXTURE["consolidated"]["canonical"], *PM["selections"].values()]

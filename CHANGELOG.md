@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- FTD fixture and observation round trip regenerated at the tag `v2.10.0`: no contract change. Tests and records only;
+  nothing changes for users.
+
 ## 0.3.0 (2026-12-27)
 
 Qualified for local execution on synthetic applications. Publishing functional PASS/FAIL to Azure stays blocked. See

@@ -1,6 +1,6 @@
 """Round trip: execution observations built by FTE's code, validated by FTD's own `contribute`.
 
-Reads the committed v2.9.0 candidate fixture, writes its project context to a temporary folder, builds
+Reads the committed v2.10.0 fixture, writes its project context to a temporary folder, builds
 observations with `scripts/ftd_context.py` and submits them to FTD's `project_context.contribute` from an
 FTD checkout (synthetic data; no install, no network). Records what FTD accepted or refused and checks
 that the context file is unchanged afterwards.
@@ -25,7 +25,7 @@ def main() -> int:
     import ftd_context  # FTE
     import project_context as pc  # type: ignore  # FTD
 
-    fixture = json.loads((ROOT / "tests" / "fixtures" / "ftd_v2_9_0.json").read_text(encoding="utf-8"))
+    fixture = json.loads((ROOT / "tests" / "fixtures" / "ftd_v2_10_0.json").read_text(encoding="utf-8"))
     context = fixture["plan_matrix"]["context"]
     verified = {"status": "FAIL", "verification": {"level": "ASSERTION_VERIFIED"}, "test_case_id": 1001,
                 "test_point_id": 5001, "test_case_revision": 2, "attempt_statuses": ["failed"]}
