@@ -1,13 +1,27 @@
 # Functional Test Executor (FTE)
 
-**Run functional test cases with AI agents. Trust the evidence, not just the green checkmark.**
+**A green check is not proof.** FTE runs your approved tests with the AI agent you already use, and only confirms a result when the saved evidence proves it and a separate review agrees.
 
-[![Release v0.2.0](https://img.shields.io/badge/release-v0.2.0-blue)](https://github.com/Soturine/functional-test-executor/releases/tag/v0.2.0)
-[![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue)](LICENSE)
-![Python 3.11+](https://img.shields.io/badge/Python-3.11%2B-3776AB)
-![Playwright](https://img.shields.io/badge/Playwright-local%20execution-2EAD33)
+### [Visit the site](https://soturine.github.io/functional-test-executor/) · [Open a real report](https://soturine.github.io/functional-test-executor/example/report.html) · [Português](README.pt-BR.md)
 
-[Português (Brasil)](README.pt-BR.md) · [Getting started](#getting-started) · [Roadmap](docs/roadmap.md) · [Documentation](docs/README.md) · [Release notes](docs/release-notes-0.2.0.md)
+[![A test only checks that Save was clicked: the automation tool says passed, FTE says not confirmed. Then it checks the book itself and the problem appears. The real report opens on a confirmed problem](docs/images/demo.gif)](https://soturine.github.io/functional-test-executor/)
+
+![version 0.2.0](https://img.shields.io/badge/version-0.2.0-7a2e6e) ![python 3.11+](https://img.shields.io/badge/python-3.11%2B-7a2e6e) ![license Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-7a2e6e) [![CI](https://github.com/Soturine/functional-test-executor/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Soturine/functional-test-executor/actions/workflows/ci.yml)
+
+[Getting started](#getting-started) · [Roadmap](docs/roadmap.md) · [Documentation](docs/README.md) · [Release notes](docs/release-notes-0.2.0.md)
+
+## In plain words
+
+An automated test follows a script. If the script never looks at the thing that matters, it turns green anyway. FTE asks for more before it says "passed":
+
+- **Every expected result needs its own check.** A step nobody looked at is reported.
+- **The one who runs is not the one who approves.** A second reviewer reads the evidence.
+- **It says when it does not know.** Not confirmed, blocked and waiting for a person are real answers.
+- **The report says what to do next,** in plain language, in a file that opens offline.
+
+| The report, first screen (design of the next version) | The site, dark theme |
+|---|---|
+| ![Report: 11 of 13 tests ran, 1 confirmed problem in the product](docs/images/report-summary.png) | ![Site in dark theme and Portuguese](docs/images/site-dark.png) |
 
 ## What is FTE?
 
