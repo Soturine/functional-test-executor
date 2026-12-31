@@ -65,6 +65,7 @@ def draft(cases_doc: dict[str, Any], evidence_path: Path, *, case_digest, origin
     bindings: list[dict[str, Any]] = []
     unsettled: list[dict[str, Any]] = []
     configurations: dict[str, str] = {}
+    tested = set()  # a test left to resolve is still a test of its case
     for test in tests:
         title = str(test.get("title") or "")
         where = {"file": test.get("file"), "title": title, "project": test.get("project")}
@@ -78,6 +79,7 @@ def draft(cases_doc: dict[str, Any], evidence_path: Path, *, case_digest, origin
             leave("CASE_AMBIGUOUS" if found else "TITLE_HAS_NO_CASE_ID", sorted(found))
             continue
         case = cases[next(iter(found))]
+        tested.add(case["id"])
         if case.get("iterations") or case.get("variant_rows"):
             leave("CHOOSE_ITERATION_OR_VARIANT_ROW", case["id"])
             continue
@@ -117,10 +119,9 @@ def draft(cases_doc: dict[str, Any], evidence_path: Path, *, case_digest, origin
                          "case_digest": case_digest(case), "automation_sha256": sha, **where,
                          **({"actor": [a for a in actors if a in described]} if set(actors) & described else {}),
                          "steps": steps})
-    bound = {b["test_case_id"] for b in bindings}
     return {"schema": "fte.binding.v2", "configurations": configurations,
             "environment": {"base_url_origin": origin, **({"build": build} if build else {})}, "bindings": bindings,
             "draft": {"evidence_sha256": hashlib.sha256(raw).hexdigest(), "to_resolve": unsettled,
-                      "cases_without_a_test": sorted(set(cases) - bound),
+                      "cases_without_a_test": sorted(set(cases) - tested),
                       "rule": "Copied from titles, step numbers and assertion ids. Resolve what is listed; the review "
                               "still judges whether each test is faithful to its case."}}

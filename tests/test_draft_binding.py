@@ -91,6 +91,14 @@ class DraftBindingTests(unittest.TestCase):
         complete["bindings"][0]["automation_sha256"] = "t" * 64
         self.assertEqual(["RUN_STOPPED_EARLY"], self.reasons(self.draft(stopped, previous=[complete])))
 
+    def test_a_case_whose_test_is_left_to_resolve_has_a_test(self):
+        stopped = copy.deepcopy(self.test)
+        stopped["attempts"][0]["status"] = "failed"  # every step ran and the last assertion failed: the usual failure
+        without = {**copy.deepcopy(CASE), "id": 4, "title": "Nobody wrote it", "ftd": {"case_id": "TC-004"}}
+        document = self.draft(stopped, cases=[self.case, without])
+        self.assertEqual((["RUN_STOPPED_EARLY"], []), (self.reasons(document), document["bindings"]))
+        self.assertEqual([4], document["draft"]["cases_without_a_test"])
+
     def test_an_actor_the_case_does_not_name_is_reported_not_declared(self):
         self.test["attempts"][0]["annotations"][0]["description"] = "ADMIN"
         document = self.draft()
