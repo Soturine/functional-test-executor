@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Fix: `fte.py draft-binding` counted a case as "without a test" when its test ran and was left to resolve, which is
+  what happens to every test that fails. Now only the cases that no test title names are listed.
 - FTD fixture and observation round trip regenerated at the tag `v2.10.0`: no contract change. Tests and records only;
   nothing changes for users.
 
